@@ -24,8 +24,9 @@ Planning consequence: jobs are split into chunks of at most 4 h that checkpoint 
 | Max runtime | "at most 12 hours, depending on availability and your usage patterns" | confirmed | https://research.google.com/colaboratory/faq.html |
 | GPU type, idle timeout, quotas | not published ("Colab does not publish these limits") | confirmed (that they are unpublished) | same |
 | Runtime Python | 3.13 (`/usr/lib/python3.13`) | observed 2026-12-08 | traceback from Rohan's Colab session |
+| Free T4 session | obtained; ran the full Phase 0 probe (≥ 1.1 h of GPU stages) without disconnecting | observed 2026-12-08 | `results/phase0/t4_probe/` |
 
-Not planned as a primary platform. Rohan has not set it up; it only needs a Google account.
+Planned as the backup platform, but **the only working GPU so far**: Rohan's Kaggle account cannot select an accelerator yet (2026-12-08). Since Colab's limits are unpublished, GPU jobs are kept to chunks of ≤ 2 h that save to Drive or the Hub and resume.
 
 ## Groq (open-weight API: teacher, simulated user, attacker, judge, large-model baseline)
 

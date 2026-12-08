@@ -1,0 +1,111 @@
+{
+  "model": "Qwen/Qwen3.5-2B",
+  "stage": "serve",
+  "backend": "vllm",
+  "smoke": false,
+  "ok": true,
+  "error": null,
+  "config": {
+    "max_model_len": 8192,
+    "gpu_memory_utilization": 0.85,
+    "n_tool_checks": 8,
+    "n_load_requests": 64,
+    "concurrency": 16,
+    "max_tokens": 256,
+    "tool_call_parser": "qwen3_coder"
+  },
+  "model_dtype": null,
+  "forced_float32": null,
+  "steps": [],
+  "seconds_per_step_median": null,
+  "peak_gpu_memory_gb": 0.0,
+  "tokens_per_second": 471.9,
+  "log_history": [],
+  "all_losses_finite": null,
+  "all_grad_norms_finite": null,
+  "extra": {
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.22.2",
+      "trl": "1.15.0",
+      "peft": "0.22.0",
+      "datasets": "4.8.5",
+      "accelerate": "1.16.0",
+      "unsloth": "2026.12.4",
+      "unsloth_zoo": "2026.12.3",
+      "vllm": "0.34.0",
+      "bitsandbytes": "0.50.2",
+      "triton": "3.8.0"
+    },
+    "command": "vllm serve Qwen/Qwen3.5-2B --dtype half --port 8011 --max-model-len 8192 --gpu-memory-utilization 0.85 --enable-auto-tool-choice --tool-call-parser qwen3_coder --seed 3407 --language-model-only",
+    "startup_seconds": 675.2,
+    "tool_checks": [
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "tool_calls_parsed": "8/8",
+    "load": {
+      "requests": 64,
+      "concurrency": 16,
+      "wall_seconds": 12.76,
+      "completion_tokens": 6022,
+      "requests_per_second": 5.01,
+      "latency_p50_s": 3.001,
+      "latency_p95_s": 3.188
+    }
+  }
+}

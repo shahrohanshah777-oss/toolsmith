@@ -1,6 +1,6 @@
 # Compute plan
 
-Written 2026-12-08, Phase 0. **Every figure here is a planning estimate**, not a measurement. Estimates are replaced by measurements as they arrive: the T4 probe (GPU speed and memory), Phase 1 (real prompt sizes) and Phase 4 (tokens per example). Actual use is logged in `docs/compute_log.md`.
+Written 2026-12-08, Phase 0; §2 revised the same day with T4 probe measurements. **Every figure here is a planning estimate**, not a measurement, except where marked measured. Estimates are replaced by measurements as they arrive: the T4 probe (GPU speed and memory), Phase 1 (real prompt sizes) and Phase 4 (tokens per example). Actual use is logged in `docs/compute_log.md`.
 
 ## 1. Budgets assumed
 
@@ -14,23 +14,39 @@ Written 2026-12-08, Phase 0. **Every figure here is a planning estimate**, not a
 
 Groq's limits are per model, so separate models give separate daily budgets. Planned assignment: `gpt-oss-120b` = teacher + large-model baseline; `gpt-oss-20b` = attacker + judge; `qwen3.8-27b` (preview) = optional second reference model and overflow teacher.
 
-## 2. GPU hours by phase (estimates)
+## 2. GPU hours by phase (estimates from measured T4 speed)
 
-The base-model choice changes these numbers a lot, because Qwen3.5 trains in fp32 on a T4 and its GRPO can't use vLLM (see `docs/decisions.md`). Two columns: an **fp16 + vLLM path** (e.g. Qwen3-1.7B) and an **fp32, no-vLLM path** (Qwen3.5-2B). The fp32 column assumes about 3× slower training and about 4× slower RL rollouts, a guess the probe will replace.
+Revised 2026-12-08 after the T4 probe (`results/phase0/t4_probe/summary.md`). The first version of this section assumed Qwen3.5 would be 3–4× slower than an fp16 model and could not use vLLM rollouts; both guesses were wrong (see `docs/decisions.md`, "T4 probe results"). The hours below are **estimates** built from measured speeds plus the assumptions listed.
 
-| Phase | Work | fp16 + vLLM | fp32, no vLLM |
+Measured inputs (one T4):
+
+| | Qwen3.5-2B | Qwen3-1.7B |
+|---|---|---|
+| SFT throughput (tokens/s, seq ≤ 2,048) | 1,093.5 | 2,209.6 |
+| GRPO s/step, all rows trained (2 prompts × 8 completions, ~1.3K tokens per sequence) | 31.9 | 20.9 |
+
+Assumptions:
+
+- **SFT:** main run = 5,000 examples × 2 epochs at ~3K tokens each (14 tool schemas ≈ 2.6–3K tokens; measured exactly in Phase 1) ≈ 30M tokens. Qwen3's template is ~10% shorter (1,413 vs 1,567 tokens per probe example). Ablations: 4 runs (rank, data size, multi-turn share, xLAM mix-in) at 1 epoch ≈ 2 main runs. Dev evals ≈ 2 h.
+- **GRPO:** step cost scales with tokens per sequence. Phase 6 sequences ~4K tokens (prompt plus multi-step trajectory) vs ~1.3K in the probe, so ×3.1: ≈ 99 s/step for the 2B, ≈ 65 s/step for Qwen3-1.7B. Steps: reward-weight tuning 4 × 50, main run 300, GRPO-from-base ablation 150, total 650. Evals at checkpoints and the final comparison ≈ 6 h. vLLM rollouts may lower this; their full-row cost was not measured, so no saving is assumed.
+- Linear scaling with tokens is itself an assumption: full-attention cost grows faster than linearly with length, while the 2B's linear-attention layers do not.
+
+| Phase | Work | Qwen3.5-2B | Qwen3-1.7B |
 |---|---|---|---|
-| 0 | T4 feasibility probe, 3 candidates | 3 | 3 |
+| 0 | T4 probe, 3 candidates (measured stage time; installs not timed) | 1.1 | 1.1 |
+| 2 | Eval CLI checks, BFCL setup | 2 | 2 |
 | 3 | Base model on Track A (test + dev), Track B (pass^k, k=4), BFCL sample | 6 | 6 |
-| 5 | SFT: 1 main run (≈5k examples × 2 epochs) + ~5 ablations on dev + dev evals | 12 | 30 |
-| 6 | GRPO: reward-weight tuning (short runs), main run (~300 steps), GRPO-from-base ablation, reward-hacking checkpoints, final test evals | 25 | 80+ |
+| 5 | SFT: main 7.6 / 3.4 h, ablations 15.2 / 6.8 h, dev evals 2 h | 25 | 12 |
+| 6 | GRPO: 650 steps 17.9 / 11.7 h, evals 6 h | 24 | 18 |
 | 7 | Serving targets during adaptive red-teaming | 6 | 6 |
 | 8 | Serving variants, W4A16 calibration, structured-output ablation, load tests, router dev/test | 12 | 12 |
-| **Total** | | **≈ 64 h ≈ 3 weeks of quota** | **≈ 137 h ≈ 6 weeks of quota** |
+| **Total** | | **≈ 76 h ≈ 3.2 weeks at 24 h/week** | **≈ 57 h ≈ 2.4 weeks** |
 
-VLLM serving of the final model runs in fp16 in both paths (vLLM serves Qwen3.5 in fp16 on T4 per vLLM #66288). Only training is forced to fp32.
+Phases 3, 7 and 8 are serving work (vLLM, fp16), where the 2B measured faster than Qwen3-1.7B (5.01 vs 2.75 requests/s at concurrency 16), so they are kept equal rather than adjusted.
 
-If the fp32 path is chosen, the first cuts inside phases would be: GRPO steps (300 → 150), the GRPO-from-base ablation, and SFT ablations limited to data size and xLAM mix-in.
+If the 2B runs over budget, the first cuts inside phases are: GRPO steps (300 → 150), the GRPO-from-base ablation, and SFT ablations limited to data size and xLAM mix-in (about −16 h together: 4.1 + 4.1 + 7.6).
+
+**Platform risk:** Rohan's Kaggle account cannot select a GPU yet (2026-12-08), and the 24 h/week budget is a Kaggle number. The probe ran on free Colab, whose limits are unpublished. Until Kaggle works, every GPU job is planned in chunks of ≤ 2 h that save to Google Drive or the Hub and resume.
 
 ## 3. API tokens by phase (estimates) and the main bottleneck
 
@@ -63,22 +79,22 @@ Conclusions:
 
 ## 4. Week-by-week schedule (plan)
 
-Weeks start Monday. GPU hours shown for the fp16 + vLLM path; the fp32 path adds about 3 weeks across Phases 5–6.
+Weeks start Monday. GPU hours for Qwen3.5-2B (the proposed base model).
 
 | Week of | Phase | GPU h | Groq | Notes |
 |---|---|---|---|---|
-| 2026-12-07 | 0: setup, T4 probe | 3 | — | Rohan: Groq key, HF and GitHub accounts, Kaggle quota |
+| 2026-12-07 | 0: setup, T4 probe | 1.1 (done, Colab) | — | Rohan: base model, Groq key, HF account, Kaggle GPU access |
 | 2026-12-14 | 1: tools, simulator, spec | 0 | measure prompt size and caching | |
 | 2026-12-21 | 1: scoring, episode runner, demo | 0 | small | |
 | 2026-12-28 | 2: annotation tool; **Rohan writes test sets** | 0 | — | Rohan's writing time is the critical path |
 | 2027-01-04 | 2: test sets committed + hashed; dev sets; eval CLI; BFCL | 2 | dev-set language (teacher) | |
 | 2027-01-11 | 3: base baselines; large-model baseline starts (background, ~5 weeks) | 6 | 120b daily | |
 | 2027-01-18 | 4: SFT data generation | 0 | teacher daily | |
-| 2027-01-25 | 5: SFT main run + ablations | 12 | — | |
-| 2027-02-01 | 6: env, reward, weight tuning | 8 | — | |
-| 2027-02-08 | 6: GRPO main run, reward-hacking analysis | 12 | — | |
-| 2027-02-15 | 6: ablation, final comparison; 7: red-team | 11 | attacker daily | large-model baseline done by now |
+| 2027-01-25 | 5: SFT main run + 2 ablations | 15 | — | |
+| 2027-02-01 | 5: remaining ablations, dev evals; 6: env, reward, first tuning runs | 10 + 4 | — | |
+| 2027-02-08 | 6: tuning, GRPO main run, reward-hacking checks | 14 | — | |
+| 2027-02-15 | 6: GRPO-from-base ablation, final comparison; 7: red-team | 6 + 6 | attacker daily | large-model baseline done by now |
 | 2027-02-22 | 8: serving, quantization, load test, router | 12 | — | |
 | 2027-03-01 | 8: demo; 9: report, README | 0 | — | |
 
-No week exceeds 24 GPU hours.
+No week exceeds 24 GPU hours. With Qwen3-1.7B the Phase 5–6 weeks would be about 40% lighter (30 h vs 49 h); the calendar would not change, because Phases 1–4 (and Rohan's test-set writing) set the pace.

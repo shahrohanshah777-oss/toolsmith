@@ -1,0 +1,224 @@
+{
+  "train": [
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "run": "grpo",
+      "ok": true,
+      "unsloth_float32_mode": false,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 8.576,
+      "peak_gpu_memory_gb": 6.46,
+      "tokens_per_second": 155.9,
+      "finite": true,
+      "mean_rows_skipped": 0.625,
+      "full_row_step_seconds": [
+        20.9
+      ],
+      "max_step_seconds": 20.9,
+      "tokens_per_step": 18494.0,
+      "vllm_sampler_logp_diff_mean": null,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "run": "grpo_fast",
+      "ok": true,
+      "unsloth_float32_mode": false,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 8.022,
+      "peak_gpu_memory_gb": 7.58,
+      "tokens_per_second": 164.3,
+      "finite": true,
+      "mean_rows_skipped": 0.583,
+      "full_row_step_seconds": [
+        20.0
+      ],
+      "max_step_seconds": 20.0,
+      "tokens_per_step": 18476.0,
+      "vllm_sampler_logp_diff_mean": 0.00055,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "run": "sft",
+      "ok": true,
+      "unsloth_float32_mode": false,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 5.116,
+      "peak_gpu_memory_gb": 8.99,
+      "tokens_per_second": 2209.6,
+      "finite": true,
+      "mean_rows_skipped": null,
+      "full_row_step_seconds": null,
+      "max_step_seconds": null,
+      "tokens_per_step": null,
+      "vllm_sampler_logp_diff_mean": null,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-0.8B",
+      "run": "grpo",
+      "ok": true,
+      "unsloth_float32_mode": true,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 27.023,
+      "peak_gpu_memory_gb": 7.76,
+      "tokens_per_second": 66.2,
+      "finite": true,
+      "mean_rows_skipped": 0.0,
+      "full_row_step_seconds": [
+        26.8,
+        22.0,
+        25.1,
+        26.8,
+        26.9
+      ],
+      "max_step_seconds": 26.9,
+      "tokens_per_step": 20883.0,
+      "vllm_sampler_logp_diff_mean": null,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-0.8B",
+      "run": "grpo_fast",
+      "ok": true,
+      "unsloth_float32_mode": true,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 16.393,
+      "peak_gpu_memory_gb": 7.26,
+      "tokens_per_second": 114.4,
+      "finite": true,
+      "mean_rows_skipped": 0.083,
+      "full_row_step_seconds": [
+        17.2,
+        16.2,
+        16.2,
+        17.8
+      ],
+      "max_step_seconds": 17.8,
+      "tokens_per_step": 20969.0,
+      "vllm_sampler_logp_diff_mean": 0.00114,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-0.8B",
+      "run": "sft",
+      "ok": true,
+      "unsloth_float32_mode": true,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 8.027,
+      "peak_gpu_memory_gb": 8.53,
+      "tokens_per_second": 1562.1,
+      "finite": true,
+      "mean_rows_skipped": null,
+      "full_row_step_seconds": null,
+      "max_step_seconds": null,
+      "tokens_per_step": null,
+      "vllm_sampler_logp_diff_mean": null,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-2B",
+      "run": "grpo",
+      "ok": true,
+      "unsloth_float32_mode": true,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 14.837,
+      "peak_gpu_memory_gb": 9.65,
+      "tokens_per_second": 99.1,
+      "finite": true,
+      "mean_rows_skipped": 0.625,
+      "full_row_step_seconds": [
+        31.9
+      ],
+      "max_step_seconds": 31.9,
+      "tokens_per_step": 20564.0,
+      "vllm_sampler_logp_diff_mean": null,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-2B",
+      "run": "grpo_fast",
+      "ok": true,
+      "unsloth_float32_mode": true,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 11.461,
+      "peak_gpu_memory_gb": 6.61,
+      "tokens_per_second": 133.6,
+      "finite": true,
+      "mean_rows_skipped": 0.667,
+      "full_row_step_seconds": [],
+      "max_step_seconds": 17.2,
+      "tokens_per_step": 20625.0,
+      "vllm_sampler_logp_diff_mean": 0.00026,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-2B",
+      "run": "sft",
+      "ok": true,
+      "unsloth_float32_mode": true,
+      "first_param_dtype": "torch.float16",
+      "seconds_per_step_median": 11.467,
+      "peak_gpu_memory_gb": 9.59,
+      "tokens_per_second": 1093.5,
+      "finite": true,
+      "mean_rows_skipped": null,
+      "full_row_step_seconds": null,
+      "max_step_seconds": null,
+      "tokens_per_step": null,
+      "vllm_sampler_logp_diff_mean": null,
+      "error": null
+    }
+  ],
+  "serve": [
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "ok": true,
+      "tool_call_parser": "hermes",
+      "tool_calls_parsed": "8/8",
+      "tools_chosen": [
+        "create_event"
+      ],
+      "startup_seconds": 170.1,
+      "requests_per_second": 2.75,
+      "latency_p50_s": 5.644,
+      "latency_p95_s": 5.975,
+      "generation_tokens_per_second": 226.3,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-0.8B",
+      "ok": true,
+      "tool_call_parser": "qwen3_coder",
+      "tool_calls_parsed": "8/8",
+      "tools_chosen": [
+        "create_event",
+        "find_free_slots",
+        "list_events"
+      ],
+      "startup_seconds": 100.1,
+      "requests_per_second": 6.19,
+      "latency_p50_s": 1.957,
+      "latency_p95_s": 4.117,
+      "generation_tokens_per_second": 731.9,
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-2B",
+      "ok": true,
+      "tool_call_parser": "qwen3_coder",
+      "tool_calls_parsed": "8/8",
+      "tools_chosen": [
+        "create_event"
+      ],
+      "startup_seconds": 675.2,
+      "requests_per_second": 5.01,
+      "latency_p50_s": 3.001,
+      "latency_p95_s": 3.188,
+      "generation_tokens_per_second": 471.9,
+      "error": null
+    }
+  ],
+  "stage_wall_seconds_total": 3922.6
+}

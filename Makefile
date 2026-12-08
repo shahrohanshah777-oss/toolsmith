@@ -6,7 +6,7 @@ else
 PY ?= .venv/bin/python
 endif
 
-.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates
+.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates probe-summary
 
 install:            ## core + dev tools, editable
 	uv pip install -p $(PY) -r requirements-dev.txt && uv pip install -p $(PY) --no-deps -e .
@@ -40,3 +40,6 @@ check: lint typecheck test
 
 probe-templates:    ## render candidate chat templates + token counts into results/phase0/
 	$(PY) -m toolsmith.probe.chat_templates --out results/phase0/chat_templates
+
+probe-summary:      ## tables from the T4 probe JSON in results/phase0/t4_probe/
+	$(PY) -m toolsmith.probe.summarize --dir results/phase0/t4_probe

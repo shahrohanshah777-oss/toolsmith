@@ -1,0 +1,111 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "stage": "serve",
+  "backend": "vllm",
+  "smoke": false,
+  "ok": true,
+  "error": null,
+  "config": {
+    "max_model_len": 8192,
+    "gpu_memory_utilization": 0.85,
+    "n_tool_checks": 8,
+    "n_load_requests": 64,
+    "concurrency": 16,
+    "max_tokens": 256,
+    "tool_call_parser": "qwen3_coder"
+  },
+  "model_dtype": null,
+  "forced_float32": null,
+  "steps": [],
+  "seconds_per_step_median": null,
+  "peak_gpu_memory_gb": 0.0,
+  "tokens_per_second": 731.9,
+  "log_history": [],
+  "all_losses_finite": null,
+  "all_grad_norms_finite": null,
+  "extra": {
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.22.2",
+      "trl": "1.15.0",
+      "peft": "0.22.0",
+      "datasets": "4.8.5",
+      "accelerate": "1.16.0",
+      "unsloth": "2026.12.4",
+      "unsloth_zoo": "2026.12.3",
+      "vllm": "0.34.0",
+      "bitsandbytes": "0.50.2",
+      "triton": "3.8.0"
+    },
+    "command": "vllm serve Qwen/Qwen3.5-0.8B --dtype half --port 8011 --max-model-len 8192 --gpu-memory-utilization 0.85 --enable-auto-tool-choice --tool-call-parser qwen3_coder --seed 3407 --language-model-only",
+    "startup_seconds": 100.1,
+    "tool_checks": [
+      {
+        "tool_calls": [
+          "find_free_slots"
+        ],
+        "content": "I need to find the day after tomorrow at 10 for 45 minutes.",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "find_free_slots"
+        ],
+        "content": "I need to find the day after tomorrow at 10 for 60 minutes.",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "list_events"
+        ],
+        "content": "I need to find a Friday at 9 for 90 minutes to add the 'Gym' event. Let me first check what events are available on that date.",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "find_free_slots"
+        ],
+        "content": "I need to find the day after tomorrow, which is 2026-12-10. I'll use the find_free_slots function to find a 60-minute slot for 'Coffee with Lee' at 10:00 on that date.",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "list_events"
+        ],
+        "content": "I need to find a Friday at 9 for 30 minutes to create the event. Let me first check what events are scheduled for that date.",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "I need to create an event for 'Flight to Lisbon' on Friday at 9 for 60 minutes. I'll use the create_event function to add this to the calendar.",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool_calls": [
+          "create_event"
+        ],
+        "content": "I'll help you create an event for \"Design review\" next Monday at 15:00 for 30 minutes.\n\nFirst, I need to determine the date for \"next Monday\". Since the current date is 2026-12-08, next Monday would be 2026-12-10.\n\nLet me create the event with the following details:\n- Title: Design review\n- Start ti",
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "tool_calls_parsed": "8/8",
+    "load": {
+      "requests": 64,
+      "concurrency": 16,
+      "wall_seconds": 10.33,
+      "completion_tokens": 7564,
+      "requests_per_second": 6.19,
+      "latency_p50_s": 1.957,
+      "latency_p95_s": 4.117
+    }
+  }
+}
