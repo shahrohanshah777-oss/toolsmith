@@ -29,7 +29,7 @@ dev = [
 ]
 
 [project.urls]
-Repository = "https://github.com/OWNER/toolsmith"  # set once the public GitHub repo exists
+Repository = "https://github.com/shahrohanshah777-oss/toolsmith"
 
 [tool.hatch.build.targets.wheel]
 packages = ["toolsmith"]
