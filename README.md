@@ -127,7 +127,28 @@ python -m toolsmith.eval.prompt_size                              # prompt token
 python -m toolsmith.sim.context --write-schema spec/app_state.schema.json
 ```
 
-The commands for evaluation, training, RL, red-teaming and serving are added here as each phase lands.
+**Evaluate any OpenAI-compatible endpoint** on Planner-Bench (resumable; reruns skip finished cases):
+
+```bash
+toolsmith-eval --endpoint https://api.groq.com/openai/v1 --model openai/gpt-oss-120b \
+    --api-key-env GROQ_API_KEY --track A --data data/dev/track_a_dev.jsonl \
+    --out results/eval/gpt-oss-120b_A_dev
+toolsmith-eval ... --track B --data data/dev/track_b_dev.jsonl --trials 4 \
+    --user llm --user-endpoint <url> --user-model <name>      # or --user scripted
+```
+
+**Write test cases** (Rohan): `python -m toolsmith.data.annotate`, guided by [`docs/annotation_guide.md`](docs/annotation_guide.md). `python -m toolsmith.data.bench progress` shows counts against the targets, and `python -m toolsmith.data.bench hash` freezes the test sets.
+
+**BFCL regression check** (own environment; see `toolsmith/eval/bfcl_runner.py`):
+
+```bash
+uv venv -p 3.12 .venv-bfcl
+uv pip install -p .venv-bfcl --torch-backend cpu -r requirements-bfcl.txt
+.venv-bfcl/bin/python toolsmith/eval/bfcl_runner.py --alias <name> --model <served name> \
+    --base-url <endpoint>/v1 --per-category 50
+```
+
+The commands for training, RL, red-teaming and serving are added here as each phase lands.
 
 ## Known limitations
 

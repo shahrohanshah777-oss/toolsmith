@@ -8,7 +8,10 @@ import sys
 
 import toolsmith
 
-HEAVY = ("torch", "vllm", "unsloth", "unsloth_zoo", "trl", "peft", "transformers", "datasets")
+HEAVY = (
+    "torch", "vllm", "unsloth", "unsloth_zoo", "trl", "peft", "transformers", "datasets",
+    "gradio", "bfcl_eval",  # UI and BFCL: imported lazily, only by the commands that need them
+)  # fmt: skip
 
 
 def all_modules() -> list[str]:

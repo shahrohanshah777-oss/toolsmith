@@ -1,0 +1,5 @@
+# BFCL runs in its own environment: bfcl-eval pins numpy==1.26.4 (no Python 3.13 wheels)
+# and other packages that conflict with the main stack. CPU torch for sentence-transformers.
+bfcl-eval==2026.3.23
+# qwen-agent 0.0.34 (pulled in by bfcl-eval) imports soundfile but does not declare it.
+soundfile

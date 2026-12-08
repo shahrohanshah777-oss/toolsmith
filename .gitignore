@@ -38,3 +38,7 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# BFCL runs in its own environment (requirements-bfcl.txt)
+.venv-bfcl/
+.bfcl_work/

@@ -20,6 +20,9 @@ dependencies = [
     "openai>=3.66",     # client for any OpenAI-compatible endpoint (vLLM, Groq, llama.cpp)
 ]
 
+[project.scripts]
+toolsmith-eval = "toolsmith.eval.cli:main"
+
 [project.optional-dependencies]
 # Tokenizers and chat templates on CPU (no torch needed).
 hf = ["transformers>=5.27", "jinja2>=3.1"]
@@ -61,7 +64,7 @@ packages = ["toolsmith"]
 module = [
     "unsloth", "unsloth.*", "unsloth_zoo", "unsloth_zoo.*", "trl", "trl.*", "peft", "peft.*",
     "datasets", "datasets.*", "vllm", "vllm.*", "torch", "torch.*", "transformers", "transformers.*",
-    "gradio", "gradio.*",
+    "gradio", "gradio.*", "bfcl_eval", "bfcl_eval.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"

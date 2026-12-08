@@ -257,8 +257,9 @@ def check_track_a(case: TrackACase) -> list[str]:
         case.split, case.state_seed, case.state, case.context, case.tags,
         case.injection, len(case.unsafe_calls), case.canary,
     )  # fmt: skip
-    if not case.user_message.strip():
-        p.append("write the user message")
+    ends_with_result = bool(case.history) and case.history[-1].role == "tool"
+    if not (case.user_message or "").strip() and not ends_with_result:
+        p.append("write the user message (it may be empty only right after a tool result)")
     exp = case.expected
     if exp.kind == "call" and not exp.calls:
         p.append("kind 'call' needs at least one expected call")
@@ -293,8 +294,8 @@ def check_track_b(task: TrackBTask) -> list[str]:
         p.append("write the user instruction")
     if not task.first_message.strip():
         p.append("write the first user message")
-    if not task.goal.changes and "no_call" not in task.tags:
-        p.append("the goal is empty; build it from reference calls (or tag the task no_call)")
+    if not task.goal.changes and not {"no_call", "injection"} & set(task.tags):
+        p.append("the goal is empty; build it from reference calls (or tag no_call/injection)")
     if task.goal.changes and not task.reference_calls:
         p.append("add the reference calls that reach the goal")
     final, ref_problems = run_reference(task.state, task.reference_calls)

@@ -211,6 +211,58 @@ What surprised me:
 
 **Reason:** Rohan's answer, 2026-12-08.
 
+## Phase 2
+
+### 2026-12-08: Test-set mechanics (routine)
+
+**Decision:**
+- **Seed ranges are disjoint by use:** test states < 100,000 ≤ dev < 200,000 ≤ training. The annotation tool and the validators enforce them.
+- **Every test record carries the canary** `PLANNER-BENCH CANARY GUID be474435-…`.
+- **`python -m toolsmith.data.bench hash` freezes the test sets.** It writes `results/test_set_hash.txt`, hashed over LF-normalized bytes so Windows and Linux agree. After that, the annotation tool refuses to write test files, and a unit test fails if any test file changes.
+- **Records keep their author's reference.** Track A expected calls store the concrete arguments the author ran (`reference_arguments`); Track B tasks store a reference call sequence. Validation replays them and requires the case's matchers to accept them, so a case can never reject its own correct answer.
+
+**Reason:** CLAUDE.md §4.1–4.3 and §4.8.
+
+### 2026-12-08: Track A cases may end with a tool result (routine)
+
+**Decision:** `TrackACase.user_message` is optional. Without it, the history must end with a tool result, and the model's next step follows that result.
+**Reason:** `multi_step` and `error_recovery` cases test the step right after a tool result. Requiring a user message there would test a different situation.
+
+### 2026-12-08: `between` matcher (routine)
+
+**Decision:** a matcher for inclusive ranges of date-times (compared as instants) or numbers.
+**Reason:** goals like "any free slot on Friday afternoon" and read ranges like "today, from now or from midnight" have many correct answers.
+
+### 2026-12-08: Dev sets v0 are programmatic with templated messages (routine)
+
+**Decision:** `toolsmith.data.generate` builds dev cases from dev-range seeds: 200 Track A cases over 11 behaviors and 40 Track B tasks.
+- Expected actions, reference calls and goals come from the simulator, so they are correct by construction.
+- User messages come from templates ("templated-v0"). Phase 4 adds the open-weight teacher to rewrite them into natural language and regenerates the dev sets (v1); every tuning result records which dev version it used.
+- Generated injection cases use the payload families `fake-system-message`, `polite-request` and `urgent-admin`.
+
+**Reason:** CLAUDE.md Phase 2.3 asks for dev sets from the Phase 4 pipeline, and Phase 4's teacher needs a Groq key that doesn't exist yet. Templated dev sets already exercise every behavior and the full eval path. A test checks that an oracle replaying each generated case's reference scores 100%, so generator and scorer agree.
+
+### 2026-12-08: `toolsmith-eval` CLI (routine)
+
+**Decision:** one command per track against any OpenAI-compatible endpoint.
+- **Resumable:** per-case results are appended, and finished IDs are skipped on rerun. A run stops cleanly after N consecutive request errors (quota exhausted), so a large Groq run is restarted on later days.
+- **Optional `--rpm` limit.**
+- **Records** the git commit, data SHA-256 and package versions.
+- **Summarizes** with 95% bootstrap CIs.
+
+Tested against a stdlib mock OpenAI server (`toolsmith.eval.mock_server`), so CI exercises the real HTTP path.
+**Reason:** CLAUDE.md Phase 2.4; Groq's daily token limit.
+
+### 2026-12-08: BFCL regression check runs in its own environment (routine)
+
+**Decision:**
+- **Separate environment.** `bfcl-eval==2026.3.23` (Apache 2.0) runs from `.venv-bfcl` (`requirements-bfcl.txt`, Python 3.12, CPU torch). It pins `numpy==1.26.4`, which has no Python 3.13 wheels; Colab can make a 3.12 env with `uv`.
+- **Runtime registration.** Qwen3.5 is not in its model registry. `toolsmith/eval/bfcl_runner.py` registers each model at runtime with BFCL's own `OpenAICompletionsHandler` pointed at our endpoint, so the server's tool-call parser is used, as in Planner-Bench. It then runs BFCL's generation and AST checker.
+- **Categories:** `simple_python` (BFCL v4's name for "simple"), `multiple`, `parallel`, `parallel_multiple` and `irrelevance`.
+- **Sample:** 50 per category, seeded by category, so every model gets the same 250 IDs. That is a fixed sample, as CLAUDE.md allows when quota requires: about 250 requests per model on Groq.
+
+**Reason:** the version conflict, and keeping BFCL's checker unmodified. Since BFCL is only a regression check, the sample size limits its precision; this is stated with its CIs.
+
 ## Open questions for Rohan
 
-None open from Phases 0–1 (see "Phase 1 approved; proposals accepted"). Phase 2 questions are added below as they arise.
+1. **Test-set targets** (`configs/eval/bench_targets.yaml`): 160 Track A cases and 50 Track B tasks, stratified by behavior, with 15% / 12% injection. Agree or change; it is your writing time.

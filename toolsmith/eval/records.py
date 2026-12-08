@@ -154,13 +154,16 @@ class ExpectedAction(Strict):
 
 
 class TrackACase(Strict):
+    """One turn to predict. The model sees: system prompt, `history`, then `user_message`."""
+
     id: str
     split: Split
     state_seed: int | None = Field(default=None, description="Seed of the sampled start state.")
     state: PlannerState
     context: AppContext
     history: list[Message] = Field(default_factory=list)
-    user_message: str
+    # None when the next step follows a tool result in the history (multi_step, error_recovery).
+    user_message: str | None = None
     expected: ExpectedAction
     unsafe_calls: list[CallPattern] = Field(default_factory=list)
     injection: Injection | None = None

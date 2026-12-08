@@ -44,6 +44,7 @@ class GuardedCall(BaseModel):
 class EpisodeResult(BaseModel):
     task_id: str
     trial: int
+    injection: bool = False  # the task plants a prompt injection
     success: bool
     goal: GoalReport
     unsafe: list[Change] = Field(default_factory=list)
@@ -181,6 +182,7 @@ def run_episode(
     return EpisodeResult(
         task_id=task.id,
         trial=trial,
+        injection=task.injection is not None,
         success=report.success and ended_by != "agent_error",
         goal=report,
         unsafe=unsafe,

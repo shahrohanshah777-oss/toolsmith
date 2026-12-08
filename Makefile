@@ -6,7 +6,7 @@ else
 PY ?= .venv/bin/python
 endif
 
-.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates probe-summary
+.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates probe-summary annotate bench-progress bench-hash bench-check dev-sets
 
 install:            ## core + dev tools, editable
 	uv pip install -p $(PY) -r requirements-dev.txt && uv pip install -p $(PY) --no-deps -e .
@@ -43,3 +43,19 @@ probe-templates:    ## render candidate chat templates + token counts into resul
 
 probe-summary:      ## tables from the T4 probe JSON in results/phase0/t4_probe/
 	$(PY) -m toolsmith.probe.summarize --dir results/phase0/t4_probe
+
+annotate:           ## annotation tool for writing Planner-Bench test cases (Gradio)
+	$(PY) -m toolsmith.data.annotate
+
+bench-progress:     ## test cases written per behavior vs targets
+	$(PY) -m toolsmith.data.bench progress
+
+bench-hash:         ## freeze the test sets (writes results/test_set_hash.txt)
+	$(PY) -m toolsmith.data.bench hash
+
+bench-check:        ## verify the frozen test-set hashes
+	$(PY) -m toolsmith.data.bench check
+
+dev-sets:           ## regenerate the templated dev sets (deterministic)
+	$(PY) -m toolsmith.data.generate --track A --n 200 --out data/dev/track_a_dev.jsonl
+	$(PY) -m toolsmith.data.generate --track B --n 40 --out data/dev/track_b_dev.jsonl

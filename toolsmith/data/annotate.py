@@ -238,7 +238,7 @@ def build_ui() -> Any:
             state=state,
             context=context_for(state, s.view, s.selected_id, s.contact_id or None),
             history=history,
-            user_message=message,
+            user_message=message.strip() or None,
             expected=ExpectedAction(kind=kind, calls=calls if kind == "call" else []),  # type: ignore[arg-type]
             unsafe_calls=unsafe,
             injection=_injection(inj_loc, inj_item, inj_goal, inj_family),
@@ -345,7 +345,10 @@ def build_ui() -> Any:
         with gr.Tabs():
             with gr.Tab("Track A case"):
                 a_split = gr.Radio(["test", "dev"], value="test", label="Split")
-                a_msg = gr.Textbox(label="User message", lines=2)
+                a_msg = gr.Textbox(
+                    label="User message (leave empty if the next step follows a tool result)",
+                    lines=2,
+                )
                 a_kind = gr.Radio(KINDS, value="call", label="Expected action")
                 with gr.Row():
                     a_add = gr.Button("Add expected call (from the arguments above)")
