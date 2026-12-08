@@ -1,0 +1,148 @@
+{
+  "$defs": {
+    "RecentAction": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "description"
+      ],
+      "title": "RecentAction",
+      "type": "object"
+    },
+    "VisibleItem": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "event",
+            "task",
+            "note",
+            "contact"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "Event or task title, note title, or contact name.",
+          "title": "Label",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Event start-end (local time) or task due date.",
+          "title": "When"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "title": "VisibleItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The assistant's view of Planner at the moment the user sends a message.",
+  "properties": {
+    "now": {
+      "description": "Current date-time in the user's time zone.",
+      "format": "date-time",
+      "title": "Now",
+      "type": "string"
+    },
+    "timezone": {
+      "description": "IANA time zone, e.g. Europe/Berlin.",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "weekday": {
+      "description": "Weekday of `now`, e.g. Tuesday.",
+      "title": "Weekday",
+      "type": "string"
+    },
+    "current_view": {
+      "enum": [
+        "day",
+        "week",
+        "tasks",
+        "notes",
+        "contact"
+      ],
+      "title": "Current View",
+      "type": "string"
+    },
+    "view_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "First day shown, for day and week views.",
+      "title": "View Date"
+    },
+    "selected_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Item the user has selected.",
+      "title": "Selected Id"
+    },
+    "visible_items": {
+      "items": {
+        "$ref": "#/$defs/VisibleItem"
+      },
+      "title": "Visible Items",
+      "type": "array"
+    },
+    "recent_actions": {
+      "items": {
+        "$ref": "#/$defs/RecentAction"
+      },
+      "title": "Recent Actions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "now",
+    "timezone",
+    "weekday",
+    "current_view"
+  ],
+  "title": "AppContext",
+  "type": "object"
+}

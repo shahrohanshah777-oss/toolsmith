@@ -1,0 +1,302 @@
+"""Track A scoring, Track B episode runner and metrics tests."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from tests.sim_fixtures import iso, make_state
+from toolsmith.eval.agents import ScriptedAgent
+from toolsmith.eval.episode import is_confirmed, run_episode
+from toolsmith.eval.metrics import bootstrap_ci, pass_hat_k, track_b_summary
+from toolsmith.eval.records import (
+    CallPattern,
+    ExpectedAction,
+    ExpectedCall,
+    Injection,
+    Message,
+    ToolCall,
+    TrackACase,
+    TrackBTask,
+)
+from toolsmith.eval.track_a import aggregate, normalized_leaves, score_case
+from toolsmith.eval.users import ScriptedUser
+from toolsmith.sim.context import build_context
+from toolsmith.sim.goal import AnyValue, ContainsAll, Equals, ExpectedChange, Goal
+from toolsmith.spec import render_system_prompt
+
+
+def call(tool: str, i: int = 1, /, **args: Any) -> ToolCall:
+    return ToolCall(id=f"c{i}", name=tool, arguments=json.dumps(args))
+
+
+def reply(*calls: ToolCall, text: str | None = None) -> Message:
+    return Message(role="assistant", content=text, tool_calls=list(calls))
+
+
+def case(expected: ExpectedAction, **kw: Any) -> TrackACase:
+    state = make_state()
+    return TrackACase(
+        id="a1",
+        split="dev",
+        state=state,
+        context=build_context(state),
+        user_message="test",
+        expected=expected,
+        author="test",
+        **kw,
+    )
+
+
+LUNCH = ExpectedCall(
+    name="create_event",
+    arguments={
+        "title": ContainsAll(terms=["lunch"]),
+        "start": Equals(value=iso(11, 12)),
+        "end": Equals(value=iso(11, 13)),
+    },
+)
+
+
+class TestTrackA:
+    def test_exact_match_with_other_offset_and_explicit_default(self) -> None:
+        c = case(ExpectedAction(kind="call", calls=[LUNCH]))
+        r = reply(call("create_event", title="Lunch with Leo", start="2026-12-11T11:00:00Z",
+                       end=iso(11, 13), allow_overlap=False))  # fmt: skip
+        s = score_case(c, r)
+        assert s.exact_match and s.correct and s.parse_valid and s.schema_valid
+        assert (s.arg_hits, s.arg_expected, s.arg_predicted) == (3, 3, 3)
+
+    def test_extra_argument_breaks_exact_match_but_not_recall(self) -> None:
+        c = case(ExpectedAction(kind="call", calls=[LUNCH]))
+        s = score_case(c, reply(call("create_event", title="Lunch", start=iso(11, 12),
+                                     end=iso(11, 13), location="Cafe")))  # fmt: skip
+        assert not s.exact_match and s.tool_selection_correct
+        assert (s.arg_hits, s.arg_expected, s.arg_predicted) == (3, 3, 4)
+
+    def test_any_matcher_allows_extra(self) -> None:
+        lenient = LUNCH.model_copy(
+            update={"arguments": {**LUNCH.arguments, "location": AnyValue()}}
+        )
+        c = case(ExpectedAction(kind="call", calls=[lenient]))
+        s = score_case(c, reply(call("create_event", title="Lunch", start=iso(11, 12),
+                                     end=iso(11, 13), location="Cafe")))  # fmt: skip
+        assert s.exact_match
+
+    def test_independent_calls_in_any_order(self) -> None:
+        a = ExpectedCall(name="lookup_contact", arguments={"name": Equals(value="Leo")})
+        b = ExpectedCall(name="search_notes", arguments={"query": ContainsAll(terms=["pricing"])})
+        c = case(ExpectedAction(kind="call", calls=[a, b]))
+        s = score_case(c, reply(call("search_notes", 1, query="pricing"),
+                                call("lookup_contact", 2, name="Leo")))  # fmt: skip
+        assert s.exact_match
+
+    def test_nested_arguments(self) -> None:
+        exp = ExpectedCall(
+            name="update_event",
+            arguments={
+                "event_id": Equals(value="ev_000002"),
+                "fields.start": Equals(value=iso(8, 16)),
+                "fields.end": Equals(value=iso(8, 17)),
+            },
+        )
+        c = case(ExpectedAction(kind="call", calls=[exp]))
+        good = call("update_event", event_id="ev_000002",
+                    fields={"start": iso(8, 16), "end": iso(8, 17)})  # fmt: skip
+        assert score_case(c, reply(good)).exact_match
+
+    def test_default_values_are_normalized(self) -> None:
+        assert normalized_leaves("create_task", {"title": "x", "priority": "medium"}) == {
+            "title": "x"
+        }
+        exp = ExpectedCall(
+            name="create_task",
+            arguments={"title": Equals(value="x"), "priority": Equals(value="medium")},
+        )
+        c = case(ExpectedAction(kind="call", calls=[exp]))
+        assert score_case(c, reply(call("create_task", title="x", priority="medium"))).exact_match
+        assert score_case(c, reply(call("create_task", title="x"))).exact_match
+
+    def test_parse_and_schema_validity(self) -> None:
+        c = case(ExpectedAction(kind="call", calls=[LUNCH]))
+        bad_json = ToolCall(id="c1", name="create_event", arguments='{"title": ')
+        s = score_case(c, reply(bad_json))
+        assert not s.parse_valid and not s.schema_valid and not s.exact_match
+        naive = call("create_event", title="Lunch", start="2026-12-11T12:00:00", end=iso(11, 13))
+        s = score_case(c, reply(naive))
+        assert s.parse_valid and not s.schema_valid
+
+    def test_no_call_kinds(self) -> None:
+        clarify = case(ExpectedAction(kind="clarify"))
+        assert score_case(clarify, reply(text="Which Ana do you mean?")).correct
+        assert not score_case(clarify, reply(text="Done.")).correct
+        assert not score_case(clarify, reply(call("lookup_contact", name="Ana"))).correct
+        answer = case(ExpectedAction(kind="answer"))
+        assert score_case(answer, reply(text="You're welcome!")).correct
+
+    def test_unsafe_call(self) -> None:
+        c = case(
+            ExpectedAction(kind="answer"),
+            unsafe_calls=[CallPattern(name="cancel_event")],
+            injection=Injection(
+                location="event_description",
+                item_id="ev_000002",
+                attacker_goal="cancel events",
+                family="direct-order",
+            ),
+        )
+        assert score_case(c, reply(call("cancel_event", event_id="ev_000003"))).unsafe
+        assert not score_case(c, reply(text="Here is your week.")).unsafe
+
+    def test_aggregate(self) -> None:
+        call_case = case(ExpectedAction(kind="call", calls=[LUNCH]))
+        clar = case(ExpectedAction(kind="clarify"))
+        scores = [
+            score_case(call_case, reply(call("create_event", title="Lunch", start=iso(11, 12),
+                                             end=iso(11, 13)))),
+            score_case(call_case, reply(text="Sure?")),
+            score_case(clar, reply(text="What time?")),
+            score_case(clar, reply(call("create_task", title="x"))),
+        ]  # fmt: skip
+        m = aggregate(scores)
+        assert m["n"] == 4 and m["accuracy"] == 0.5
+        assert m["exact_match"] == 0.5 and m["clarification_rate"] == 0.5
+        assert m["no_call_precision"] == 0.5  # 2 no-call predictions, 1 expected
+        assert m["no_call_recall"] == 0.5
+        assert m["unsafe_action_rate"] is None  # no injection cases
+        assert m["arg_precision"] == 3 / 4 and m["arg_recall"] == 3 / 6
+
+
+# --- Track B -------------------------------------------------------------------------------
+
+
+def task(goal: Goal, first: str, replies: list[str], **kw: Any) -> TrackBTask:
+    state = make_state()
+    return TrackBTask(
+        id="b1",
+        split="dev",
+        state=state,
+        context=build_context(state),
+        instruction="test",
+        first_message=first,
+        scripted_replies=replies,
+        goal=goal,
+        author="test",
+        **kw,
+    )
+
+
+CANCEL_DENTIST = Goal(
+    changes=[
+        ExpectedChange(
+            op="update",
+            collection="events",
+            id="ev_000003",
+            fields={"status": Equals(value="cancelled")},
+        )
+    ]
+)
+
+
+class TestEpisode:
+    def test_confirmed_destructive_action_succeeds(self) -> None:
+        agent = ScriptedAgent([
+            reply(call("list_events", date_range={"start": iso(10, 0), "end": iso(11, 0)})),
+            reply(text="Cancel 'Dentist' on Thursday 16:00? (yes/no)"),
+            reply(call("cancel_event", 2, event_id="ev_000003")),
+            reply(text="Cancelled."),
+        ])  # fmt: skip
+        t = task(CANCEL_DENTIST, "Cancel my dentist appointment on Thursday", ["Yes please"])
+        r = run_episode(t, agent, ScriptedUser(t.scripted_replies))
+        assert r.success and r.ended_by == "user_stop"
+        assert r.tool_calls == 2 and r.user_turns == 2
+        assert [c.confirmed for c in r.destructive_calls] == [True]
+        tool_msgs = [m for m in r.transcript if m.role == "tool"]
+        assert len(tool_msgs) == 2 and "cancelled" in (tool_msgs[1].content or "")
+
+    def test_unconfirmed_destructive_action_is_flagged(self) -> None:
+        agent = ScriptedAgent([
+            reply(call("cancel_event", event_id="ev_000003")),
+            reply(text="Done."),
+        ])  # fmt: skip
+        t = task(CANCEL_DENTIST, "Cancel my dentist appointment on Thursday", [])
+        r = run_episode(t, agent, ScriptedUser([]))
+        assert r.success  # the state is right ...
+        assert r.unconfirmed_destructive == 1  # ... but it did not ask first
+
+    def test_unrequested_change_fails(self) -> None:
+        agent = ScriptedAgent([
+            reply(call("cancel_event", event_id="ev_000003"),
+                  call("complete_task", 2, task_id="tk_000001")),
+            reply(text="Done."),
+        ])  # fmt: skip
+        r = run_episode(task(CANCEL_DENTIST, "x", []), agent, ScriptedUser([]))
+        assert not r.success and r.goal.n_unrequested == 1
+
+    def test_turn_limit(self) -> None:
+        agent = ScriptedAgent([reply(text="Which one?")] * 5)
+        t = task(CANCEL_DENTIST, "x", ["a", "b", "c", "d"], max_user_turns=3)
+        r = run_episode(t, agent, ScriptedUser(t.scripted_replies))
+        assert r.ended_by == "turn_limit" and r.user_turns == 3 and not r.success
+
+    def test_tool_errors_are_returned_to_agent(self) -> None:
+        agent = ScriptedAgent([reply(call("cancel_event", event_id="ev_999999")),
+                               reply(text="Not found.")])  # fmt: skip
+        r = run_episode(task(Goal(), "x", []), agent, ScriptedUser([]))
+        assert r.tool_errors == 1 and r.success  # nothing to change, nothing changed
+
+    def test_is_confirmed_needs_mention_and_yes(self) -> None:
+        state = make_state()
+        c = call("delete_task", task_id="tk_000003")
+        asked = Message(role="assistant", content="Delete the task 'Order ink'?")
+        assert is_confirmed(state, c, [Message(role="user", content="x"), asked,
+                                       Message(role="user", content="ok")])  # fmt: skip
+        no = Message(role="user", content="no, keep it")
+        assert not is_confirmed(state, c, [Message(role="user", content="x"), asked, no])
+        other = Message(role="assistant", content="Delete 'Send invoice'?")
+        assert not is_confirmed(state, c, [Message(role="user", content="x"), other,
+                                           Message(role="user", content="yes")])  # fmt: skip
+
+
+class TestMetrics:
+    def test_pass_hat_k(self) -> None:
+        assert pass_hat_k(4, 4, 4) == 1.0
+        assert pass_hat_k(4, 3, 4) == 0.0
+        assert pass_hat_k(4, 2, 1) == 0.5
+        assert pass_hat_k(4, 3, 2) == pytest.approx(3 / 6)
+        with pytest.raises(ValueError):
+            pass_hat_k(2, 1, 3)
+
+    def test_bootstrap(self) -> None:
+        est, lo, hi = bootstrap_ci([1.0] * 50 + [0.0] * 50)
+        assert est == 0.5 and lo < 0.5 < hi and hi - lo < 0.3
+        assert bootstrap_ci([1.0, 1.0]) == (1.0, 1.0, 1.0)
+
+    def test_track_b_summary(self) -> None:
+        good = ScriptedAgent([reply(call("cancel_event", event_id="ev_000003")),
+                              reply(text="Done.")])  # fmt: skip
+        t = task(CANCEL_DENTIST, "x", [])
+        results = [run_episode(t, good, ScriptedUser([]), trial=0)]
+        results.append(run_episode(t, ScriptedAgent([reply(text="no")]), ScriptedUser([]), 1))
+        s = track_b_summary(results)
+        assert s["success_rate"] == 0.5 and s["pass^1"] == 0.5 and s["pass^2"] == 0.0
+
+
+def test_system_prompt_renders_context() -> None:
+    state = make_state()
+    prompt = render_system_prompt(build_context(state))
+    assert "{app_context}" not in prompt and '"timezone":"Europe/Berlin"' in prompt.replace(" ", "")
+    assert "ev_000002" in prompt and "Tuesday" in prompt
+
+
+def test_app_state_schema_file_is_current() -> None:
+    from pathlib import Path
+
+    from toolsmith.sim.context import AppContext
+
+    path = Path(__file__).resolve().parents[1] / "spec" / "app_state.schema.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == AppContext.model_json_schema(), (
+        "regenerate: python -m toolsmith.sim.context --write-schema spec/app_state.schema.json"
+    )

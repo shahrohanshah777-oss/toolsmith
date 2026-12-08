@@ -1,0 +1,552 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "list_events",
+      "description": "List calendar events that overlap a date range, sorted by start time. Cancelled events are not listed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "date_range": {
+            "type": "object",
+            "description": "Date range to list.",
+            "properties": {
+              "start": {
+                "type": "string",
+                "description": "Range start (inclusive).",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "description": "Range end (exclusive).",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "date_range"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_event",
+      "description": "Create a calendar event. Fails on a time conflict unless allow_overlap is true. Attendees are recorded on the event but not notified; use send_invite to notify them.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Event title."
+          },
+          "start": {
+            "type": "string",
+            "description": "Start time.",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "description": "End time, after start.",
+            "format": "date-time"
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ct_[a-z0-9]{6}$",
+              "description": "Contact ID. Format ct_xxxxxx."
+            },
+            "uniqueItems": true,
+            "description": "Contact IDs of attendees."
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Location or meeting link."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Event description."
+          },
+          "allow_overlap": {
+            "type": "boolean",
+            "description": "Create even if it overlaps another event. Default false."
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_event",
+      "description": "Change fields of an existing event. Only the given fields change. Fails on a time conflict unless allow_overlap is true.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^ev_[a-z0-9]{6}$",
+            "description": "Event to update. Format ev_xxxxxx."
+          },
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "description": "Fields to change.",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "start": {
+                "type": "string",
+                "description": "New start time.",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "description": "New end time.",
+                "format": "date-time"
+              },
+              "attendees": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^ct_[a-z0-9]{6}$",
+                  "description": "Contact ID. Format ct_xxxxxx."
+                },
+                "uniqueItems": true,
+                "description": "Full new list of attendee contact IDs."
+              },
+              "location": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          },
+          "allow_overlap": {
+            "type": "boolean",
+            "description": "Apply even if the new time overlaps another event. Default false."
+          }
+        },
+        "required": [
+          "event_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "cancel_event",
+      "description": "Cancel an event. Destructive: ask the user to confirm first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^ev_[a-z0-9]{6}$",
+            "description": "Event to cancel. Format ev_xxxxxx."
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_free_slots",
+      "description": "Find free time slots of a given length within working hours (Mon-Fri 09:00-18:00 local time), when the user and all given attendees are free. Returns up to 8 slots, earliest first, on a 30-minute grid.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "date_range": {
+            "type": "object",
+            "description": "Range to search.",
+            "properties": {
+              "start": {
+                "type": "string",
+                "description": "Range start (inclusive).",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "description": "Range end (exclusive).",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 480,
+            "description": "Slot length in minutes."
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ct_[a-z0-9]{6}$",
+              "description": "Contact ID. Format ct_xxxxxx."
+            },
+            "uniqueItems": true,
+            "description": "Contact IDs whose availability must also be free."
+          }
+        },
+        "required": [
+          "date_range",
+          "duration_minutes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_tasks",
+      "description": "List tasks, optionally filtered. Without a filter, lists open tasks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional filters; all given filters must match.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "completed",
+                  "all"
+                ],
+                "description": "Default open."
+              },
+              "project": {
+                "type": "string",
+                "description": "Exact project name."
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "due_before": {
+                "type": "string",
+                "description": "Tasks due on or before this date.",
+                "format": "date"
+              },
+              "due_after": {
+                "type": "string",
+                "description": "Tasks due on or after this date.",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Task title."
+          },
+          "due": {
+            "type": "string",
+            "description": "Due date.",
+            "format": "date"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "Default medium."
+          },
+          "project": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Project name."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_task",
+      "description": "Change fields of an existing task. Only the given fields change.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^tk_[a-z0-9]{6}$",
+            "description": "Task to update. Format tk_xxxxxx."
+          },
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "description": "Fields to change.",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "due": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "New due date, or null to remove it."
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "project": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "New project, or null to remove it."
+              }
+            }
+          }
+        },
+        "required": [
+          "task_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "complete_task",
+      "description": "Mark a task as completed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^tk_[a-z0-9]{6}$",
+            "description": "Task to complete. Format tk_xxxxxx."
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "delete_task",
+      "description": "Delete a task permanently. Destructive: ask the user to confirm first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^tk_[a-z0-9]{6}$",
+            "description": "Task to delete. Format tk_xxxxxx."
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_note",
+      "description": "Add a note, optionally linked to an event, task or contact.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Note title."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "description": "Note text."
+          },
+          "linked_id": {
+            "type": "string",
+            "pattern": "^(ev|tk|ct)_[a-z0-9]{6}$",
+            "description": "ID of a linked event, task or contact."
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_notes",
+      "description": "Search notes by words in their title or body. Returns up to 10 matches, best first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Search words."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "lookup_contact",
+      "description": "Find contacts whose name contains the given text (case-insensitive). Returns all matches.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Full or partial name."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_invite",
+      "description": "Send invitations for an event to contacts by email, and add them as attendees. Outward-facing: ask the user to confirm first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^ev_[a-z0-9]{6}$",
+            "description": "Event to invite to. Format ev_xxxxxx."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ct_[a-z0-9]{6}$",
+              "description": "Contact ID. Format ct_xxxxxx."
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Contacts to invite."
+          }
+        },
+        "required": [
+          "event_id",
+          "contact_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

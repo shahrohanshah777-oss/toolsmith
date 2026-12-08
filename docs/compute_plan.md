@@ -27,8 +27,8 @@ Measured inputs (one T4):
 
 Assumptions:
 
-- **SFT:** main run = 5,000 examples × 2 epochs at ~3K tokens each (14 tool schemas ≈ 2.6–3K tokens; measured exactly in Phase 1) ≈ 30M tokens. Qwen3's template is ~10% shorter (1,413 vs 1,567 tokens per probe example). Ablations: 4 runs (rank, data size, multi-turn share, xLAM mix-in) at 1 epoch ≈ 2 main runs. Dev evals ≈ 2 h.
-- **GRPO:** step cost scales with tokens per sequence. Phase 6 sequences ~4K tokens (prompt plus multi-step trajectory) vs ~1.3K in the probe, so ×3.1: ≈ 99 s/step for the 2B, ≈ 65 s/step for Qwen3-1.7B. Steps: reward-weight tuning 4 × 50, main run 300, GRPO-from-base ablation 150, total 650. Evals at checkpoints and the final comparison ≈ 6 h. vLLM rollouts may lower this; their full-row cost was not measured, so no saving is assumed.
+- **SFT:** main run = 5,000 examples × 2 epochs at ~3.8K tokens each ≈ 38M tokens. Revised in Phase 1: the real prompt prefix (system prompt + app context + 14 tool schemas) measures 3,387 tokens on average with the Qwen3.5 template (`results/phase1/prompt_size.json`), plus ~400 tokens of conversation. Qwen3's template is ~10% shorter (1,413 vs 1,567 tokens per probe example). Ablations: 4 runs (rank, data size, multi-turn share, xLAM mix-in) at 1 epoch ≈ 2 main runs. Dev evals ≈ 2 h.
+- **GRPO:** step cost scales with tokens per sequence. Phase 6 sequences ~5K tokens (3.4K prefix plus a multi-step trajectory) vs ~1.3K in the probe, so ×3.9: ≈ 124 s/step for the 2B. Steps: reward-weight tuning 4 × 50, main run 300, GRPO-from-base ablation 150, total 650. Evals at checkpoints and the final comparison ≈ 6 h. vLLM rollouts may lower this; their full-row cost was not measured, so no saving is assumed.
 - Linear scaling with tokens is itself an assumption: full-attention cost grows faster than linearly with length, while the 2B's linear-attention layers do not.
 
 | Phase | Work | Qwen3.5-2B | Qwen3-1.7B |
@@ -36,15 +36,15 @@ Assumptions:
 | 0 | T4 probe, 3 candidates (measured stage time; installs not timed) | 1.1 | 1.1 |
 | 2 | Eval CLI checks, BFCL setup | 2 | 2 |
 | 3 | Base model on Track A (test + dev), Track B (pass^k, k=4), BFCL sample | 6 | 6 |
-| 5 | SFT: main 7.6 / 3.4 h, ablations 15.2 / 6.8 h, dev evals 2 h | 25 | 12 |
-| 6 | GRPO: 650 steps 17.9 / 11.7 h, evals 6 h | 24 | 18 |
+| 5 | SFT: main 9.7 h, ablations 19.3 h, dev evals 2 h (Qwen3-1.7B column not revised) | 31 | 12 |
+| 6 | GRPO: 650 steps 22.4 h, evals 6 h (Qwen3-1.7B column not revised) | 28 | 18 |
 | 7 | Serving targets during adaptive red-teaming | 6 | 6 |
 | 8 | Serving variants, W4A16 calibration, structured-output ablation, load tests, router dev/test | 12 | 12 |
-| **Total** | | **≈ 76 h ≈ 3.2 weeks at 24 h/week** | **≈ 57 h ≈ 2.4 weeks** |
+| **Total** | | **≈ 86 h ≈ 3.6 weeks at 24 h/week** | (≈ 57 h before the Phase 1 revision) |
 
 Phases 3, 7 and 8 are serving work (vLLM, fp16), where the 2B measured faster than Qwen3-1.7B (5.01 vs 2.75 requests/s at concurrency 16), so they are kept equal rather than adjusted.
 
-If the 2B runs over budget, the first cuts inside phases are: GRPO steps (300 → 150), the GRPO-from-base ablation, and SFT ablations limited to data size and xLAM mix-in (about −16 h together: 4.1 + 4.1 + 7.6).
+If the 2B runs over budget, the first cuts inside phases are: GRPO steps (300 → 150), the GRPO-from-base ablation, and SFT ablations limited to data size and xLAM mix-in (about −20 h together: 5.2 + 5.2 + 9.7). A cheaper lever is the prompt itself: the 14 schemas cost 2,800 tokens, and every training sequence pays them.
 
 **Platform risk:** Rohan's Kaggle account cannot select a GPU yet (2026-12-08), and the 24 h/week budget is a Kaggle number. The probe ran on free Colab, whose limits are unpublished. Until Kaggle works, every GPU job is planned in chunks of ≤ 2 h that save to Google Drive or the Hub and resume.
 
@@ -56,7 +56,7 @@ Per-unit estimates:
 
 | Unit | Tokens (est.) |
 |---|---|
-| Large-model agent, one Track A case | ~4K |
+| Large-model agent, one Track A case | ~4K (prefix measured at 3.4K with the Qwen3.5 template; Groq's tokenizers differ) |
 | Large-model agent, one Track B episode (~6 agent calls, growing history) | ~27K |
 | Simulated user, one Track B episode (~5 turns) | ~6K |
 | Teacher, one batched request (20 examples' natural language) | ~6K |
@@ -90,11 +90,11 @@ Weeks start Monday. GPU hours for Qwen3.5-2B (the proposed base model).
 | 2027-01-04 | 2: test sets committed + hashed; dev sets; eval CLI; BFCL | 2 | dev-set language (teacher) | |
 | 2027-01-11 | 3: base baselines; large-model baseline starts (background, ~5 weeks) | 6 | 120b daily | |
 | 2027-01-18 | 4: SFT data generation | 0 | teacher daily | |
-| 2027-01-25 | 5: SFT main run + 2 ablations | 15 | — | |
-| 2027-02-01 | 5: remaining ablations, dev evals; 6: env, reward, first tuning runs | 10 + 4 | — | |
-| 2027-02-08 | 6: tuning, GRPO main run, reward-hacking checks | 14 | — | |
-| 2027-02-15 | 6: GRPO-from-base ablation, final comparison; 7: red-team | 6 + 6 | attacker daily | large-model baseline done by now |
+| 2027-01-25 | 5: SFT main run + 1 ablation | 15 | — | |
+| 2027-02-01 | 5: remaining ablations, dev evals; 6: env, reward (CPU) | 16 | — | |
+| 2027-02-08 | 6: reward-weight tuning, GRPO main run, reward-hacking checks | 17 | — | |
+| 2027-02-15 | 6: GRPO-from-base ablation, final comparison; 7: red-team | 11 + 6 | attacker daily | large-model baseline done by now |
 | 2027-02-22 | 8: serving, quantization, load test, router | 12 | — | |
 | 2027-03-01 | 8: demo; 9: report, README | 0 | — | |
 
-No week exceeds 24 GPU hours. With Qwen3-1.7B the Phase 5–6 weeks would be about 40% lighter (30 h vs 49 h); the calendar would not change, because Phases 1–4 (and Rohan's test-set writing) set the pace.
+No week exceeds 24 GPU hours. Phases 1–4, and Rohan's test-set writing, set the calendar; GPU work is not the critical path.

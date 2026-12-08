@@ -111,11 +111,33 @@ uv pip install -p .venv\Scripts\python.exe --torch-backend cpu -r requirements-m
 .venv\Scripts\python.exe -m pytest              # unit + smoke tests
 ```
 
-The full commands for evaluation, training, RL, red-teaming, serving and the demo app are documented here as each phase lands.
+**The benchmark contract** is in [`spec/`](spec/): the 14 tool schemas (`tools.json`), the system prompt, the app-context schema, the behaviors scored, the two tracks and every metric's definition.
+
+**The Planner demo** runs against any OpenAI-compatible endpoint (Groq, vLLM, or a local llama.cpp server). The API key is read from an environment variable, never passed on the command line:
+
+```bash
+python app/planner_app.py --base-url https://api.groq.com/openai/v1     --model openai/gpt-oss-120b --api-key-env GROQ_API_KEY
+```
+
+Useful one-off commands:
+
+```bash
+python -m toolsmith.sim.sample --seed 7 --out state.json        # a sampled Planner state
+python -m toolsmith.eval.prompt_size                              # prompt tokens (needs the hf extra)
+python -m toolsmith.sim.context --write-schema spec/app_state.schema.json
+```
+
+The commands for evaluation, training, RL, red-teaming and serving are added here as each phase lands.
 
 ## Known limitations
 
 Recorded as they are found.
+
+- **Planner scope.** No recurring or all-day events, reminders, multiple calendars, contact editing, or attendee time zones (`spec/behaviors.md`).
+- **Deterministic proxies.** Two checks are rules, not understanding, and an LLM judge cross-checks a sample of each:
+  - a Track A clarification or confirmation counts if the reply asks a question (`?`);
+  - a Track B destructive call counts as confirmed if the agent named the target and the user replied affirmatively.
+- **Static app context.** In Track B the on-screen context is fixed at the start of an episode; the agent sees later changes only through tool results.
 
 ## Data, models and licenses
 

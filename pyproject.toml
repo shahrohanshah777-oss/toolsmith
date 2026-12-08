@@ -16,11 +16,15 @@ authors = [{ name = "Rohan Shah" }]
 dependencies = [
     "pydantic>=2.14",
     "pyyaml>=6.0",
+    "tzdata>=2026.6",   # IANA time zones for zoneinfo; Windows has no system tz database
+    "openai>=3.66",     # client for any OpenAI-compatible endpoint (vLLM, Groq, llama.cpp)
 ]
 
 [project.optional-dependencies]
 # Tokenizers and chat templates on CPU (no torch needed).
 hf = ["transformers>=5.27", "jinja2>=3.1"]
+# Planner demo UI (CPU).
+app = ["gradio>=6.33"]
 dev = [
     "pytest>=9.2",
     "ruff>=0.17",
@@ -33,6 +37,10 @@ Repository = "https://github.com/shahrohanshah777-oss/toolsmith"
 
 [tool.hatch.build.targets.wheel]
 packages = ["toolsmith"]
+
+# The benchmark contract ships inside the package so `pip install` users get it too.
+[tool.hatch.build.targets.wheel.force-include]
+"spec" = "toolsmith/_spec"
 
 [tool.ruff]
 line-length = 100

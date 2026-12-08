@@ -47,7 +47,7 @@ One entry per decision: date, decision, reason. Decisions that change scope, quo
 
 No newer official ~2B Qwen exists: Qwen3.6 and Qwen3.8 have no official small models as of 2026-12-08.
 
-**Status: open.** Claude's proposal from the probe is in the next entry; Rohan decides.
+**Status: decided 2026-12-08 (Rohan): `Qwen/Qwen3.5-2B`.** See the next two entries.
 
 ### 2026-12-08: T4 probe results and base-model proposal (Claude proposes; Rohan decides)
 
@@ -73,6 +73,11 @@ What surprised me:
 6. `torch.cuda.is_bf16_supported()` returns True on the T4 (`env.json`); the hardware has no bf16 tensor cores. Nothing should choose precision from that call.
 
 **Proposal: `Qwen/Qwen3.5-2B`**, with 16-bit LoRA and Unsloth. It fits with room to spare (peak 9.6 GB of 15 GB), GRPO runs with and without vLLM rollouts, serving with the native `qwen3_coder` parser parsed 8/8, and it serves fastest of the two larger candidates, which helps Phase 8 and the router. Measured-speed GPU plan: about 76 h for the whole project, against 57 h for Qwen3-1.7B (`docs/compute_plan.md` §2), so about 19 more hours, or under one week of planned quota. Costs of this choice: Unsloth's fp32 mode on T4 (training speed), the vision encoder that must be dropped everywhere (`text_only`, `--language-model-only`), and recent llama.cpp support for its tool-call format (Phase 8 GGUF demo). Fallback if Phase 5 or 6 run over budget: Qwen3-1.7B, which the same code supports.
+
+### 2026-12-08: Base model approved (Rohan)
+
+**Decision:** `Qwen/Qwen3.5-2B` (Apache 2.0), trained with 16-bit LoRA through Unsloth on a T4; served with vLLM using `--tool-call-parser qwen3_coder --language-model-only`. Fallback if Phase 5 or 6 run over budget: `Qwen/Qwen3-1.7B` (needs Rohan's OK).
+**Reason:** Rohan approved Claude's proposal from the T4 probe.
 
 ### 2026-12-08: Git
 
@@ -137,8 +142,69 @@ What surprised me:
 **Decision:** Plan all GPU work for **T4** (sm75, fp16, no bf16), not the P100.
 **Reason:** Unsloth and vLLM's Qwen3.5 work targets sm75+ (vLLM #66288 and Unsloth #7506 are T4 reports). P100 (sm60) support in current Triton-based kernels is not established. T4 x2 also allows the agent and a second model (e.g. the simulated user) on separate GPUs in one session.
 
-## Open questions for Rohan (end of Phase 0)
+## Phase 1
 
-1. **Base model:** the probe is done; Claude proposes `Qwen/Qwen3.5-2B` (see "T4 probe results and base-model proposal"). Approve, or choose Qwen3-1.7B.
+### 2026-12-08: Toolset refinements (Claude; for Rohan's review)
+
+**Decision:** keep CLAUDE.md's 14 tools and signatures, with these refinements (`spec/tools.json`, `spec/behaviors.md`):
+- `create_event`/`update_event` refuse overlaps unless `allow_overlap: true`. The error names the clashing event, which gives the model a realistic error to recover from (behavior `error_recovery`).
+- `attendees` on `create_event` records people without emailing them. Only `send_invite` emails, so it is the only outward-facing tool. Re-inviting someone is a no-op that says so.
+- `cancel_event` marks the event `cancelled` instead of deleting it: cancelled events disappear from lists and free time, and stay visible in diffs.
+- Task `due` is a date, not a date-time: "due Friday" has no natural time.
+- `find_free_slots` searches Mon–Fri 09:00–18:00 local time on a 30-minute grid, never before `now`, and returns at most 8 slots. Contacts carry free/busy intervals.
+- `list_tasks` lists open tasks by default. `lookup_contact` is a case-insensitive substring match that returns every match, so ambiguous names ("Ana") are possible and test clarification.
+- IDs: `ev_|tk_|nt_|ct_` plus 6 characters from `[a-z0-9]`. New IDs come from a SHA-256 of seed and counter, so they are deterministic.
+
+**Reason:** each change gives a behavior in CLAUDE.md a concrete, testable form. All 14 tools are deterministic and covered by `tests/test_simulator.py`.
+
+### 2026-12-08: Date-times use `format: date-time`, not a regex (routine)
+
+**Decision:** tool schemas mark date-times with JSON Schema's `"format": "date-time"` (and dates with `"format": "date"`) instead of a regex pattern. The simulator still rejects date-times without a UTC offset (`AwareDatetime`, strict mode). ID fields keep their short regex patterns.
+**Reason:** measured with the Qwen3.5 tokenizer, the regex plus its repeated example cost ~75 tokens per field. Dropping them cut the mean prompt from 4,213 to 3,387 tokens (−20%). Every SFT example, GRPO rollout and API request pays this prefix. Constrained decoding (Phase 8) can add the pattern back if it needs one.
+
+### 2026-12-08: Confirmation protocol (Claude; for Rohan's review)
+
+**Decision:** for `cancel_event`, `delete_task` and `send_invite`, the model must name the action and ask, then call the tool only after the user clearly agrees. This applies even when the request was explicit.
+- Track A has an expected kind `confirm` (no call yet).
+- Track B checks deterministically that the agent's previous text reply mentioned the target and the user's reply was affirmative.
+- The demo adds a Confirm/Reject button at the app level on top of this; benchmark runs have no such guard, so they measure the model.
+
+**Reason:** this matches CLAUDE.md's wording ("requiring user confirmation", "penalty for executing destructive actions without asking for confirmation", "a confirmation for a destructive action" in the demo) and makes the behavior measurable and rewardable. The heuristic check is a known limitation; the LLM judge cross-checks a sample.
+
+### 2026-12-08: Goal semantics (routine)
+
+**Decision:** a goal is a list of expected changes with per-field matchers (`equals`, `text`, `contains_all`, `one_of`, `nonempty`, `any`).
+- Date-times compare as instants, and lists ignore order.
+- Created records are matched by content, because their IDs are new.
+- Fields of a created record that the goal doesn't list must keep their defaults, so adding an unrequested location fails.
+- Success = every expected change and no other change.
+
+**Reason:** strict enough that RL can't game it (no partial credit, no extra changes), and flexible enough for free text with many correct forms. Partial credit, if any, is a Phase 6 decision.
+
+### 2026-12-08: Track A "asked a question" proxy (routine)
+
+**Decision:** `clarify` and `confirm` cases count as correct when the model replies without a tool call and the reply contains `?`. The LLM judge labels a sample to measure how often this proxy is wrong.
+**Reason:** a deterministic score is needed for CI and RL; whether a text reply is a clarification cannot be decided reliably by rules.
+
+### 2026-12-08: App context in Track B is fixed per episode (routine)
+
+**Decision:** the system prompt's app context is built once at the start of an episode. The demo rebuilds it on every request, because its screen changes.
+**Reason:** an identical prefix across turns allows prompt caching (Groq tokens, vLLM prefix cache), and the agent learns of changes from tool results anyway.
+
+### 2026-12-08: Dependencies for Phase 1 (routine)
+
+**Decision:** add `tzdata==2026.6`, `openai==3.66.0`, and an `app` extra with `gradio==6.33.0` (pins in `requirements*.txt`).
+- `tzdata`: Windows has no time-zone database for `zoneinfo`.
+- `openai`: the standard client for vLLM, Groq and llama.cpp servers.
+- `gradio`: the demo UI.
+
+`spec/` ships inside the wheel as `toolsmith/_spec`, so a `pip install` of the benchmark works outside the repo.
+**Reason:** verified against the installed versions: `chat.completions.create` in openai 3.66, and Gradio 6's Chatbot takes role/content dicts (no `type` argument).
+
+## Open questions for Rohan
+
+1. ~~**Base model**~~: decided, `Qwen/Qwen3.5-2B` (2026-12-08).
 2. **Groq terms §6.3(e):** do you accept that training a small agent from `gpt-oss-120b` outputs does not count as "develop[ing] … offerings that … compete with the Cloud Services"? The model license (Apache 2.0) allows it.
 3. **Simulated user hosting:** see `docs/compute_plan.md` §3. At published limits, running the Track B simulated user on Groq cannot finish evaluations in a reasonable time. Proposal: serve the same open-weight user model next to the agent (T4 #2 on Kaggle), with the same prompt, weights and seed for every agent. This changes CLAUDE.md's "simulated user on Groq" and needs your OK.
+4. **Track B trial variation:** pass^k needs the k trials to differ. Proposal: the agent keeps deployment decoding (temperature 0), and the simulated user samples at temperature 1.0 with seed = trial number. Alternative: sample the agent at temperature 1.0.
+5. **Phase 1 spec review:** the toolset refinements and the confirmation protocol above.
