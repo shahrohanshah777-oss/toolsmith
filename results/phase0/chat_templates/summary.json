@@ -1,0 +1,26 @@
+[
+  {
+    "model": "Qwen/Qwen3.5-2B",
+    "n_tools": 6,
+    "prompt_tokens_with_tools": 1197,
+    "prompt_tokens_without_tools": 146,
+    "tool_schema_tokens": 1051,
+    "full_conversation_tokens": 1360
+  },
+  {
+    "model": "Qwen/Qwen3.5-0.8B",
+    "n_tools": 6,
+    "prompt_tokens_with_tools": 1197,
+    "prompt_tokens_without_tools": 146,
+    "tool_schema_tokens": 1051,
+    "full_conversation_tokens": 1360
+  },
+  {
+    "model": "Qwen/Qwen3-1.7B",
+    "n_tools": 6,
+    "prompt_tokens_with_tools": 1077,
+    "prompt_tokens_without_tools": 146,
+    "tool_schema_tokens": 931,
+    "full_conversation_tokens": 1222
+  }
+]

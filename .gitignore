@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Secrets: never commit keys or tokens
+.env
+.env.*
+!.env.example
+
+# Training and serving artifacts (saved to Kaggle output / HF Hub, not git)
+checkpoints/
+**/_trainer/
+*.safetensors
+*.gguf
+*.bin
+wandb/
+outputs/
+unsloth_compiled_cache/
+_unsloth_temporary_saved_buffers/
+
+# Logs too large to commit (keep JSON records)
+results/**/*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

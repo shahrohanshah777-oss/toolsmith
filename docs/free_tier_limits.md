@@ -1,0 +1,76 @@
+# Free-tier limits
+
+Checked **2026-12-08** from the official pages listed. Free tiers change, so re-check before each phase that leans on a limit and record any change here with the date.
+
+Status key: **confirmed** = read on the provider's official page; **unconfirmed** = official page did not show it or contradicts itself, must be read from Rohan's account; **reported** = third-party only.
+
+## Kaggle (primary GPU)
+
+| Item | Value | Status | Source |
+|---|---|---|---|
+| Accelerators | GPU T4 x2 (2 × 16 GB, sm75, no bf16), GPU P100 (16 GB), TPU | reported | third-party guides; official docs pages render client-side and could not be read |
+| Weekly GPU quota | ~30 h/week (some guides say "floats", 15–30 h) | **unconfirmed** | must be read from Kaggle → Settings → Quotas |
+| Max session length | 12 h (some guides say 9 h for GPU) | **unconfirmed** | same |
+| Quota reset | weekly (Saturday 00:00 UTC per older guides; others say rolling) | **unconfirmed** | same |
+| Output (`/kaggle/working`) | persisted as notebook output; size limit not read | unconfirmed | |
+| Requirement | phone verification for GPU and internet access | reported | Rohan confirms his account is phone-verified |
+
+Planning consequence: jobs are split into chunks of at most 4 h that checkpoint and resume, so a 9 h or 12 h session limit does not matter. **Action for Rohan:** read the weekly quota and session limit shown in your Kaggle settings and tell me, so this table can be marked confirmed.
+
+## Google Colab (backup GPU)
+
+| Item | Value | Status | Source |
+|---|---|---|---|
+| Max runtime | "at most 12 hours, depending on availability and your usage patterns" | confirmed | https://research.google.com/colaboratory/faq.html |
+| GPU type, idle timeout, quotas | not published ("Colab does not publish these limits") | confirmed (that they are unpublished) | same |
+
+Not planned as a primary platform. Rohan has not set it up; it only needs a Google account.
+
+## Groq (open-weight API: teacher, simulated user, attacker, judge, large-model baseline)
+
+The official rate-limits page shows one table, which it describes as "the base limits for the Developer plan" (Developer is paid). It does not show Free-plan numbers separately. Exact limits for an account are at https://console.groq.com/settings/limits.
+
+Developer-plan table as published (RPM / RPD / TPM / TPD), https://console.groq.com/docs/rate-limits:
+
+| Model | RPM | RPD | TPM | TPD | Lifecycle |
+|---|---|---|---|---|---|
+| `openai/gpt-oss-120b` | 30 | 1K | 8K | 200K | production |
+| `openai/gpt-oss-20b` | 30 | 1K | 8K | 200K | production |
+| `qwen/qwen3.8-27b` | 30 | 1K | 8K | 200K | preview ("may be discontinued at short notice") |
+
+Notes:
+
+- Limits apply **per model, per organization**, not per API key.
+- `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` were shut down on 2026-08-16; `qwen/qwen3.6-27b` on 2026-09-14 (https://console.groq.com/docs/deprecations). `gpt-oss-120b` is not deprecated.
+- A third-party post (Activepieces, dated 2026-12-07) claims free-tier daily limits drop to **100 requests per model on 2026-12-14**. It cites no Groq source, and Groq's own pages do not mention it. Status: **reported only**. The compute plan includes a 100-RPD stress case.
+- A third-party summary says cached tokens do not count towards rate limits. Not confirmed on an official page; to be measured in Phase 1.
+
+**Status: unconfirmed for the Free plan.** Rohan does not have a Groq key yet. **Action for Rohan:** create a free key at https://console.groq.com (no card), then read the Free-plan rows from Settings → Limits for the three models above.
+
+Terms (Groq Services Agreement, last modified 2026-06-22, https://console.groq.com/docs/legal/services-agreement):
+
+- §4.2: Groq may not train on customer inputs or outputs; the customer is responsible for its use of outputs. No clause found that forbids the customer from training models on outputs.
+- §6.3(e): the customer may not use the services to "develop or improve products, services, or other offerings that are similar or compete with the Cloud Services". Our use (training a small agent for our own app) is not an inference cloud, but Rohan should make the call. See `docs/decisions.md`.
+- Per-model terms also apply (§4.1). `gpt-oss-120b` / `gpt-oss-20b` weights are Apache 2.0.
+
+## Hugging Face
+
+| Item | Value | Status | Source |
+|---|---|---|---|
+| Private storage (free account) | 100 GB | confirmed | https://huggingface.co/docs/hub/storage-limits |
+| Public storage (free account) | "best-effort" | confirmed | same |
+| Spaces CPU Basic | 2 vCPU, 16 GB RAM, free; 50 GB non-persistent disk; sleeps when unused | confirmed | https://huggingface.co/docs/hub/spaces-overview, https://huggingface.co/pricing |
+| Gradio/Docker Spaces on free accounts | one fetched summary said they need a paid plan except up to 2 Gradio Spaces on ZeroGPU; this contradicts the free CPU Basic row | **unconfirmed** | re-check before Phase 8 |
+
+Rohan does not have a Hugging Face account set up yet. It is needed by Phase 5 to save checkpoints across Kaggle sessions.
+
+## GitHub Actions (CI)
+
+| Item | Value | Status | Source |
+|---|---|---|---|
+| Cost for public repos | "free and unlimited" on standard GitHub-hosted runners | confirmed | https://docs.github.com/en/actions/reference/runners/github-hosted-runners |
+| Runner specs | `ubuntu-latest` / `windows-latest`: 4 CPU, 16 GB RAM, 14 GB SSD | confirmed | same |
+| Job time limit | 6 h | confirmed | https://docs.github.com/en/actions/reference/limits |
+| Cache | 10 GB per repo; artifact storage 500 MB (Free plan) | confirmed | same |
+
+The repo must be **public** for free CI. Rohan has not confirmed a GitHub account for this project yet.

@@ -1,0 +1,42 @@
+# Every target is a single command, so it can also be run directly on Windows without make
+# (see README "Running it"). PY defaults to the local venv; CI overrides it with PY=python.
+ifeq ($(OS),Windows_NT)
+PY ?= .venv/Scripts/python.exe
+else
+PY ?= .venv/bin/python
+endif
+
+.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates
+
+install:            ## core + dev tools, editable
+	uv pip install -p $(PY) -r requirements-dev.txt && uv pip install -p $(PY) --no-deps -e .
+
+install-ml:         ## CPU ML stack for smoke mode (torch CPU, transformers, trl, peft, datasets)
+	uv pip install -p $(PY) --torch-backend cpu -r requirements-ml-cpu.txt
+
+lock:               ## regenerate exact pins from pyproject.toml and requirements-ml-cpu.in
+	uv pip compile pyproject.toml --universal -p 3.12 --custom-compile-command "make lock" -o requirements.txt -q
+	uv pip compile pyproject.toml --extra dev --extra hf --universal -p 3.12 --custom-compile-command "make lock" -o requirements-dev.txt -q
+	uv pip compile requirements-ml-cpu.in --universal -p 3.12 --torch-backend cpu --emit-index-url --custom-compile-command "make lock" -o requirements-ml-cpu.txt -q
+
+lint:
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+format:
+	$(PY) -m ruff format .
+	$(PY) -m ruff check --fix .
+
+typecheck:
+	$(PY) -m mypy
+
+test:               ## unit tests (no ML stack needed)
+	$(PY) -m pytest -m "not smoke"
+
+smoke:              ## end-to-end CPU smoke runs (needs `make install-ml`; skips without it)
+	$(PY) -m pytest -m smoke
+
+check: lint typecheck test
+
+probe-templates:    ## render candidate chat templates + token counts into results/phase0/
+	$(PY) -m toolsmith.probe.chat_templates --out results/phase0/chat_templates

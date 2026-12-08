@@ -1,0 +1,57 @@
+# Phase 0 T4 feasibility probe. Used by toolsmith.probe.t4_feasibility and toolsmith.probe.vllm_serve.
+# Sizes are chosen to resemble Phase 5/6 settings closely enough to estimate seconds per step and
+# peak memory, while keeping the whole probe to roughly 2-3 GPU hours for three models.
+seed: 3407
+
+models:
+  Qwen/Qwen3.5-2B:
+    text_only: true            # drop the vision encoder (Unsloth `text_only`)
+    tool_call_parser: qwen3_coder
+    language_model_only: true  # vLLM flag from the model card; skipped if this vLLM lacks it
+  Qwen/Qwen3.5-0.8B:
+    text_only: true
+    tool_call_parser: qwen3_coder
+    language_model_only: true
+  Qwen/Qwen3-1.7B:
+    text_only: false
+    tool_call_parser: hermes
+    language_model_only: false
+
+sft:
+  n_examples: 256
+  max_seq_length: 2048
+  lora_rank: 16
+  lora_alpha: 16
+  batch_size: 2
+  grad_accum: 4
+  max_steps: 20
+  learning_rate: 2.0e-4
+  assistant_only_loss: true    # what Phase 5 needs; the probe retries without it if unsupported
+
+grpo:
+  n_prompts: 64
+  num_generations: 8           # group size
+  batch_size: 8                # completions per device step = one prompt's group
+  grad_accum: 2
+  max_completion_length: 256
+  max_steps: 6
+  learning_rate: 5.0e-6
+  temperature: 1.0
+  gpu_memory_utilization: 0.5  # only used with --fast-inference (vLLM rollouts)
+
+serve:
+  max_model_len: 8192
+  gpu_memory_utilization: 0.85
+  n_tool_checks: 8
+  n_load_requests: 64
+  concurrency: 16
+  max_tokens: 256
+
+# --smoke: CPU, tiny randomly initialised model with the real tokenizer, plain TRL + PEFT.
+smoke:
+  n_examples: 8
+  max_seq_length: 1536
+  sft_steps: 2
+  grpo_steps: 2
+  num_generations: 2
+  max_completion_length: 16
