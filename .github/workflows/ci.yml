@@ -20,9 +20,12 @@ jobs:
       PY: python
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      # setup-python provides an interpreter that `uv pip install --system` may write to; Ubuntu's
+      # own system Python is marked externally managed (PEP 668) and refuses installs.
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
       - name: Install
         run: |
           uv pip install --system -r requirements-dev.txt
@@ -39,9 +42,12 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      # setup-python provides an interpreter that `uv pip install --system` may write to; Ubuntu's
+      # own system Python is marked externally managed (PEP 668) and refuses installs.
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
       - name: Cache Hugging Face tokenizer/config downloads
         uses: actions/cache@v4
         with:
