@@ -201,10 +201,16 @@ What surprised me:
 `spec/` ships inside the wheel as `toolsmith/_spec`, so a `pip install` of the benchmark works outside the repo.
 **Reason:** verified against the installed versions: `chat.completions.create` in openai 3.66, and Gradio 6's Chatbot takes role/content dicts (no `type` argument).
 
+### 2026-12-08: Phase 1 approved; proposals accepted (Rohan)
+
+**Decision:** Rohan approved Phase 1 and said to go with Claude's proposals:
+- the toolset refinements and the confirmation protocol, as specified;
+- Track B trials differ through the simulated user: the agent at temperature 0, the user at temperature 1.0 with seed = trial number;
+- the simulated user is an open-weight model served next to the agent on GPU, not on Groq. This needs a second T4 (Kaggle T4 x2) or room on one T4; it is decided in Phase 3, once Kaggle access works or Colab memory is measured;
+- Groq Services Agreement §6.3(e): read as not forbidding training our own small agent on `gpt-oss-120b` outputs (not an inference cloud; Apache 2.0 weights). Claude named this in its reply so Rohan can object.
+
+**Reason:** Rohan's answer, 2026-12-08.
+
 ## Open questions for Rohan
 
-1. ~~**Base model**~~: decided, `Qwen/Qwen3.5-2B` (2026-12-08).
-2. **Groq terms §6.3(e):** do you accept that training a small agent from `gpt-oss-120b` outputs does not count as "develop[ing] … offerings that … compete with the Cloud Services"? The model license (Apache 2.0) allows it.
-3. **Simulated user hosting:** see `docs/compute_plan.md` §3. At published limits, running the Track B simulated user on Groq cannot finish evaluations in a reasonable time. Proposal: serve the same open-weight user model next to the agent (T4 #2 on Kaggle), with the same prompt, weights and seed for every agent. This changes CLAUDE.md's "simulated user on Groq" and needs your OK.
-4. **Track B trial variation:** pass^k needs the k trials to differ. Proposal: the agent keeps deployment decoding (temperature 0), and the simulated user samples at temperature 1.0 with seed = trial number. Alternative: sample the agent at temperature 1.0.
-5. **Phase 1 spec review:** the toolset refinements and the confirmation protocol above.
+None open from Phases 0–1 (see "Phase 1 approved; proposals accepted"). Phase 2 questions are added below as they arise.

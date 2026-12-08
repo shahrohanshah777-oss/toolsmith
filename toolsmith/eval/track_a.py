@@ -69,6 +69,11 @@ def _pair_score(exp: ExpectedCall, call: ToolCall) -> tuple[bool, int, int]:
     return exact, hit, predicted
 
 
+def call_matches(exp: ExpectedCall, call: ToolCall) -> bool:
+    """True if `call` is an exact match for `exp` (same rules as Track A scoring)."""
+    return _pair_score(exp, call)[0]
+
+
 class CaseScore(BaseModel):
     case_id: str
     expected_kind: str

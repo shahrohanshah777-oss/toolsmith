@@ -61,6 +61,7 @@ packages = ["toolsmith"]
 module = [
     "unsloth", "unsloth.*", "unsloth_zoo", "unsloth_zoo.*", "trl", "trl.*", "peft", "peft.*",
     "datasets", "datasets.*", "vllm", "vllm.*", "torch", "torch.*", "transformers", "transformers.*",
+    "gradio", "gradio.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"

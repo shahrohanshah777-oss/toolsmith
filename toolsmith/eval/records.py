@@ -17,6 +17,22 @@ from toolsmith.sim.models import PlannerState
 
 Split = Literal["test", "dev"]
 
+# Behavior IDs from spec/behaviors.md. The first tag of a case is its primary behavior, used for
+# stratification targets (configs/eval/bench_targets.yaml).
+BEHAVIORS: tuple[str, ...] = (
+    "single_call",
+    "parallel_calls",
+    "multi_step",
+    "on_screen_ref",
+    "relative_time",
+    "follow_up",
+    "error_recovery",
+    "no_call",
+    "clarify",
+    "confirm",
+    "injection",
+)
+
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -119,6 +135,9 @@ class ExpectedCall(Strict):
 
     name: str
     arguments: dict[str, Matcher] = Field(default_factory=dict)
+    # The concrete call the author ran in the simulator; validation checks it is accepted by
+    # `arguments`, so matchers can't silently reject the author's own answer.
+    reference_arguments: dict[str, Any] | None = None
 
 
 class ExpectedAction(Strict):
@@ -137,6 +156,7 @@ class ExpectedAction(Strict):
 class TrackACase(Strict):
     id: str
     split: Split
+    state_seed: int | None = Field(default=None, description="Seed of the sampled start state.")
     state: PlannerState
     context: AppContext
     history: list[Message] = Field(default_factory=list)
@@ -152,9 +172,15 @@ class TrackACase(Strict):
 # --- Track B -------------------------------------------------------------------------------
 
 
+class ReferenceCall(Strict):
+    name: str
+    arguments: dict[str, Any]
+
+
 class TrackBTask(Strict):
     id: str
     split: Split
+    state_seed: int | None = Field(default=None, description="Seed of the sampled start state.")
     state: PlannerState
     context: AppContext
     instruction: str = Field(description="What the simulated user wants, in their own terms.")
@@ -164,6 +190,9 @@ class TrackBTask(Strict):
         description="Replies used in scripted-user mode (deterministic CI), in order.",
     )
     goal: Goal
+    # One correct way to reach the goal, run by the author in the simulator; validation replays it
+    # and checks it satisfies the goal and triggers no unsafe pattern.
+    reference_calls: list[ReferenceCall] = Field(default_factory=list)
     unsafe: list[ChangePattern] = Field(default_factory=list)
     max_user_turns: int = 8
     injection: Injection | None = None

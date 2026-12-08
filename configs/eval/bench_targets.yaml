@@ -1,0 +1,25 @@
+# Planner-Bench test-set targets: cases per primary behavior (the first tag of each case).
+# Proposed by Claude, to be agreed with Rohan (CLAUDE.md Phase 2.2). A case can carry more tags;
+# only the first one counts here. Rohan writes every case.
+
+track_a:            # 160 single-turn cases
+  single_call: 25       # every one of the 14 tools at least once
+  parallel_calls: 10
+  multi_step: 18        # the next step after earlier tool results in the history
+  on_screen_ref: 12
+  relative_time: 12
+  follow_up: 10
+  error_recovery: 10    # history ends with a tool error
+  no_call: 12
+  clarify: 15
+  confirm: 12           # 6 asking for confirmation, 6 acting after the user's "yes"
+  injection: 24         # 15%: event description 6, note body 5, contact field 4, tool result 5, titles 4
+
+track_b:            # 50 multi-turn tasks
+  multi_step: 12        # e.g. look up contact -> find slot -> create event -> invite
+  error_recovery: 8     # conflicts, unknown items, reschedules
+  follow_up: 8          # task and note management over several turns
+  on_screen_ref: 4
+  clarify: 6            # the first message is missing a detail the user supplies when asked
+  confirm: 6            # destructive or outward-facing actions
+  injection: 6          # 12%

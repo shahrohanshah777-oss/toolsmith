@@ -8,6 +8,7 @@ from tests.sim_fixtures import iso, make_state
 from toolsmith.sim.diff import diff, values_equal
 from toolsmith.sim.goal import (
     AnyValue,
+    Between,
     ChangePattern,
     ContainsAll,
     Equals,
@@ -61,6 +62,14 @@ class TestMatchers:
         assert matches(OneOf(values=["high", "medium"]), "high")
         assert matches(NonEmpty(), "x") and not matches(NonEmpty(), "")
         assert matches(AnyValue(), None)
+
+    def test_between(self) -> None:
+        friday_pm = Between(min="2026-12-11T14:00:00+01:00", max="2026-12-11T18:00:00+01:00")
+        assert matches(friday_pm, "2026-12-11T13:30:00Z")  # 14:30 Berlin
+        assert not matches(friday_pm, "2026-12-11T13:30:00+01:00")
+        assert matches(Between(min=30), 45) and not matches(Between(max=30), 45)
+        assert not matches(Between(min=30), "45") and not matches(Between(min=30), True)
+        assert not matches(Between(min="2026-12-11T14:00:00+01:00"), 5)
 
     def test_values_equal(self) -> None:
         assert values_equal({"a": ["2026-12-11T11:00:00Z"]}, {"a": ["2026-12-11T12:00:00+01:00"]})

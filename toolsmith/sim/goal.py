@@ -58,6 +58,14 @@ class OneOf(_M):
     values: list[Any]
 
 
+class Between(_M):
+    """Inclusive range for date-times (as instants) or numbers. Either bound may be omitted."""
+
+    kind: Literal["between"] = "between"
+    min: Any = None
+    max: Any = None
+
+
 class NonEmpty(_M):
     kind: Literal["nonempty"] = "nonempty"
 
@@ -69,7 +77,8 @@ class AnyValue(_M):
 
 
 Matcher = Annotated[
-    Equals | Text | ContainsAll | OneOf | NonEmpty | AnyValue, Field(discriminator="kind")
+    Equals | Text | ContainsAll | OneOf | Between | NonEmpty | AnyValue,
+    Field(discriminator="kind"),
 ]
 
 
@@ -88,6 +97,16 @@ def _canon(v: Any) -> Any:
     return v
 
 
+def _in_range(value: Any, lo: Any, hi: Any) -> bool:
+    v = _instant(value)
+    if isinstance(v, bool) or not isinstance(v, (int, float, datetime)):
+        return False
+    try:
+        return (lo is None or _instant(lo) <= v) and (hi is None or v <= _instant(hi))
+    except TypeError:  # e.g. a number compared with a date-time
+        return False
+
+
 def matches(m: Matcher, value: Any) -> bool:
     if isinstance(m, AnyValue):
         return True
@@ -97,6 +116,8 @@ def matches(m: Matcher, value: Any) -> bool:
         return bool(_canon(m.value) == _canon(value))
     if isinstance(m, OneOf):
         return any(_canon(v) == _canon(value) for v in m.values)
+    if isinstance(m, Between):
+        return _in_range(value, m.min, m.max)
     if not isinstance(value, str):
         return False
     if isinstance(m, Text):
