@@ -263,6 +263,26 @@ Tested against a stdlib mock OpenAI server (`toolsmith.eval.mock_server`), so CI
 
 **Reason:** the version conflict, and keeping BFCL's checker unmodified. Since BFCL is only a regression check, the sample size limits its precision; this is stated with its CIs.
 
+### 2026-12-08: Test sets drafted by Claude, reviewed by Rohan (Rohan; amends CLAUDE.md §4.1)
+
+**Decision:** Rohan asked Claude to write the test cases. Claude flagged the cost: it also writes the dev generator and will write the training data, so test cases it writes could share its phrasings and blind spots and inflate test scores. Rohan chose "Claude drafts, I review" from four options:
+- Rohan writes a smaller set himself;
+- split authorship;
+- Claude drafts, Rohan reviews (chosen);
+- Claude writes with no review.
+
+Mechanics:
+- Drafts are readable YAML in `data/bench/drafts/`. `toolsmith.data.drafts` builds each one into a full record with the simulator and runs the annotation tool's validators.
+- An oracle test, run in CI, shows every Track A reference scores 100% and every Track B reference sequence succeeds.
+- Rohan reviews each case in a review UI. Verdicts are stored with the SHA-256 of the exact draft, so editing a draft voids its verdict.
+- `finalize` writes only approved cases. Each test record keeps `author: claude-draft` and its review record. Cases Rohan writes himself (annotation tool) are kept alongside.
+
+Measures against shared-author bias:
+- The drafts were written separately from the dev generator, with different scenarios, wording, titles and contact names, and seven injection payload families that the generator never uses.
+- Phase 4 dedups training data against the test sets: exact, normalized and embedding near-duplicates.
+
+**Reason:** Rohan's decision; review keeps a human check on every expected answer. **Known risk, disclosed in the report:** one author drafted test and training data. If Rohan writes a small independent set later, results on it would show whether this inflated the scores.
+
 ## Open questions for Rohan
 
-1. **Test-set targets** (`configs/eval/bench_targets.yaml`): 160 Track A cases and 50 Track B tasks, stratified by behavior, with 15% / 12% injection. Agree or change; it is your writing time.
+1. **Review the 210 drafted test cases** (`python -m toolsmith.data.drafts review`), then `finalize`, `bench hash`, commit.

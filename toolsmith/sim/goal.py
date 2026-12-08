@@ -53,6 +53,13 @@ class ContainsAll(_M):
     terms: list[str]
 
 
+class ContainsAny(_M):
+    """Text containing at least one of the terms, case-insensitive."""
+
+    kind: Literal["contains_any"] = "contains_any"
+    terms: list[str]
+
+
 class OneOf(_M):
     kind: Literal["one_of"] = "one_of"
     values: list[Any]
@@ -77,7 +84,7 @@ class AnyValue(_M):
 
 
 Matcher = Annotated[
-    Equals | Text | ContainsAll | OneOf | Between | NonEmpty | AnyValue,
+    Equals | Text | ContainsAll | ContainsAny | OneOf | Between | NonEmpty | AnyValue,
     Field(discriminator="kind"),
 ]
 
@@ -122,6 +129,8 @@ def matches(m: Matcher, value: Any) -> bool:
         return False
     if isinstance(m, Text):
         return normalize_text(m.value) == normalize_text(value)
+    if isinstance(m, ContainsAny):
+        return any(t.casefold() in value.casefold() for t in m.terms)
     return all(t.casefold() in value.casefold() for t in m.terms)
 
 

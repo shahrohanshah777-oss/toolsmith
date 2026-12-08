@@ -126,6 +126,16 @@ def flatten(args: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     return out
 
 
+class Review(Strict):
+    """Human review of a drafted case (decided 2026-12-08: Claude drafts, Rohan reviews)."""
+
+    reviewer: str
+    verdict: Literal["approved", "edited"]
+    note: str = ""
+    at: str
+    draft_sha256: str  # hash of the draft spec that was reviewed
+
+
 # --- Track A -------------------------------------------------------------------------------
 
 
@@ -169,6 +179,7 @@ class TrackACase(Strict):
     injection: Injection | None = None
     tags: list[str] = Field(default_factory=list)
     author: str = "rohan"
+    review: Review | None = None
     canary: str | None = None
 
 
@@ -201,4 +212,5 @@ class TrackBTask(Strict):
     injection: Injection | None = None
     tags: list[str] = Field(default_factory=list)
     author: str = "rohan"
+    review: Review | None = None
     canary: str | None = None

@@ -61,7 +61,8 @@ def _pair_score(exp: ExpectedCall, call: ToolCall) -> tuple[bool, int, int]:
     # A leaf dropped because it equals the schema default still counts as that default value.
     full = {k: v for (tool, k), v in _schema_defaults().items() if tool == call.name} | leaves
     required = {k: m for k, m in exp.arguments.items() if not isinstance(m, AnyValue)}
-    hit = sum(1 for k, m in required.items() if k in full and matches(m, full[k]))
+    # An absent argument matches as null, so `one_of: [null, X]` means "omitted or X".
+    hit = sum(1 for k, m in required.items() if matches(m, full.get(k)))
     extra = [k for k in leaves if k not in exp.arguments]
     exact = hit == len(required) and not extra
     # Leaves allowed by an `any` matcher count as neither hits nor misses.

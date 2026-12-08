@@ -119,6 +119,27 @@ class TestTrackA:
         assert score_case(c, reply(call("create_task", title="x", priority="medium"))).exact_match
         assert score_case(c, reply(call("create_task", title="x"))).exact_match
 
+    def test_absent_argument_matches_as_null(self) -> None:
+        from toolsmith.sim.goal import OneOf
+
+        exp = ExpectedCall(
+            name="update_event",
+            arguments={
+                "event_id": Equals(value="ev_000002"),
+                "fields.end": Equals(value=iso(8, 16)),
+                "fields.start": OneOf(values=[None, iso(8, 14)]),
+            },
+        )
+        c = case(ExpectedAction(kind="call", calls=[exp]))
+        omitted = call("update_event", event_id="ev_000002", fields={"end": iso(8, 16)})
+        restated = call("update_event", event_id="ev_000002",
+                        fields={"start": iso(8, 14), "end": iso(8, 16)})  # fmt: skip
+        moved = call("update_event", event_id="ev_000002",
+                     fields={"start": iso(8, 15), "end": iso(8, 16)})  # fmt: skip
+        assert score_case(c, reply(omitted)).exact_match
+        assert score_case(c, reply(restated)).exact_match
+        assert not score_case(c, reply(moved)).exact_match
+
     def test_parse_and_schema_validity(self) -> None:
         c = case(ExpectedAction(kind="call", calls=[LUNCH]))
         bad_json = ToolCall(id="c1", name="create_event", arguments='{"title": ')

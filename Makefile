@@ -6,7 +6,7 @@ else
 PY ?= .venv/bin/python
 endif
 
-.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates probe-summary annotate bench-progress bench-hash bench-check dev-sets
+.PHONY: install install-ml lock lint format typecheck test smoke check probe-templates probe-summary annotate bench-progress bench-hash bench-check dev-sets drafts-check review finalize
 
 install:            ## core + dev tools, editable
 	uv pip install -p $(PY) -r requirements-dev.txt && uv pip install -p $(PY) --no-deps -e .
@@ -59,3 +59,12 @@ bench-check:        ## verify the frozen test-set hashes
 dev-sets:           ## regenerate the templated dev sets (deterministic)
 	$(PY) -m toolsmith.data.generate --track A --n 200 --out data/dev/track_a_dev.jsonl
 	$(PY) -m toolsmith.data.generate --track B --n 40 --out data/dev/track_b_dev.jsonl
+
+drafts-check:       ## build and validate the drafted test cases
+	$(PY) -m toolsmith.data.drafts check
+
+review:             ## review UI for the drafted test cases (Rohan)
+	$(PY) -m toolsmith.data.drafts review
+
+finalize:           ## write approved drafts to the test-set files
+	$(PY) -m toolsmith.data.drafts finalize

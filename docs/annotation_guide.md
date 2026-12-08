@@ -1,6 +1,6 @@
 # Annotation guide: writing Planner-Bench
 
-For Rohan. You write every test case; the tool samples states and checks your work against the schemas and the simulator. The examples below show the *format* only. Don't reuse them as cases, since they appear in this repo and in my context.
+For Rohan. The test sets are now drafted by Claude and reviewed by you (`python -m toolsmith.data.drafts review`; decided 2026-12-08). This guide still applies to cases you write yourself with the annotation tool, and its conventions are the ones the drafts follow; use it as the checklist when reviewing. The examples below show the *format* only. Don't reuse them as cases, since they appear in this repo and in my context.
 
 ```bash
 .venv\Scripts\python.exe -m toolsmith.data.annotate     # opens http://127.0.0.1:7861
@@ -47,6 +47,7 @@ Edit the JSON when the default is too strict or too loose.
 |---|---|---|
 | equals | `{"kind": "equals", "value": "2026-12-11T15:00:00+01:00"}` | IDs, times, enums, durations |
 | contains_all | `{"kind": "contains_all", "terms": ["dentist"]}` | Titles that must mention something |
+| contains_any | `{"kind": "contains_any", "terms": ["quote", "builder"]}` | Any one of several fine words (e.g. search queries) |
 | text | `{"kind": "text", "value": "Team lunch"}` | Exact wording (rarely right) |
 | one_of | `{"kind": "one_of", "values": [30, 45]}` | Several acceptable values |
 | between | `{"kind": "between", "min": "2026-12-11T14:00:00+01:00", "max": "2026-12-11T18:00:00+01:00"}` | A time window or numeric range (inclusive; either bound optional) |

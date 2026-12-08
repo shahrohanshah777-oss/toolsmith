@@ -11,6 +11,7 @@ from toolsmith.sim.goal import (
     Between,
     ChangePattern,
     ContainsAll,
+    ContainsAny,
     Equals,
     ExpectedChange,
     Goal,
@@ -57,6 +58,8 @@ class TestMatchers:
         assert not matches(Text(value="Lunch with Ana"), "Lunch w/ Ana")
         assert matches(ContainsAll(terms=["lunch", "ana"]), "Ana: Lunch")
         assert not matches(ContainsAll(terms=["lunch"]), None)
+        assert matches(ContainsAny(terms=["quote", "builder"]), "Builder prices")
+        assert not matches(ContainsAny(terms=["quote"]), "renovation")
 
     def test_other_matchers(self) -> None:
         assert matches(OneOf(values=["high", "medium"]), "high")

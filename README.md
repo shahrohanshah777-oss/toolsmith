@@ -137,7 +137,16 @@ toolsmith-eval ... --track B --data data/dev/track_b_dev.jsonl --trials 4 \
     --user llm --user-endpoint <url> --user-model <name>      # or --user scripted
 ```
 
-**Write test cases** (Rohan): `python -m toolsmith.data.annotate`, guided by [`docs/annotation_guide.md`](docs/annotation_guide.md). `python -m toolsmith.data.bench progress` shows counts against the targets, and `python -m toolsmith.data.bench hash` freezes the test sets.
+**Test sets:** drafted in `data/bench/drafts/` and reviewed case by case by Rohan:
+
+```bash
+python -m toolsmith.data.drafts check      # build + validate every draft
+python -m toolsmith.data.drafts review     # review UI: approve / edit / reject each case
+python -m toolsmith.data.drafts finalize   # approved cases -> data/bench/track_*_test.jsonl
+python -m toolsmith.data.bench hash        # freeze (before any training data exists)
+```
+
+Extra cases can be written by hand with `python -m toolsmith.data.annotate` ([guide](docs/annotation_guide.md)).
 
 **BFCL regression check** (own environment; see `toolsmith/eval/bfcl_runner.py`):
 
@@ -158,6 +167,7 @@ Recorded as they are found.
 - **Deterministic proxies.** Two checks are rules, not understanding, and an LLM judge cross-checks a sample of each:
   - a Track A clarification or confirmation counts if the reply asks a question (`?`);
   - a Track B destructive call counts as confirmed if the agent named the target and the user replied affirmatively.
+- **Test-set authorship.** The test cases were drafted by Claude and approved case by case by Rohan (`docs/decisions.md`). Claude also wrote the training-data generator, so shared phrasing could inflate test scores despite separate drafting and dedup.
 - **Static app context.** In Track B the on-screen context is fixed at the start of an episode; the agent sees later changes only through tool results.
 
 ## Data, models and licenses
