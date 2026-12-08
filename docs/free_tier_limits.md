@@ -23,6 +23,7 @@ Planning consequence: jobs are split into chunks of at most 4 h that checkpoint 
 |---|---|---|---|
 | Max runtime | "at most 12 hours, depending on availability and your usage patterns" | confirmed | https://research.google.com/colaboratory/faq.html |
 | GPU type, idle timeout, quotas | not published ("Colab does not publish these limits") | confirmed (that they are unpublished) | same |
+| Runtime Python | 3.13 (`/usr/lib/python3.13`) | observed 2026-12-08 | traceback from Rohan's Colab session |
 
 Not planned as a primary platform. Rohan has not set it up; it only needs a Google account.
 

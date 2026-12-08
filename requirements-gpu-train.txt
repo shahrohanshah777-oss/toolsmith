@@ -1,0 +1,12 @@
+# GPU training stack for Kaggle/Colab (Linux, CUDA). Not installed locally.
+# Only Unsloth is chosen; the rest is what unsloth==2026.12.4 resolves to (uv pip compile,
+# Python 3.12 and 3.13, linux x86_64), pinned so runs are reproducible.
+unsloth==2026.12.4
+unsloth_zoo==2026.12.3
+torch==2.14.1
+transformers==5.17.0
+trl==1.15.0
+peft==0.22.0
+datasets==4.8.5
+accelerate==1.16.0
+bitsandbytes==0.50.2

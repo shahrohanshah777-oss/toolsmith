@@ -60,9 +60,24 @@ No newer official ~2B Qwen exists: Qwen3.6 and Qwen3.8 have no official small mo
 
 - `requirements.txt`: core runtime (CPU, all platforms).
 - `requirements-dev.txt`: core + test and lint tools.
-- GPU stacks are **not pinned yet**. The probe installs candidate versions (`unsloth==2026.12.4`, `unsloth_zoo==2026.12.3`, `trl==1.19.0`, `transformers==5.27.0`, `peft==0.22.0`; `vllm==0.34.0` in a separate session) and writes `pip freeze` to its results. The pins come from the combination that works.
+- `requirements-ml-cpu.txt`: CPU ML stack for smoke mode.
+- `requirements-gpu-train.txt`: Kaggle/Colab training stack, i.e. what `unsloth==2026.12.4` resolves to.
+- `requirements-gpu-rollout.txt` (`vllm==0.33.0`) and `requirements-gpu-serve.txt` (`vllm==0.34.0`).
 
 **Reason:** CLAUDE.md rule 3.6 (pin exact versions), and Unsloth and vLLM pin conflicting torch versions, so they need separate environments.
+
+### 2026-12-08: Correction: GPU stack pins come from Unsloth's metadata (routine; fixes an error)
+
+**What went wrong:** the first probe notebook pinned `trl==1.19.0`, `transformers==5.27.0`, `datasets==5.2.0` and `torch` 2.15 next to `unsloth==2026.12.4`. Those were the newest releases, and their APIs had been checked, but Unsloth's declared dependencies had not. Unsloth 2026.12.4 requires `trl<=1.15.0`, `transformers<=5.17.0`, `torch<2.15.0` and `datasets<5`, so `pip install` failed on Colab.
+
+**Decision:** pin only Unsloth and take the rest from the resolver: `uv pip compile` for linux x86_64, Python 3.12 and 3.13, giving torch 2.14.1, transformers 5.17.0, trl 1.15.0, peft 0.22.0, datasets 4.8.5. vLLM is resolved the same way:
+- 0.33.0 is the newest that co-installs with Unsloth, used for GRPO rollouts;
+- 0.33.1 and later need transformers > 5.17;
+- serving uses 0.34.0 on its own, installed last.
+
+**Consequence for smoke mode:** TRL 1.15 always computes the SFT and GRPO loss with a Triton kernel (`trl.kernels.ChunkedLogProbFunction`), which is `None` without Triton, i.e. on CPU and Windows. Smoke mode therefore stays on the newest TRL (1.19.0 with transformers 5.27.0), which has a CPU fallback. With TRL 1.15 the probe was run on CPU up to that kernel call: dataset prep, configs, trainer construction and GRPO generation all succeed, so the API calls are compatible. This version gap between smoke mode and GPU runs is a known limitation until Unsloth supports a newer TRL.
+
+**Lesson applied from now on:** before pinning a library next to Unsloth or vLLM, resolve the full set with `uv pip compile` for the target platform.
 
 ### 2026-12-08: Lint, types and tests (routine)
 

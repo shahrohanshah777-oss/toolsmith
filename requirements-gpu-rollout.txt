@@ -1,0 +1,4 @@
+# vLLM for GRPO rollouts through Unsloth (fast_inference=True). Installed on top of
+# requirements-gpu-train.txt. 0.33.0 is the newest vLLM that co-resolves with unsloth==2026.12.4
+# (0.33.1+ need transformers>5.17). Checked with uv pip compile, Python 3.13, linux x86_64.
+vllm==0.33.0

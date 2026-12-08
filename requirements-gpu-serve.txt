@@ -1,0 +1,4 @@
+# vLLM for serving only (no Unsloth in the same environment). 0.34.0 contains the T4 (sm75)
+# FlashInfer fix for Qwen3.5 (vllm-project/vllm#66288, closed 2026-11-09); it pulls transformers 5.22,
+# beyond Unsloth's cap, so it is installed last or in a separate session.
+vllm==0.34.0

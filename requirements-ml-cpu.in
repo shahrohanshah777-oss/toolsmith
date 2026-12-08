@@ -1,5 +1,11 @@
-# CPU-only ML stack for smoke mode and local tokenizer work. GPU stacks are installed by the
-# Kaggle launchers instead (see notebooks/ and docs/decisions.md).
+# CPU-only ML stack for smoke mode and local tokenizer work. Install with:
+#   uv pip install --torch-backend cpu -r requirements-ml-cpu.txt
+#
+# Known mismatch with the GPU training stack (see docs/decisions.md, 2026-12-08):
+# unsloth==2026.12.4 caps trl<=1.15 / transformers<=5.17 / torch<2.15 / datasets<5, but TRL 1.15
+# always computes the SFT and GRPO loss with a Triton kernel, which does not exist on CPU or Windows.
+# Smoke mode therefore runs the newest TRL, which has a CPU fallback. The TRL 1.15 path was checked on
+# CPU up to that kernel call (data prep, configs, trainer construction, GRPO generation).
 torch==2.15.0
 transformers==5.27.0
 trl==1.19.0

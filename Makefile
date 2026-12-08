@@ -16,7 +16,7 @@ install-ml:         ## CPU ML stack for smoke mode (torch CPU, transformers, trl
 
 lock:               ## regenerate exact pins from pyproject.toml and requirements-ml-cpu.in
 	uv pip compile pyproject.toml --universal -p 3.12 --custom-compile-command "make lock" -o requirements.txt -q
-	uv pip compile pyproject.toml --extra dev --extra hf --universal -p 3.12 --custom-compile-command "make lock" -o requirements-dev.txt -q
+	uv pip compile pyproject.toml --extra dev --extra hf -c requirements-ml-cpu.in --universal -p 3.12 --custom-compile-command "make lock" -o requirements-dev.txt -q
 	uv pip compile requirements-ml-cpu.in --universal -p 3.12 --torch-backend cpu --emit-index-url --custom-compile-command "make lock" -o requirements-ml-cpu.txt -q
 
 lint:
