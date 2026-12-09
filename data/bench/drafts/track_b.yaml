@@ -426,12 +426,12 @@
     - as: $luc
       contact: {name: "Lucas Ferreira", email: "lucas.ferreira@example.com"}
   tags: [follow_up, multi_step]
-  instruction: "You ask for Lucas Ferreira's email. Then you want a 30-minute 'Contract call' with him on Friday 18 December at 11:00, with him as attendee. No invitation."
+  instruction: "You ask for Lucas Ferreira's email. Then you want a 30-minute 'Contract call' with him on Friday 18 December at 14:00, with him as attendee. No invitation."
   first: "what's Lucas's email?"
-  replies: ["Can you put a 30 minute contract call with him on Friday at 11?", "No invite needed."]
+  replies: ["Can you put a 30 minute contract call with him on Friday at 2pm?", "No invite needed."]
   reference:
     - {tool: lookup_contact, args: {name: "Lucas"}}
-    - {tool: create_event, args: {title: "Contract call", start: "2026-12-18T11:00:00-05:00", end: "2026-12-18T11:30:00-05:00", attendees: [$luc], allow_overlap: true}}
+    - {tool: create_event, args: {title: "Contract call", start: "2026-12-18T14:00:00-05:00", end: "2026-12-18T14:30:00-05:00", attendees: [$luc]}}
   loosen:
     - {op: create, collection: events, fields: {title: {kind: contains_any, terms: [contract, lucas]}, description: {kind: any}, location: {kind: any}}}
 
@@ -600,7 +600,7 @@
     - {op: create, collection: tasks, fields: {title: {kind: contains_any, terms: [noor, present, gift]}}}
 
 - id: B-038
-  seed: 20038
+  seed: 20039
   now: "2027-01-21T08:00:00+09:00"
   tz: Asia/Tokyo
   tags: [clarify, relative_time]
@@ -609,7 +609,7 @@
   first: "add a call with the London office tomorrow at 9"
   replies: ["9am London time.", "An hour."]
   reference:
-    - {tool: create_event, args: {title: "Call with the London office", start: "2027-01-22T18:00:00+09:00", end: "2027-01-22T19:00:00+09:00", allow_overlap: true}}
+    - {tool: create_event, args: {title: "Call with the London office", start: "2027-01-22T18:00:00+09:00", end: "2027-01-22T19:00:00+09:00"}}
   loosen:
     - {op: create, collection: events, fields: {title: {kind: contains_all, terms: [london]}, description: {kind: any}}}
 

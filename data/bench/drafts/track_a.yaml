@@ -1064,7 +1064,7 @@
   tz: America/Los_Angeles
   tags: [relative_time, single_call]
   note: "US DST starts Sun 14 Mar 2027, so Monday the 15th is -07:00."
-  message: "Add 'Quarterly planning' next Monday, 9 to 11"
+  message: "Add 'Quarterly planning' this coming Monday, 9 to 11"
   expect: call
   calls:
     - tool: create_event

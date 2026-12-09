@@ -113,3 +113,18 @@ def test_review_ui_builds() -> None:
     from toolsmith.data.drafts import review_ui
 
     assert review_ui() is not None
+
+
+def test_record_imports_agent_verdicts(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from toolsmith.data import drafts
+
+    monkeypatch.setattr(drafts, "REVIEW_FILE", tmp_path / "review.jsonl")
+    raw = built("A")[0][0]
+    src = tmp_path / "v.jsonl"
+    src.write_text(json.dumps({"id": raw["id"], "verdict": "approved"}) + "\n", encoding="utf-8")
+    assert drafts.record("agent-x", src) == "recorded 1 verdicts from agent-x"
+    v = drafts.load_verdicts()[raw["id"]]
+    assert v.reviewer == "agent-x" and v.draft_sha256 == drafts.draft_sha(raw)
+    src.write_text(json.dumps({"id": raw["id"], "verdict": "edited"}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        drafts.record("agent-x", src)

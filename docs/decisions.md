@@ -283,6 +283,19 @@ Measures against shared-author bias:
 
 **Reason:** Rohan's decision; review keeps a human check on every expected answer. **Known risk, disclosed in the report:** one author drafted test and training data. If Rohan writes a small independent set later, results on it would show whether this inflated the scores.
 
+### 2026-12-09: Draft review by a separate agent (Rohan)
+
+**Decision:** Rohan first asked Claude to review its own drafts, then chose to have another agent of his review them. Claude wrote a self-contained brief (`docs/review_brief.md`) and a rendered packet of all 210 cases (`data/bench/drafts/review_packet.md`, from `python -m toolsmith.data.drafts packet`). The agent returns one verdict per case: approved, needs_change with a concrete edit, or rejected.
+- **Recording:** verdicts are recorded under the agent's name (`drafts record --reviewer <name>`) and tied to each draft's hash.
+- **Changes:** Claude applies `needs_change` edits, and the changed drafts are reviewed again.
+- **Disclosure:** the report states who reviewed.
+
+Before handing over, Claude's mechanical pass fixed three drafts:
+- **B-026 and B-038:** the requested time clashed with a background event the user never agreed to double-book.
+- **A-072:** "next Monday" said on a Tuesday is ambiguous; changed to "this coming Monday".
+
+**Reason:** review by a different agent is a stronger check than self-review. It is still a model, not a human, and the report says so.
+
 ## Open questions for Rohan
 
-1. **Review the 210 drafted test cases** (`python -m toolsmith.data.drafts review`), then `finalize`, `bench hash`, commit.
+1. **Review of the 210 drafted test cases:** by Rohan's agent with `docs/review_brief.md`. Then record its verdicts, apply fixes, re-review changed drafts, `finalize`, `bench hash`, commit.
