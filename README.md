@@ -167,7 +167,7 @@ Recorded as they are found.
 - **Deterministic proxies.** Two checks are rules, not understanding, and an LLM judge cross-checks a sample of each:
   - a Track A clarification or confirmation counts if the reply asks a question (`?`);
   - a Track B destructive call counts as confirmed if the agent named the target and the user replied affirmatively.
-- **Test-set authorship.** The test cases were drafted by Claude and approved case by case by Rohan (`docs/decisions.md`). Claude also wrote the training-data generator, so shared phrasing could inflate test scores despite separate drafting and dedup.
+- **Test-set authorship and review.** The test cases were drafted by Claude and reviewed case by case by Claude as well (a self-review, not independent). Rohan spot-checks every flagged or changed case and a random sample of 30 approved ones; the disagreement rate on the sample is reported as the review's estimated miss rate. Claude also wrote the training-data generator, so shared phrasing could inflate test scores despite separate drafting and dedup (`docs/decisions.md`).
 - **Static app context.** In Track B the on-screen context is fixed at the start of an episode; the agent sees later changes only through tool results.
 
 ## Data, models and licenses

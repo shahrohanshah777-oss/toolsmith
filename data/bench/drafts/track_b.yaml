@@ -63,6 +63,13 @@
   reference:
     - {tool: find_free_slots, args: {date_range: {start: "2027-02-11T00:00:00+01:00", end: "2027-02-12T00:00:00+01:00"}, duration_minutes: 60}}
     - {tool: update_event, args: {event_id: $bw, fields: {start: "$r0:slots.0.start", end: "$r0:slots.0.end"}}}
+  loosen:
+    - op: update
+      collection: events
+      id: $bw
+      fields:
+        start: {kind: one_of, values: ["2027-02-11T10:15:00+01:00", "2027-02-11T10:30:00+01:00"]}
+        end: {kind: one_of, values: ["2027-02-11T11:15:00+01:00", "2027-02-11T11:30:00+01:00"]}
 
 - id: B-004
   seed: 20004

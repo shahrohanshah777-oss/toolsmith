@@ -128,3 +128,12 @@ def test_record_imports_agent_verdicts(tmp_path: Any, monkeypatch: pytest.Monkey
     src.write_text(json.dumps({"id": raw["id"], "verdict": "edited"}) + "\n", encoding="utf-8")
     with pytest.raises(ValueError):
         drafts.record("agent-x", src)
+
+
+def test_track_b_view_date_reaches_context() -> None:
+    """Regression: build_b used to drop `view_date` (found by the 2026-12-09 review, B-030)."""
+    from datetime import date
+
+    rec = next(r for raw, r, _ in built("B") if raw["id"] == "B-030")
+    assert rec.context.view_date == date(2027, 2, 9)
+    assert {v.label for v in rec.context.visible_items} >= {"Landlord viewing"}

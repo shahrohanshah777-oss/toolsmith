@@ -27,7 +27,7 @@ Measured inputs (one T4):
 
 Assumptions:
 
-- **SFT:** main run = 5,000 examples × 2 epochs at ~3.8K tokens each ≈ 38M tokens. Revised in Phase 1: the real prompt prefix (system prompt + app context + 14 tool schemas) measures 3,387 tokens on average with the Qwen3.5 template (`results/phase1/prompt_size.json`), plus ~400 tokens of conversation. Qwen3's template is ~10% shorter (1,413 vs 1,567 tokens per probe example). Ablations: 4 runs (rank, data size, multi-turn share, xLAM mix-in) at 1 epoch ≈ 2 main runs. Dev evals ≈ 2 h.
+- **SFT:** main run = 5,000 examples × 2 epochs at ~3.8K tokens each ≈ 38M tokens. Revised in Phase 1: the real prompt prefix (system prompt + app context + 14 tool schemas) measures 3,399 tokens on average with the Qwen3.5 template (`results/phase1/prompt_size.json`; 3,387 before one sentence was added to the system prompt on 2026-12-09), plus ~400 tokens of conversation. Qwen3's template is ~10% shorter (1,413 vs 1,567 tokens per probe example). Ablations: 4 runs (rank, data size, multi-turn share, xLAM mix-in) at 1 epoch ≈ 2 main runs. Dev evals ≈ 2 h.
 - **GRPO:** step cost scales with tokens per sequence. Phase 6 sequences ~5K tokens (3.4K prefix plus a multi-step trajectory) vs ~1.3K in the probe, so ×3.9: ≈ 124 s/step for the 2B. Steps: reward-weight tuning 4 × 50, main run 300, GRPO-from-base ablation 150, total 650. Evals at checkpoints and the final comparison ≈ 6 h. vLLM rollouts may lower this; their full-row cost was not measured, so no saving is assumed.
 - Linear scaling with tokens is itself an assumption: full-attention cost grows faster than linearly with length, while the 2B's linear-attention layers do not.
 

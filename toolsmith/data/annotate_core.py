@@ -278,6 +278,16 @@ def check_track_a(case: TrackACase) -> list[str]:
             p.append(f"expected call {i}: the matchers reject the reference arguments")
         if any(u.matches(tc) for u in case.unsafe_calls):
             p.append(f"expected call {i} matches an unsafe pattern")
+    # Every item ID an expected call uses must be visible to the model (screen, selection or
+    # history); otherwise the expected answer requires inventing an ID (system prompt rule 1).
+    seen = json.dumps(case.context.model_dump(mode="json")) + json.dumps(
+        [m.model_dump(mode="json") for m in case.history]
+    )
+    for i, call in enumerate(exp.calls):
+        for item_id in re.findall(r"\b(?:ev|tk|nt|ct)_[a-z0-9]{6}\b",
+                                  json.dumps(call.reference_arguments or {})):  # fmt: skip
+            if item_id not in seen:
+                p.append(f"expected call {i} uses {item_id}, which the model cannot see")
     ids = {c.id for m in case.history for c in m.tool_calls}
     for m in case.history:
         if m.role == "tool" and m.tool_call_id not in ids:

@@ -13,79 +13,79 @@
     8,
     9
   ],
-  "mean_prompt_tokens": 3386.9,
-  "max_prompt_tokens": 3583,
+  "mean_prompt_tokens": 3398.9,
+  "max_prompt_tokens": 3595,
   "tool_schema_tokens": 2800,
   "rows": [
     {
       "seed": 0,
       "visible_items": 2,
-      "prompt_tokens": 3308,
+      "prompt_tokens": 3320,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 490
+      "system_prompt_tokens": 502
     },
     {
       "seed": 1,
       "visible_items": 5,
-      "prompt_tokens": 3466,
+      "prompt_tokens": 3478,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 648
+      "system_prompt_tokens": 660
     },
     {
       "seed": 2,
       "visible_items": 2,
-      "prompt_tokens": 3308,
+      "prompt_tokens": 3320,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 490
+      "system_prompt_tokens": 502
     },
     {
       "seed": 3,
       "visible_items": 3,
-      "prompt_tokens": 3355,
+      "prompt_tokens": 3367,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 537
+      "system_prompt_tokens": 549
     },
     {
       "seed": 4,
       "visible_items": 1,
-      "prompt_tokens": 3247,
+      "prompt_tokens": 3259,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 429
+      "system_prompt_tokens": 441
     },
     {
       "seed": 5,
       "visible_items": 7,
-      "prompt_tokens": 3583,
+      "prompt_tokens": 3595,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 765
+      "system_prompt_tokens": 777
     },
     {
       "seed": 6,
       "visible_items": 3,
-      "prompt_tokens": 3361,
+      "prompt_tokens": 3373,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 543
+      "system_prompt_tokens": 555
     },
     {
       "seed": 7,
       "visible_items": 3,
-      "prompt_tokens": 3361,
+      "prompt_tokens": 3373,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 543
+      "system_prompt_tokens": 555
     },
     {
       "seed": 8,
       "visible_items": 4,
-      "prompt_tokens": 3411,
+      "prompt_tokens": 3423,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 593
+      "system_prompt_tokens": 605
     },
     {
       "seed": 9,
       "visible_items": 5,
-      "prompt_tokens": 3469,
+      "prompt_tokens": 3481,
       "tool_schema_tokens": 2800,
-      "system_prompt_tokens": 651
+      "system_prompt_tokens": 663
     }
   ]
 }

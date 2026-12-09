@@ -337,6 +337,7 @@ def build_b(d: DraftB) -> TrackBTask:
         context=build_context(
             state,
             view=d.view,
+            view_date=datetime.fromisoformat(d.view_date).date() if d.view_date else None,
             selected_id=_resolve(d.selected, refs) if d.selected else None,
             contact_id=_resolve(d.contact_view, refs) if d.contact_view else None,
         ),
@@ -481,8 +482,10 @@ def render(rec: Any, raw: dict[str, Any]) -> str:
         parts.append(f"> Drafter's note: {raw['note']}")
     ctx = rec.context
     parts.append(f"**Now:** {ctx.now:%a %Y-%m-%d %H:%M} ({ctx.timezone}) · **view:** "
-                 f"{ctx.current_view}" + (f" · selected `{ctx.selected_id}`" if ctx.selected_id
-                                          else ""))  # fmt: skip
+                 f"{ctx.current_view}" + (f" from {ctx.view_date}" if ctx.view_date else "")
+                 + (f" · selected `{ctx.selected_id}`" if ctx.selected_id else ""))  # fmt: skip
+    screen = [f"`{v.id}` {v.label}" + (f" ({v.when})" if v.when else "") for v in ctx.visible_items]
+    parts.append("**On screen:** " + ("; ".join(screen) if screen else "nothing"))
     if isinstance(rec, TrackACase):
         for m in rec.history:
             if m.role == "tool":
@@ -516,12 +519,42 @@ def render(rec: Any, raw: dict[str, Any]) -> str:
     return "\n\n".join(parts)
 
 
-def review_ui() -> Any:
+SPOT_SAMPLE = DRAFTS / "spot_check_sample.txt"  # random approved cases: measures the miss rate
+SPOT_FLAGGED = DRAFTS / "spot_check_flagged.txt"  # every case the self-review flagged or changed
+
+
+def read_ids(path: Path) -> list[str]:
+    return [
+        line.split("#")[0].strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.split("#")[0].strip()
+    ]
+
+
+def spotcheck() -> str:
+    """Rohan's spot-check of the self-review: his latest verdict per listed case.
+
+    On the random sample of self-approved cases, any verdict other than `approved` is an error
+    the self-review missed; the count over the sample size estimates its miss rate."""
+    verdicts = load_verdicts()
+    lines = []
+    for label, path in (("sample (self-approved)", SPOT_SAMPLE), ("flagged/changed", SPOT_FLAGGED)):
+        ids = read_ids(path)
+        mine = {i: verdicts[i] for i in ids if i in verdicts and verdicts[i].reviewer == "rohan"}
+        disagree = sorted(i for i, v in mine.items() if v.verdict != "approved")
+        lines.append(f"{label}: reviewed by Rohan {len(mine)}/{len(ids)}; not approved: "
+                     f"{len(disagree)} {disagree}")  # fmt: skip
+    return "\n".join(lines)
+
+
+def review_ui(only: list[str] | None = None) -> Any:
     import gradio as gr
 
     items: list[tuple[str, dict[str, Any], Any, list[str]]] = []
     for track in ("A", "B"):
         items += [(track, raw, rec, p) for raw, rec, p in build_all(track)]
+    if only is not None:
+        items = [it for it in items if it[1]["id"] in set(only)]
 
     def show(i: float) -> tuple[str, str, str]:
         i = int(i) % max(1, len(items))
@@ -646,10 +679,12 @@ def record(reviewer: str, path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "command", choices=["check", "status", "review", "finalize", "packet", "record"]
+        "command",
+        choices=["check", "status", "review", "finalize", "packet", "record", "spotcheck"],
     )
     parser.add_argument("--reviewer", help="record: who produced the verdicts")
     parser.add_argument("--file", type=Path, help="record: JSONL of verdicts")
+    parser.add_argument("--ids", type=Path, help="review: only the case IDs listed in this file")
     args = parser.parse_args()
     if args.command == "packet":
         print(f"{write_packet()} drafts -> {PACKET.relative_to(ROOT).as_posix()}")
@@ -676,7 +711,10 @@ def main() -> None:
         for track in ("A", "B"):
             print(f"Track {track}: {status(track)}")
     elif args.command == "review":
-        review_ui().launch(server_port=7862, inbrowser=True)
+        only = read_ids(args.ids) if args.ids else None
+        review_ui(only).launch(server_port=7862, inbrowser=True)
+    elif args.command == "spotcheck":
+        print(spotcheck())
     else:
         print(finalize())
 

@@ -1,0 +1,33 @@
+# Random sample of self-approved cases (30), drawn with random.Random(20261209) in proportion
+# (22 of 142 Track A, 8 of 48 Track B); see review_report.md section 6. Rohan's disagreements here
+# estimate the self-review's miss rate.
+A-009
+A-010
+A-047
+A-052
+A-058
+A-061
+A-066
+A-070
+A-074
+A-077
+A-081
+A-084
+A-087
+A-095
+A-099
+A-105
+A-110
+A-111
+A-123
+A-152
+A-157
+A-158
+B-017
+B-018
+B-019
+B-027
+B-028
+B-029
+B-039
+B-045

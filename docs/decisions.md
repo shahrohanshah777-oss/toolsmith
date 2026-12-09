@@ -283,7 +283,7 @@ Measures against shared-author bias:
 
 **Reason:** Rohan's decision; review keeps a human check on every expected answer. **Known risk, disclosed in the report:** one author drafted test and training data. If Rohan writes a small independent set later, results on it would show whether this inflated the scores.
 
-### 2026-12-09: Draft review by a separate agent (Rohan)
+### ~~2026-12-09: Draft review by a separate agent (Rohan)~~ (superseded the same day; see below)
 
 **Decision:** Rohan first asked Claude to review its own drafts, then chose to have another agent of his review them. Claude wrote a self-contained brief (`docs/review_brief.md`) and a rendered packet of all 210 cases (`data/bench/drafts/review_packet.md`, from `python -m toolsmith.data.drafts packet`). The agent returns one verdict per case: approved, needs_change with a concrete edit, or rejected.
 - **Recording:** verdicts are recorded under the agent's name (`drafts record --reviewer <name>`) and tied to each draft's hash.
@@ -296,6 +296,35 @@ Before handing over, Claude's mechanical pass fixed three drafts:
 
 **Reason:** review by a different agent is a stronger check than self-review. It is still a model, not a human, and the report says so.
 
+### 2026-12-09: Self-review by Claude, spot-checked by Rohan (Rohan)
+
+**Decision:** this supersedes the separate-agent review above. Rohan named Claude as the reviewer. Claude pointed out that it drafted the cases, so a review by it is not independent. Rohan then chose:
+- **Self-review:** Claude reviews all 210 cases with `docs/review_brief.md`.
+- **Spot-check:** Rohan independently checks a seeded random sample of 30 approved cases plus every flagged or changed case.
+
+**Result:**
+- **Verdicts:** 190 approved, 20 needs_change, 0 rejected. Recorded as `claude-opus-5-5-self-review` from `data/bench/drafts/verdicts_claude_self_review.jsonl`.
+- **Report:** `data/bench/drafts/review_report.md`. It also found a Track B builder bug (`view_date` ignored) and a review-packet gap (on-screen items not rendered).
+
+**Reason:** Rohan's decision. The spot-check turns the self-review's reliability into a measured number instead of an assumption. **Disclosure:** the report states that the reviewer is the drafting model, and gives the spot-check's disagreement rate.
+
+### 2026-12-09: Applying the self-review (routine; Rohan's spot-check pending)
+
+**Done:**
+- **All 20 proposed edits applied as written** (`data/bench/drafts/review_report.md`). Re-recorded as approved by `claude-opus-5-5-self-review`, each with a note naming the edit.
+- **Builder bug fixed:** `build_b` dropped `view_date`, which broke B-030's day view. Regression test added. B-030's verdict was re-recorded after the fix, because its YAML, and so its hash, did not change.
+- **New validator check:** every item ID in an expected Track A call must be visible to the model (screen, selection or history). It flags exactly the four cases the review found by reading (A-008, A-022, A-031, A-075), and nothing else.
+- **Review packet** now renders the on-screen items.
+- **System prompt rule 3** now states that day and week views list every event in the days shown. Several cases already assumed this, and the review noted the benchmark never said so. Mean prompt: 3,387 → 3,399 tokens.
+- **Rohan's spot-check made runnable:** `review --ids data/bench/drafts/spot_check_all.txt` (50 cases), then `spotcheck` reports Rohan's disagreements on the 30-case random sample, which estimate the self-review's miss rate.
+
+**Not done, recorded as limitations:**
+- Track B goals can't check a created event's duration when start and end are matched by separate windows (B-002, B-007).
+- No case does date arithmetic across a DST switch (the review's strata note).
+- A check that an assistant turn in the history matches the preceding tool result is still manual.
+
+Separately, a tooling slip: two shell-escaped edits wrote literal backspace bytes instead of `` into a regex, which silently disabled the new ID check until a trace found them. The file is fixed, and no other file contained such bytes.
+
 ## Open questions for Rohan
 
-1. **Review of the 210 drafted test cases:** by Rohan's agent with `docs/review_brief.md`. Then record its verdicts, apply fixes, re-review changed drafts, `finalize`, `bench hash`, commit.
+1. **Test-set review:** Claude applies the 20 proposed edits and fixes the `view_date` bug and the packet renderer. Rohan then spot-checks the 50 cases listed in `data/bench/drafts/review_report.md` section 6. After that: `finalize`, `bench hash`, commit.

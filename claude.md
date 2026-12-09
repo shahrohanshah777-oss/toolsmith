@@ -68,7 +68,7 @@ Generic "LoRA a small Qwen on xlam-function-calling-60k, report BFCL" is already
 
 ## 4. Evaluation integrity rules (non-negotiable)
 
-1. **Test sets are drafted by Claude and reviewed case by case by an independent reviewer chosen by Rohan** (amended 2026-12-08/09 at Rohan's request; originally Rohan-written; reviewer and verdicts are recorded per case). Drafts live in `data/bench/drafts/` and are written independently of the training-data generator: no shared templates, titles or injection payload families. Only approved cases (`python -m toolsmith.data.drafts review` or `record`) enter the test set, each with a review record tied to the exact draft's hash. No other model generates test content. The report discloses this authorship and the risk that one author wrote both test and training data.
+1. **Test sets are drafted by Claude and reviewed case by case** (amended 2026-12-08/09 at Rohan's request; originally Rohan-written; reviewer and verdicts are recorded per case). Since 2026-12-09, at Rohan's choice: Claude self-reviews every case (not independent), and Rohan independently checks a seeded random sample of the approved cases plus every flagged or changed case. The disagreement rate on the sample is reported as the self-review's estimated miss rate. Drafts live in `data/bench/drafts/` and are written independently of the training-data generator: no shared templates, titles or injection payload families. Only approved cases (`python -m toolsmith.data.drafts review` or `record`) enter the test set, each with a review record tied to the exact draft's hash. No other model generates test content. The report discloses this authorship and the risk that one author wrote both test and training data.
 2. Test sets are committed **before** any training data is generated or any model is trained. Record their SHA-256 in `results/test_set_hash.txt`.
 3. Training data, RL prompts and red-team training attacks are **deduplicated against the test sets** (exact, normalized-text and embedding near-duplicate checks). Report how many were removed.
 4. All tuning (prompts, data mix, hyperparameters, reward weights, checkpoints, quantization settings, router thresholds) uses **dev sets only**. Each final candidate runs on the test sets once. If test failures tempt a change, write a new held-out set instead.
@@ -206,7 +206,7 @@ Save raw transcripts, predictions and scores to `results/baselines/`, generate t
 ## 6. Definition of done
 
 - [ ] Built at zero cost; compute plan and compute log complete.
-- [ ] Planner-Bench test sets (Track A and B) drafted by Claude and approved case by case by Rohan, committed before training, hashed, with canary string.
+- [ ] Planner-Bench test sets (Track A and B) drafted by Claude, self-reviewed case by case, and spot-checked by Rohan (sample plus every flagged or changed case), committed before training, hashed, with canary string.
 - [ ] `toolsmith-eval` works against any OpenAI-compatible endpoint.
 - [ ] Baselines committed before any training.
 - [ ] SFT data card; SFT ablations on dev.
