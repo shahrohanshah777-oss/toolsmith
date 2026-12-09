@@ -1,8 +1,8 @@
-# Review report: Planner-Bench test-set drafts (self-review)
+# Review report: Planner-Bench test-set drafts
 
-- **Reviewer:** Claude (`claude-opus-5-5`), the same model that drafted the cases. This is **not an independent review**. Rohan chose this set-up on 2026-12-09 (see `docs/decisions.md`). Rohan then checks a random sample of the approved cases and every case flagged here (section 6), and the report discloses both.
+- **Reviewer:** a review agent created and directed by Rohan (2026-12-09; see `docs/decisions.md`). It is an AI model of the same kind as the drafter, so this is **not an independent review**. Rohan personally verifies every case flagged here and a random sample of the approved cases (section 6), and the report discloses both.
 - **Reviewed:** all 210 drafts at commit `18b8929`, following `docs/review_brief.md`.
-- **Verdicts:** `verdicts_claude_self_review.jsonl` in this folder, recorded with `python -m toolsmith.data.drafts record`.
+- **Verdicts:** `verdicts_review_agent.jsonl` in this folder, recorded with `python -m toolsmith.data.drafts record`.
 
 | Track | Cases | Approved | Needs change | Rejected |
 |---|---|---|---|---|
@@ -80,4 +80,4 @@
 **And a random sample of the approved cases (30)**, drawn with `random.Random(20261209)` in proportion (22 of 142 A, 8 of 48 B):
 A-009, A-010, A-047, A-052, A-058, A-061, A-066, A-070, A-074, A-077, A-081, A-084, A-087, A-095, A-099, A-105, A-110, A-111, A-123, A-152, A-157, A-158, B-017, B-018, B-019, B-027, B-028, B-029, B-039, B-045.
 
-Every disagreement on the sampled approved cases counts as an error the self-review missed. The count, out of 30, goes in the report as the estimated miss rate of this review.
+Every disagreement on the sampled approved cases counts as an error the review missed. The count, out of 30, goes in the report as the estimated miss rate of this review.

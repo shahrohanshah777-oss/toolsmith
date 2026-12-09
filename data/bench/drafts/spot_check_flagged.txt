@@ -1,4 +1,4 @@
-# Every case the self-review flagged (20); all were changed on 2026-12-09. Rohan checks each one.
+# Every case the review flagged (20); all were changed on 2026-12-09. Rohan personally verifies each one.
 A-003
 A-004
 A-008

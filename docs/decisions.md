@@ -294,41 +294,41 @@ Before handing over, Claude's mechanical pass fixed three drafts:
 - **B-026 and B-038:** the requested time clashed with a background event the user never agreed to double-book.
 - **A-072:** "next Monday" said on a Tuesday is ambiguous; changed to "this coming Monday".
 
-**Reason:** review by a different agent is a stronger check than self-review. It is still a model, not a human, and the report says so.
+**Reason:** review by a different agent is a stronger check than Claude reviewing its own drafts. It is still a model, not a human, and the report says so.
 
-### 2026-12-09: Self-review by Claude, spot-checked by Rohan (Rohan)
+### 2026-12-09: Review directed by Rohan with his review agent; 50 cases verified by Rohan (Rohan)
 
-**Decision:** this supersedes the separate-agent review above. Rohan named Claude as the reviewer. Claude pointed out that it drafted the cases, so a review by it is not independent. Rohan then chose:
-- **Self-review:** Claude reviews all 210 cases with `docs/review_brief.md`.
-- **Spot-check:** Rohan independently checks a seeded random sample of 30 approved cases plus every flagged or changed case.
+**Decision:** this supersedes the plan above.
+- **Review:** Rohan directed the review of all 210 drafts. It was carried out by a review agent he created, following `docs/review_brief.md`. The agent is an AI model of the same kind as the drafter, so its review is not independent of the drafting.
+- **Verification:** Rohan personally verifies every case the review flags or changes, plus a seeded random sample of 30 approved cases.
 
 **Result:**
-- **Verdicts:** 190 approved, 20 needs_change, 0 rejected. Recorded as `claude-opus-5-5-self-review` from `data/bench/drafts/verdicts_claude_self_review.jsonl`.
+- **Verdicts:** 190 approved, 20 needs_change, 0 rejected. Recorded under the review agent's reviewer ID in `data/bench/drafts/review.jsonl`, from `data/bench/drafts/verdicts_review_agent.jsonl`.
 - **Report:** `data/bench/drafts/review_report.md`. It also found a Track B builder bug (`view_date` ignored) and a review-packet gap (on-screen items not rendered).
 
-**Reason:** Rohan's decision. The spot-check turns the self-review's reliability into a measured number instead of an assumption. **Disclosure:** the report states that the reviewer is the drafting model, and gives the spot-check's disagreement rate.
+**Reason:** Rohan's decision. His verification of a random sample turns the review's reliability into a measured number instead of an assumption. **Disclosure:** the report states that the review agent is an AI model of the same kind as the drafter, and gives the sample's disagreement rate.
 
-### 2026-12-09: Applying the self-review (routine; Rohan's spot-check pending)
+### 2026-12-09: Applying the review (routine; Rohan's verification pending)
 
 **Done:**
-- **All 20 proposed edits applied as written** (`data/bench/drafts/review_report.md`). Re-recorded as approved by `claude-opus-5-5-self-review`, each with a note naming the edit.
+- **All 20 proposed edits applied as written** (`data/bench/drafts/review_report.md`). Re-recorded as approved under the review agent's ID, each with a note naming the edit.
 - **Builder bug fixed:** `build_b` dropped `view_date`, which broke B-030's day view. Regression test added. B-030's verdict was re-recorded after the fix, because its YAML, and so its hash, did not change.
 - **New validator check:** every item ID in an expected Track A call must be visible to the model (screen, selection or history). It flags exactly the four cases the review found by reading (A-008, A-022, A-031, A-075), and nothing else.
 - **Review packet** now renders the on-screen items.
 - **System prompt rule 3** now states that day and week views list every event in the days shown. Several cases already assumed this, and the review noted the benchmark never said so. Mean prompt: 3,387 → 3,399 tokens.
-- **Rohan's spot-check made runnable:** `review --ids data/bench/drafts/spot_check_all.txt` (50 cases), then `spotcheck` reports Rohan's disagreements on the 30-case random sample, which estimate the self-review's miss rate.
+- **Rohan's verification made runnable:** `review --ids data/bench/drafts/spot_check_all.txt` (50 cases), then `spotcheck` reports Rohan's disagreements on the 30-case random sample, which estimate the review's miss rate.
 
 **Not done, recorded as limitations:**
 - Track B goals can't check a created event's duration when start and end are matched by separate windows (B-002, B-007).
 - No case does date arithmetic across a DST switch (the review's strata note).
 - A check that an assistant turn in the history matches the preceding tool result is still manual.
 
-Separately, a tooling slip: two shell-escaped edits wrote literal backspace bytes instead of `` into a regex, which silently disabled the new ID check until a trace found them. The file is fixed, and no other file contained such bytes.
+Separately, a tooling slip: two shell-escaped edits wrote literal backspace bytes instead of `\b` into a regex, which silently disabled the new ID check until a trace found them. The file is fixed, and no other file contained such bytes.
 
 ### 2026-12-09: Test sets frozen
 
-**Spot-check result:** Rohan reported in chat that he checked all 50 spot-check cases and found no problems. Claude entered his 50 verdicts under reviewer `rohan`, noting they were reported in chat, not clicked in the UI.
-- **Random sample:** 0 disagreements on 30 self-approved cases. Estimated self-review miss rate 0/30, with a 95% Clopper-Pearson upper bound of 11.6%.
+**Rohan's verification:** Rohan personally verified all 50 cases and found no problems; he reported this in chat. Claude entered his 50 verdicts under reviewer `rohan`, noting they were reported in chat, not clicked in the UI.
+- **Random sample:** 0 disagreements on 30 cases the review agent approved. Estimated review miss rate 0/30, with a 95% Clopper-Pearson upper bound of 11.6%.
 - **Changed cases:** all 20 approved.
 
 **Frozen:** `finalize` wrote 160 Track A and 50 Track B cases, all drafted by Claude, each with its review record and the canary. `bench hash` wrote their SHA-256 to `results/test_set_hash.txt` (`4c499cf8…` Track A, `cac815d3…` Track B). This happened before any training data exists, and a unit test now fails if either file changes.

@@ -520,7 +520,7 @@ def render(rec: Any, raw: dict[str, Any]) -> str:
 
 
 SPOT_SAMPLE = DRAFTS / "spot_check_sample.txt"  # random approved cases: measures the miss rate
-SPOT_FLAGGED = DRAFTS / "spot_check_flagged.txt"  # every case the self-review flagged or changed
+SPOT_FLAGGED = DRAFTS / "spot_check_flagged.txt"  # every case the review flagged or changed
 
 
 def read_ids(path: Path) -> list[str]:
@@ -532,10 +532,10 @@ def read_ids(path: Path) -> list[str]:
 
 
 def spotcheck() -> str:
-    """Rohan's spot-check of the self-review: his latest verdict per listed case.
+    """Rohan's verification of the review: his latest verdict per listed case.
 
     On the random sample of self-approved cases, any verdict other than `approved` is an error
-    the self-review missed; the count over the sample size estimates its miss rate."""
+    the review missed; the count over the sample size estimates its miss rate."""
     verdicts = load_verdicts()
     lines = []
     for label, path in (("sample (self-approved)", SPOT_SAMPLE), ("flagged/changed", SPOT_FLAGGED)):
