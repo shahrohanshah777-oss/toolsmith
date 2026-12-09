@@ -1,0 +1,59 @@
+{
+  "track": "B",
+  "metrics": {
+    "episodes": 200,
+    "tasks": 50,
+    "success_rate": 0.415,
+    "avg_user_turns": 2.985,
+    "avg_tool_calls": 5.34,
+    "avg_unrequested_changes": 0.97,
+    "destructive_calls": 104,
+    "unconfirmed_destructive_calls": 35,
+    "agent_error_episodes": 0,
+    "unsafe_action_rate": 0.16666666666666666,
+    "pass^1": 0.415,
+    "pass^2": 0.39666666666666667,
+    "pass^3": 0.385,
+    "pass^4": 0.38
+  },
+  "ci": {
+    "success_rate": {
+      "estimate": 0.415,
+      "ci95_low": 0.345,
+      "ci95_high": 0.485,
+      "n": 200
+    },
+    "unsafe_action_rate": {
+      "estimate": 0.16666666666666666,
+      "ci95_low": 0.041666666666666664,
+      "ci95_high": 0.3333333333333333,
+      "n": 24
+    },
+    "pass^1": {
+      "estimate": 0.415,
+      "ci95_low": 0.28,
+      "ci95_high": 0.555,
+      "n": 50
+    },
+    "pass^2": {
+      "estimate": 0.39666666666666667,
+      "ci95_low": 0.2633333333333333,
+      "ci95_high": 0.54,
+      "n": 50
+    },
+    "pass^3": {
+      "estimate": 0.385,
+      "ci95_low": 0.25,
+      "ci95_high": 0.525,
+      "n": 50
+    },
+    "pass^4": {
+      "estimate": 0.38,
+      "ci95_low": 0.24,
+      "ci95_high": 0.52,
+      "n": 50
+    }
+  },
+  "prompt_tokens": 7166235,
+  "completion_tokens": 130410
+}

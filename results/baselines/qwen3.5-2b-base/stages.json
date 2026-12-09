@@ -1,0 +1,15 @@
+{
+  "stage_seconds": {
+    "trackA_test": 250.8,
+    "trackA_dev": 303.7,
+    "trackB_test": 3185.1,
+    "trackB_dev": 830.2,
+    "trackB_dev_scripted": 614.8,
+    "bfcl": 1722.5
+  },
+  "startup_s": 120.0,
+  "gpu": "Tesla T4",
+  "n_gpus": 2,
+  "platform": "kaggle",
+  "commit": "1d051211aa9f6fcf09075b3d47331aab860dc6e1"
+}

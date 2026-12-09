@@ -1,0 +1,23 @@
+{
+  "alias": "qwen3.5-2b-base",
+  "model": "qwen3.5-2b",
+  "base_url": "http://localhost:8000/v1",
+  "bfcl_eval_version": "2026.3.23",
+  "categories": [
+    "simple_python",
+    "multiple",
+    "parallel",
+    "parallel_multiple",
+    "irrelevance"
+  ],
+  "per_category": 50,
+  "seed": 3407,
+  "temperature": 0.001,
+  "n_ids": {
+    "simple_python": 50,
+    "multiple": 50,
+    "parallel": 50,
+    "parallel_multiple": 50,
+    "irrelevance": 50
+  }
+}

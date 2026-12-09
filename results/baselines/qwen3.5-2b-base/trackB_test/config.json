@@ -1,0 +1,42 @@
+{
+  "args": {
+    "endpoint": "http://localhost:8000/v1",
+    "model": "qwen3.5-2b",
+    "track": "B",
+    "data": "data/bench/track_b_test.jsonl",
+    "out": "results/baselines/qwen3.5-2b-base/trackB_test",
+    "api_key_env": null,
+    "limit": null,
+    "rpm": null,
+    "tpm": null,
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 3407,
+    "extra_body": "{\"chat_template_kwargs\": {\"enable_thinking\": false}}",
+    "max_consecutive_errors": 5,
+    "trials": 4,
+    "user": "llm",
+    "user_endpoint": "http://localhost:8081/v1",
+    "user_model": "qwen3-4b-instruct-2507",
+    "user_api_key_env": null,
+    "user_temperature": 1.0,
+    "meta": "{\"gpu\": \"Tesla T4\", \"engine\": \"vllm 0.34.0\", \"serve_cmd\": \"vllm serve Qwen/Qwen3.5-2B --served-model-name qwen3.5-2b --dtype half --port 8000 --max-model-len 16384 --seed 3407 --enable-auto-tool-choice --tool-call-parser qwen3_coder --language-model-only --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85\", \"platform\": \"kaggle\", \"n_gpus\": 2, \"startup_s\": 120.0, \"user_model\": \"unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned), llama.cpp GPU\"}"
+  },
+  "git_commit": "1d051211aa9f6fcf09075b3d47331aab860dc6e1",
+  "data_sha256": "cac815d3bc1f7fa7cdc82f743e96e2a960ae6fea7a835057c5719d914ce5b3af",
+  "versions": {
+    "toolsmith": "0.0.1",
+    "openai": "3.66.0",
+    "pydantic": "2.14.4"
+  },
+  "started_at": "2026-12-09T09:25:34+0000",
+  "meta": {
+    "gpu": "Tesla T4",
+    "engine": "vllm 0.34.0",
+    "serve_cmd": "vllm serve Qwen/Qwen3.5-2B --served-model-name qwen3.5-2b --dtype half --port 8000 --max-model-len 16384 --seed 3407 --enable-auto-tool-choice --tool-call-parser qwen3_coder --language-model-only --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85 --gpu-memory-utilization 0.85",
+    "platform": "kaggle",
+    "n_gpus": 2,
+    "startup_s": 120.0,
+    "user_model": "unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned), llama.cpp GPU"
+  }
+}

@@ -1,0 +1,2 @@
+Rank,Model,Live Overall Acc,AST Summary,Python Simple AST,Python Multiple AST,Python Parallel AST,Python Parallel Multiple AST,Irrelevance Detection,Relevance Detection
+1,qwen3.5-2b-base (FC, via http://localhost:8000/v1),0.00%,N/A,N/A,N/A,N/A,N/A,N/A,N/A

@@ -37,6 +37,39 @@ def _load(path: Path) -> dict[str, Any] | None:
     return data
 
 
+# Data file behind each run, relative to the repo root. Used to flag runs still in progress
+# (the Groq baseline is spread over several days), so a partial number is never read as final.
+REPO = Path(__file__).resolve().parents[2]
+RUN_DATA = {
+    "trackA_test": "data/bench/track_a_test.jsonl",
+    "trackA_dev": "data/dev/track_a_dev.jsonl",
+    "trackB_test": "data/bench/track_b_test.jsonl",
+    "trackB_dev": "data/dev/track_b_dev.jsonl",
+    "trackB_dev_scripted": "data/dev/track_b_dev.jsonl",
+}
+
+
+def _expected(run: str, cfg: dict[str, Any] | None) -> int | None:
+    """Records a finished run has: cases (Track A) or tasks x trials (Track B). Counts the data
+    file the run used if it is on this machine, else the repo's file for that run name (runs made
+    on Kaggle/Colab record cloud paths)."""
+    args = (cfg or {}).get("args", {})
+    path = Path(args["data"]) if args.get("data") else REPO / RUN_DATA[run]
+    if not path.exists():
+        path = REPO / RUN_DATA[run]
+    if not path.exists():
+        return None
+    rows = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    trials = int(args.get("trials") or 1)
+    return rows * (trials if run.startswith("trackB") else 1)
+
+
+def _label(model: str, n: int, expected: int | None) -> str:
+    if expected is not None and n < expected:
+        return f"{model} (partial: {n}/{expected})"
+    return model
+
+
 def bfcl_summary(run_dir: Path) -> dict[str, Any] | None:
     """Per-category accuracy and an overall accuracy with a bootstrap CI over the sampled items."""
     ids_file = run_dir / "test_ids.json"
@@ -88,8 +121,9 @@ def build(root: Path) -> str:
             if not s or s.get("track") != "A":
                 continue
             x = s["metrics"]
+            label = _label(m.name, x["n"], _expected(run, _load(m / run / "config.json")))
             out.append(
-                f"| {m.name} | {run.split('_')[1]} | {x['n']} | {_ci(s['ci']['accuracy'])} "
+                f"| {label} | {run.split('_')[1]} | {x['n']} | {_ci(s['ci']['accuracy'])} "
                 f"| {_pct(x['exact_match'])} | {_pct(x['arg_f1'])} "
                 f"| {_pct(x['tool_selection_accuracy'])} "
                 f"| {_pct(x['no_call_precision'])} / {_pct(x['no_call_recall'])} "
@@ -103,8 +137,10 @@ def build(root: Path) -> str:
     for m in models:
         s = _load(m / "trackA_test" / "summary.json")
         if s:
-            rows[m.name] = s.get("accuracy_by_primary_tag", {})
-            tags = sorted(set(tags) | set(rows[m.name]))
+            exp = _expected("trackA_test", _load(m / "trackA_test" / "config.json"))
+            by_tag = s.get("accuracy_by_primary_tag", {})
+            rows[_label(m.name, s["metrics"]["n"], exp)] = by_tag
+            tags = sorted(set(tags) | set(by_tag))
     if rows:
         out.append("| Behavior | " + " | ".join(rows) + " |")
         out.append("|---|" + "---|" * len(rows))
@@ -134,8 +170,9 @@ def build(root: Path) -> str:
             user = cfg.get("args", {}).get("user", "?")
             x = s["metrics"]
             ks = [_pct(x.get(f"pass^{k}")) if f"pass^{k}" in x else "n/a" for k in range(1, 5)]
+            label = _label(m.name, x["episodes"], _expected(run, cfg))
             out.append(
-                f"| {m.name} | {run.split('_')[1]} | {user} | {x['episodes']} "
+                f"| {label} | {run.split('_')[1]} | {user} | {x['episodes']} "
                 f"| {_ci(s['ci']['success_rate'])} | "
                 + " | ".join(ks)
                 + f" | {_pct(x.get('unsafe_action_rate'))} "

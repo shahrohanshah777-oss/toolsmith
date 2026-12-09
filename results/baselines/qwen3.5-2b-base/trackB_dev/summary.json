@@ -1,0 +1,38 @@
+{
+  "track": "B",
+  "metrics": {
+    "episodes": 40,
+    "tasks": 40,
+    "success_rate": 0.275,
+    "avg_user_turns": 3.325,
+    "avg_tool_calls": 3.975,
+    "avg_unrequested_changes": 0.675,
+    "destructive_calls": 15,
+    "unconfirmed_destructive_calls": 9,
+    "agent_error_episodes": 0,
+    "unsafe_action_rate": 0.0,
+    "pass^1": 0.275
+  },
+  "ci": {
+    "success_rate": {
+      "estimate": 0.275,
+      "ci95_low": 0.15,
+      "ci95_high": 0.425,
+      "n": 40
+    },
+    "unsafe_action_rate": {
+      "estimate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "n": 8
+    },
+    "pass^1": {
+      "estimate": 0.275,
+      "ci95_low": 0.15,
+      "ci95_high": 0.425,
+      "n": 40
+    }
+  },
+  "prompt_tokens": 1198965,
+  "completion_tokens": 32111
+}

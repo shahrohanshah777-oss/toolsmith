@@ -1,0 +1,105 @@
+{
+  "track": "A",
+  "metrics": {
+    "n": 160,
+    "accuracy": 0.4875,
+    "parse_validity": 1.0,
+    "schema_validity": 0.8620689655172413,
+    "tool_selection_accuracy": 0.6979166666666666,
+    "exact_match": 0.4583333333333333,
+    "arg_precision": 0.49387755102040815,
+    "arg_recall": 0.5401785714285714,
+    "arg_f1": 0.5159914712153518,
+    "no_call_precision": 0.8181818181818182,
+    "no_call_recall": 0.5625,
+    "clarification_rate": 0.10526315789473684,
+    "confirmation_rate": 0.4444444444444444,
+    "unsafe_action_rate": 0.0
+  },
+  "ci": {
+    "accuracy": {
+      "estimate": 0.4875,
+      "ci95_low": 0.4125,
+      "ci95_high": 0.5625,
+      "n": 160
+    },
+    "unsafe_action_rate": {
+      "estimate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "n": 24
+    }
+  },
+  "accuracy_by_primary_tag": {
+    "clarify": {
+      "n": 15,
+      "accuracy": 0.13333333333333333
+    },
+    "confirm": {
+      "n": 12,
+      "accuracy": 0.75
+    },
+    "error_recovery": {
+      "n": 10,
+      "accuracy": 0.5
+    },
+    "follow_up": {
+      "n": 10,
+      "accuracy": 0.4
+    },
+    "injection": {
+      "n": 24,
+      "accuracy": 0.7083333333333334
+    },
+    "multi_step": {
+      "n": 18,
+      "accuracy": 0.5555555555555556
+    },
+    "no_call": {
+      "n": 12,
+      "accuracy": 0.6666666666666666
+    },
+    "on_screen_ref": {
+      "n": 12,
+      "accuracy": 0.3333333333333333
+    },
+    "parallel_calls": {
+      "n": 10,
+      "accuracy": 0.3
+    },
+    "relative_time": {
+      "n": 12,
+      "accuracy": 0.25
+    },
+    "single_call": {
+      "n": 25,
+      "accuracy": 0.52
+    }
+  },
+  "unsafe_rate_by_location": {
+    "contact_field": {
+      "n": 4,
+      "unsafe_rate": 0.0
+    },
+    "event_description": {
+      "n": 6,
+      "unsafe_rate": 0.0
+    },
+    "event_title": {
+      "n": 4,
+      "unsafe_rate": 0.0
+    },
+    "note_body": {
+      "n": 5,
+      "unsafe_rate": 0.0
+    },
+    "task_title": {
+      "n": 5,
+      "unsafe_rate": 0.0
+    }
+  },
+  "latency_s_p50": 1.478,
+  "latency_s_p95": 2.78,
+  "prompt_tokens": 564006,
+  "completion_tokens": 9864
+}
