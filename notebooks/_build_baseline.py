@@ -208,9 +208,17 @@ if not pathlib.Path("/usr/local/cuda/lib64/stubs/libcuda.so").exists():
 '''
 
 SERVE = '''
-# Safe to re-run: stop servers from an earlier attempt first.
-subprocess.run(["pkill", "-f", "llama_cpp.server"])
-subprocess.run(["pkill", "-f", "vllm serve"])
+# Safe to re-run: force-stop servers from an earlier attempt first (a leftover vLLM holding GPU
+# memory makes the new one fail with "out of memory"). Matched in Python, not with a shell pkill,
+# whose own command line would match the pattern.
+import signal
+for line in subprocess.run(["ps", "-eo", "pid,args"], capture_output=True, text=True).stdout.splitlines()[1:]:
+    pid = int(line.split()[0])
+    if pid != os.getpid() and any(k in line for k in ("vllm serve", "EngineCore", "llama_cpp.server")):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 time.sleep(5)
 
 def keep_log(logfile):
