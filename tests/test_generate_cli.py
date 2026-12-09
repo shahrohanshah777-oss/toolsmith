@@ -100,3 +100,24 @@ def test_cli_stops_after_consecutive_errors(tmp_path: Path) -> None:
             str(data), "--out", str(tmp_path / "run"), "--max-consecutive-errors", "2"]  # fmt: skip
     assert cli.main(argv) == 2
     assert not (tmp_path / "run" / "results.jsonl").exists()
+
+
+def test_rate_limiter_paces_by_tokens() -> None:
+    from toolsmith.eval.cli import RateLimiter
+
+    now = [0.0]
+    slept: list[float] = []
+    lim = RateLimiter(rpm=None, tpm=8000, clock=lambda: now[0])
+
+    def fake_sleep(d: float) -> None:
+        slept.append(d)
+        now[0] += d
+
+    lim.sleep = fake_sleep
+    for _ in range(3):  # 3 x 2,500 tokens fit in one minute
+        lim.wait()
+        lim.record(2500)
+        now[0] += 1.0
+    assert slept == []
+    lim.wait()  # a 4th would exceed 8,000: wait until the first request is 60 s old
+    assert slept and abs(now[0] - 60.0) < 1e-6

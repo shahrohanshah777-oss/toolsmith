@@ -83,26 +83,52 @@ def _append(path: Path, record: BaseModel) -> None:
 
 
 class RateLimiter:
-    def __init__(self, rpm: float | None) -> None:
+    """Paces requests to stay under a requests-per-minute and a tokens-per-minute limit.
+
+    Token use is only known after a response, so before each request the limiter assumes it will
+    cost as much as the previous one and waits until the last 60 s of usage leaves room for it.
+    Free API tiers (e.g. Groq: 8,000 tokens/min) are bound by tokens, and multi-turn requests
+    grow, so a fixed requests-per-minute pace is either too slow or too fast."""
+
+    def __init__(self, rpm: float | None, tpm: int | None = None, clock: Any = None) -> None:
         self.interval = 60.0 / rpm if rpm else 0.0
-        self.last = 0.0
+        self.tpm = tpm
+        self.clock = clock or time.monotonic
+        self.sleep = time.sleep
+        self.last = -1e9
+        self.window: list[tuple[float, int]] = []  # (time, tokens) of recent requests
+
+    def _used(self, now: float) -> int:
+        self.window = [(t, n) for t, n in self.window if now - t < 60.0]
+        return sum(n for _, n in self.window)
 
     def wait(self) -> None:
-        delay = self.last + self.interval - time.monotonic()
+        delay = self.last + self.interval - self.clock()
         if delay > 0:
-            time.sleep(delay)
-        self.last = time.monotonic()
+            self.sleep(delay)
+        if self.tpm and self.window:
+            expected = min(self.window[-1][1], self.tpm)
+            while self._used(self.clock()) + expected > self.tpm:
+                oldest = self.window[0][0]
+                self.sleep(max(0.5, oldest + 60.0 - self.clock()))
+        self.last = self.clock()
+
+    def record(self, tokens: int) -> None:
+        if self.tpm:
+            self.window.append((self.clock(), tokens))
 
 
 class _Limited:
-    """Wraps an agent so every request respects the rate limit."""
+    """Wraps an agent so every request respects the rate limits."""
 
     def __init__(self, agent: Agent, limiter: RateLimiter) -> None:
         self.agent, self.limiter = agent, limiter
 
     def respond(self, messages: list[Message], tools: list[dict[str, Any]]) -> AgentTurn:
         self.limiter.wait()
-        return self.agent.respond(messages, tools)
+        turn = self.agent.respond(messages, tools)
+        self.limiter.record((turn.prompt_tokens or 0) + (turn.completion_tokens or 0))
+        return turn
 
 
 def _ci(values: Sequence[float]) -> dict[str, float] | None:
@@ -253,6 +279,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--api-key-env", default=None, help="env var holding the endpoint's API key")
     p.add_argument("--limit", type=int, default=None, help="at most N new cases/episodes")
     p.add_argument("--rpm", type=float, default=None, help="max requests per minute")
+    p.add_argument("--tpm", type=int, default=None, help="max tokens per minute (agent requests)")
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--max-tokens", type=int, default=1024)
     p.add_argument("--seed", type=int, default=3407)
@@ -291,7 +318,8 @@ def main(argv: list[str] | None = None) -> int:
         extra_body=json.loads(args.extra_body),
     )
     agent = _Limited(
-        OpenAIAgent(args.endpoint, args.model, args.api_key_env, decoding), RateLimiter(args.rpm)
+        OpenAIAgent(args.endpoint, args.model, args.api_key_env, decoding),
+        RateLimiter(args.rpm, args.tpm),
     )
     if args.track == "A":
         code = run_track_a(

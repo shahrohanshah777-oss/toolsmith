@@ -48,7 +48,15 @@ Notes:
 - A third-party post (Activepieces, dated 2026-12-07) claims free-tier daily limits drop to **100 requests per model on 2026-12-14**. It cites no Groq source, and Groq's own pages do not mention it. Status: **reported only**. The compute plan includes a 100-RPD stress case.
 - A third-party summary says cached tokens do not count towards rate limits. Not confirmed on an official page; to be measured in Phase 1.
 
-**Status: unconfirmed for the Free plan.** Rohan does not have a Groq key yet. **Action for Rohan:** create a free key at https://console.groq.com (no card), then read the Free-plan rows from Settings → Limits for the three models above.
+**Free plan, measured 2026-12-09** from response headers (`x-ratelimit-limit-requests`, `x-ratelimit-limit-tokens`), with Rohan's free key:
+
+| Model | Requests/day | Tokens/min | Tokens/day | Status |
+|---|---|---|---|---|
+| `openai/gpt-oss-120b` | 1,000 | 8,000 | not in headers (200K published) | RPD and TPM confirmed; TPD unconfirmed |
+| `openai/gpt-oss-20b` | 1,000 | 8,000 | not in headers | same |
+| `qwen/qwen3.8-27b` | 1,000 | 8,000 | not in headers | same |
+
+The reported cut to 100 requests/day had not happened as of 2026-12-09. **No prompt caching was visible.** On three Track A requests, the per-minute budget fell by the full prompt each time (about 2,300 tokens) and the responses reported no cached tokens. So every agent request pays for the whole system prompt and tool schemas.
 
 Terms (Groq Services Agreement, last modified 2026-06-22, https://console.groq.com/docs/legal/services-agreement):
 
