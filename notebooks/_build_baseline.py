@@ -184,23 +184,27 @@ TORCH_AFTER = subprocess.run([sys.executable, "-c", "import torch; print(torch._
                              capture_output=True, text=True).stdout.strip()
 print("vllm", VLLM_VERSION, "| torch now", TORCH_AFTER, "| NVIDIA driver", DRIVER)
 
-# FlashInfer JIT-compiles a kernel on the first Qwen3.5 start and links it with -lcuda from
-# /usr/local/cuda/lib64/stubs. Kaggle's image (2026-12-09) has no libcuda.so there, so the link
-# fails ("cannot find -lcuda"). Point the stub path at a libcuda: the toolkit's own stub if it
-# exists elsewhere, else the driver library this process has loaded (Kaggle's driver library is
-# not in the ldconfig cache, so /proc/self/maps after a CUDA call is the reliable place).
+# FlashInfer JIT-compiles a kernel on the first Qwen3.5 start and links it with -lcuda, searching
+# /usr/local/cuda/lib64/stubs. Kaggle's image (2026-12-09) has no libcuda.so there and mounts
+# /usr/local/cuda read-only, so the link fails ("cannot find -lcuda"). Fix: put a libcuda.so link
+# in a writable folder and add it to LIBRARY_PATH, which the gcc linker searches and the vLLM
+# process inherits. The target is the toolkit's stub if one exists elsewhere, else the driver
+# library this process has loaded (not in Kaggle's ldconfig cache; /proc/self/maps finds it).
 import glob
-stub = pathlib.Path("/usr/local/cuda/lib64/stubs/libcuda.so")
-if not stub.exists():
+if not pathlib.Path("/usr/local/cuda/lib64/stubs/libcuda.so").exists():
     found = glob.glob("/usr/local/cuda*/targets/*/lib/stubs/libcuda.so")
     if not found:
         torch.zeros(1).cuda()  # loads the driver library into this process
         found = sorted({l.split()[-1] for l in open("/proc/self/maps") if "libcuda.so" in l})
     if not found:
         raise RuntimeError("no libcuda found to link FlashInfer kernels against")
-    stub.parent.mkdir(parents=True, exist_ok=True)
-    stub.symlink_to(found[0])
-    print("linked", stub, "->", found[0])
+    stub_dir = pathlib.Path("@@SCRATCH@@/cudastub")
+    stub_dir.mkdir(parents=True, exist_ok=True)
+    link = stub_dir / "libcuda.so"
+    if not link.exists():
+        link.symlink_to(found[0])
+    os.environ["LIBRARY_PATH"] = f"{stub_dir}:" + os.environ.get("LIBRARY_PATH", "")
+    print("libcuda for linking:", link, "->", found[0])
 '''
 
 SERVE = '''
