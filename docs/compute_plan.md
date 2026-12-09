@@ -6,7 +6,7 @@ Written 2026-12-08, Phase 0; §2 revised the same day with T4 probe measurements
 
 | Resource | Planning budget | Basis | Confirmed? |
 |---|---|---|---|
-| Kaggle T4 GPU | **30 h/week quota; plan at most 24 h/week**, keeping 6 h slack for reruns | third-party guides | no: read from Kaggle settings |
+| Kaggle T4 GPU | **30 h/week quota; plan at most 24 h/week**, keeping 6 h slack for reruns | Rohan's Kaggle quota page | **yes (2026-12-09)** |
 | Kaggle session | ≤ 9 h; jobs chunked to ≤ 4 h with checkpoint/resume | third-party guides | no |
 | Groq, per model per day | 1,000 requests, **200,000 tokens**, 30 RPM, 8,000 TPM | Groq's published (Developer-plan) table | no: read from Groq settings |
 | Groq stress case | 100 requests/day/model (unverified claim for 2026-12-14) | third-party post | no |

@@ -9,14 +9,17 @@ Status key: **confirmed** = read on the provider's official page; **unconfirmed*
 | Item | Value | Status | Source |
 |---|---|---|---|
 | Accelerators | GPU T4 x2 (2 × 16 GB, sm75, no bf16), GPU P100 (16 GB), TPU | reported | third-party guides; official docs pages render client-side and could not be read |
-| Weekly GPU quota | ~30 h/week (some guides say "floats", 15–30 h) | **unconfirmed** | must be read from Kaggle → Settings → Quotas |
+| Weekly GPU quota | **30 h/week** | confirmed 2026-12-09 | Rohan's Kaggle → Settings → Quotas ("Kaggle GPU 00:00 / 30 hrs") |
+| TPU quota | 20 h/week (not used by this project) | confirmed 2026-12-09 | same |
+| Private datasets / models storage | 214.75 GB each | confirmed 2026-12-09 | same; can hold training checkpoints between sessions |
+| "AI Models" credits | $10/day, $100/month | seen 2026-12-09 | same; not used: training data must not come from closed models (CLAUDE.md rule 3.4) |
 | Max session length | 12 h (some guides say 9 h for GPU) | **unconfirmed** | same |
 | Quota reset | weekly (Saturday 00:00 UTC per older guides; others say rolling) | **unconfirmed** | same |
 | Output (`/kaggle/working`) | persisted as notebook output; size limit not read | unconfirmed | |
 | Requirement | phone verification for GPU and internet access | reported | Rohan confirms his account is phone-verified |
 | Accelerator access for this account | not available on 2026-12-08 and the morning of 2026-12-09; **fixed by Rohan on 2026-12-09** | observed | Rohan's account |
 
-Planning consequence: jobs are split into chunks of at most 4 h that checkpoint and resume, so a 9 h or 12 h session limit does not matter. **Action for Rohan:** read the weekly quota and session limit shown in your Kaggle settings and tell me, so this table can be marked confirmed.
+Planning consequence: jobs are split into chunks of at most 4 h that checkpoint and resume, so a 9 h or 12 h session limit does not matter. The 30 h/week quota matches the compute plan's assumption (24 h planned, 6 h slack). Checkpoints can be stored as private Kaggle datasets or models (214.75 GB), so a Hugging Face account is no longer required to save checkpoints, only to publish.
 
 ## Google Colab (backup GPU)
 
