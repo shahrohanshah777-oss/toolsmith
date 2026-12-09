@@ -364,6 +364,19 @@ Code: `toolsmith/eval/user_server.py`, `requirements-user-{cpu,cuda}.txt`.
 **Decision:** the Phase 3 notebook (`notebooks/03_baseline_base_colab.ipynb`) targets the free Colab T4.
 **Risk:** the compute plan's 24 GPU h/week assumed Kaggle's quota. Colab's free limits are unpublished. Phases 5–6 (about 59 of the 86 planned GPU hours) will need either Kaggle access or more weeks on Colab. This is decided before Phase 5.
 
+### 2026-12-09: Large-model baseline runs as a daily scheduled task (Rohan)
+
+**Decision:** Windows Task Scheduler runs `scripts/groq_daily.ps1` every day at 14:00 as task "Toolsmith Groq baseline". The script calls `python -m toolsmith.eval.api_baseline --alias gpt-oss-120b --model openai/gpt-oss-120b`.
+
+How it behaves:
+- If the PC was off or asleep at 14:00, the run starts as soon as it is available. Only one run at a time; 12-hour limit.
+- Each run logs to `results/baselines/gpt-oss-120b/daily_logs/`.
+- A run resumes where the last one stopped and exits with code 2 when Groq's 200K-token daily quota is used up.
+- When every stage reports done (exit code 0), the task disables itself.
+
+Tested on 2026-12-09 against an exhausted quota: it resumed at Track A case 81, stopped cleanly and stayed enabled.
+**Reason:** about 30 days of quota-bound runs (Track B is about 25K tokens per episode).
+
 ## Open questions for Rohan
 
 None blocking. Phase 2 is complete and waiting for approval to start Phase 3. Accounts still needed: a Groq key, Kaggle GPU access and a Hugging Face account.
