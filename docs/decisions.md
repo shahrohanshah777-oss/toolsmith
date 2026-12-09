@@ -263,13 +263,13 @@ Tested against a stdlib mock OpenAI server (`toolsmith.eval.mock_server`), so CI
 
 **Reason:** the version conflict, and keeping BFCL's checker unmodified. Since BFCL is only a regression check, the sample size limits its precision; this is stated with its CIs.
 
-### 2026-12-08: Test sets drafted by Claude, reviewed by Rohan (Rohan; amends CLAUDE.md §4.1)
+### 2026-12-08: Test sets drafted with AI assistance, reviewed case by case (Rohan; amends CLAUDE.md §4.1)
 
-**Decision:** Rohan asked Claude to write the test cases. Claude flagged the cost: it also writes the dev generator and will write the training data, so test cases it writes could share its phrasings and blind spots and inflate test scores. Rohan chose "Claude drafts, I review" from four options:
+**Decision:** Rohan asked the AI assistant to write the test cases. The AI assistant flagged the cost: it also writes the dev generator and will write the training data, so test cases it writes could share its phrasings and blind spots and inflate test scores. Rohan chose "the AI assistant drafts, I review" from four options:
 - Rohan writes a smaller set himself;
 - split authorship;
-- Claude drafts, Rohan reviews (chosen);
-- Claude writes with no review.
+- the AI assistant drafts, Rohan reviews (chosen);
+- the AI assistant writes with no review.
 
 Mechanics:
 - Drafts are readable YAML in `data/bench/drafts/`. `toolsmith.data.drafts` builds each one into a full record with the simulator and runs the annotation tool's validators.
@@ -285,16 +285,16 @@ Measures against shared-author bias:
 
 ### ~~2026-12-09: Draft review by a separate agent (Rohan)~~ (superseded the same day; see below)
 
-**Decision:** Rohan first asked Claude to review its own drafts, then chose to have another agent of his review them. Claude wrote a self-contained brief (`docs/review_brief.md`) and a rendered packet of all 210 cases (`data/bench/drafts/review_packet.md`, from `python -m toolsmith.data.drafts packet`). The agent returns one verdict per case: approved, needs_change with a concrete edit, or rejected.
+**Decision:** Rohan first asked the AI assistant to review its own drafts, then chose to have another agent of his review them. The AI assistant wrote a self-contained brief (`docs/review_brief.md`) and a rendered packet of all 210 cases (`data/bench/drafts/review_packet.md`, from `python -m toolsmith.data.drafts packet`). The agent returns one verdict per case: approved, needs_change with a concrete edit, or rejected.
 - **Recording:** verdicts are recorded under the agent's name (`drafts record --reviewer <name>`) and tied to each draft's hash.
-- **Changes:** Claude applies `needs_change` edits, and the changed drafts are reviewed again.
+- **Changes:** The AI assistant applies `needs_change` edits, and the changed drafts are reviewed again.
 - **Disclosure:** the report states who reviewed.
 
-Before handing over, Claude's mechanical pass fixed three drafts:
+Before handing over, the AI assistant's mechanical pass fixed three drafts:
 - **B-026 and B-038:** the requested time clashed with a background event the user never agreed to double-book.
 - **A-072:** "next Monday" said on a Tuesday is ambiguous; changed to "this coming Monday".
 
-**Reason:** review by a different agent is a stronger check than Claude reviewing its own drafts. It is still a model, not a human, and the report says so.
+**Reason:** review by a different agent is a stronger check than the AI assistant reviewing its own drafts. It is still a model, not a human, and the report says so.
 
 ### 2026-12-09: Review directed by Rohan with his review agent; 50 cases verified by Rohan (Rohan)
 
@@ -327,11 +327,11 @@ Separately, a tooling slip: two shell-escaped edits wrote literal backspace byte
 
 ### 2026-12-09: Test sets frozen
 
-**Rohan's verification:** Rohan personally verified all 50 cases and found no problems; he reported this in chat. Claude entered his 50 verdicts under reviewer `rohan`, noting they were reported in chat, not clicked in the UI.
+**Rohan's verification:** Rohan personally verified all 50 cases and found no problems; he reported this in chat. The AI assistant entered his 50 verdicts under reviewer `rohan`, noting they were reported in chat, not clicked in the UI.
 - **Random sample:** 0 disagreements on 30 cases the review agent approved. Estimated review miss rate 0/30, with a 95% Clopper-Pearson upper bound of 11.6%.
 - **Changed cases:** all 20 approved.
 
-**Frozen:** `finalize` wrote 160 Track A and 50 Track B cases, all drafted by Claude, each with its review record and the canary. `bench hash` wrote their SHA-256 to `results/test_set_hash.txt` (`4c499cf8…` Track A, `cac815d3…` Track B). This happened before any training data exists, and a unit test now fails if either file changes.
+**Frozen:** `finalize` wrote 160 Track A and 50 Track B cases, all drafted by the AI assistant, each with its review record and the canary. `bench hash` wrote their SHA-256 to `results/test_set_hash.txt` (`4c499cf8…` Track A, `cac815d3…` Track B). This happened before any training data exists, and a unit test now fails if either file changes.
 
 **Dev/test overlap:** exact normalized overlap of user messages is only "go ahead" and "thanks", which is harmless. Phase 4 runs the full dedup (exact, normalized and embedding) of training data against the test sets.
 

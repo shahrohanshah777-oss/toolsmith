@@ -1,4 +1,4 @@
-# Planner-Bench Track A test drafts. Drafted by Claude, reviewed case by case by Rohan
+# Planner-Bench Track A test drafts, drafted with AI assistance under Rohan's direction and reviewed case by case
 # (decided 2026-12-08; CLAUDE.md §4.1 as amended). Build and validate with
 #   python -m toolsmith.data.drafts check
 # Format: toolsmith/data/drafts.py. `$name` = an ID created in setup/history. Times carry offsets.

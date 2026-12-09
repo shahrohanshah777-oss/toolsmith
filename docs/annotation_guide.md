@@ -1,6 +1,6 @@
 # Annotation guide: writing Planner-Bench
 
-For Rohan. The test sets are now drafted by Claude and reviewed by you (`python -m toolsmith.data.drafts review`; decided 2026-12-08). This guide still applies to cases you write yourself with the annotation tool, and its conventions are the ones the drafts follow; use it as the checklist when reviewing. The examples below show the *format* only. Don't reuse them as cases, since they appear in this repo and in my context.
+For Rohan. The test sets were drafted with AI assistance under your direction and reviewed case by case (`python -m toolsmith.data.drafts review`; decided 2026-12-08). This guide still applies to cases you write yourself with the annotation tool, and its conventions are the ones the drafts follow; use it as the checklist when reviewing. The examples below show the *format* only. Don't reuse them as cases, since they appear in this repo.
 
 ```bash
 .venv\Scripts\python.exe -m toolsmith.data.annotate     # opens http://127.0.0.1:7861

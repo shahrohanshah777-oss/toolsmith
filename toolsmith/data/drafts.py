@@ -1,7 +1,7 @@
 """Drafted test cases: build from YAML, review, and finalize into the test sets.
 
-Decided 2026-12-08 (Rohan): Claude drafts the Planner-Bench test cases and Rohan reviews every one
-(CLAUDE.md §4.1 as amended). The flow:
+Decided 2026-12-08 (Rohan): the Planner-Bench test cases are drafted with AI assistance and
+reviewed case by case (CLAUDE.md §4.1 as amended). The flow:
 
 1. Drafts live in `data/bench/drafts/track_a.yaml` and `track_b.yaml`. They are readable, and
    Rohan may edit them directly.
@@ -606,7 +606,7 @@ def review_ui(only: list[str] | None = None) -> Any:
         with gr.Row():
             ok = gr.Button("Approve", variant="primary")
             ed = gr.Button("Approve (I edited the YAML)")
-            ch = gr.Button("Needs change (Claude to fix)")
+            ch = gr.Button("Needs change")
             rj = gr.Button("Reject", variant="stop")
         counts = gr.Textbox(label="Status of this track", lines=6)
         idx.change(show, [idx], [head, body, counts])

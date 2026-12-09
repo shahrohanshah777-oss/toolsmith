@@ -1,4 +1,4 @@
-# Planner-Bench Track B test drafts. Drafted by Claude, reviewed case by case by Rohan
+# Planner-Bench Track B test drafts, drafted with AI assistance under Rohan's direction and reviewed case by case
 # (decided 2026-12-08; CLAUDE.md §4.1 as amended). Build and validate with
 #   python -m toolsmith.data.drafts check
 # The goal is derived from `reference` (one correct sequence) and loosened with `loosen` where

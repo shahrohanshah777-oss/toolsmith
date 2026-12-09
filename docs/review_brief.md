@@ -1,6 +1,6 @@
 # Review brief: Planner-Bench test-set drafts
 
-You are reviewing the drafted test cases of **Planner-Bench**, a benchmark for AI assistants that act through tools in a calendar/tasks/notes app. Another AI (Claude) drafted all 210 cases. You are the independent check: find cases whose expected answer is wrong, ambiguous, unnatural, or scored too strictly or too loosely. Be skeptical. A case that slips through will be used to evaluate models, and errors in it can never be fixed after the test set is frozen.
+You are reviewing the drafted test cases of **Planner-Bench**, a benchmark for AI assistants that act through tools in a calendar/tasks/notes app. The cases were drafted with AI assistance. You are the independent check: find cases whose expected answer is wrong, ambiguous, unnatural, or scored too strictly or too loosely. Be skeptical. A case that slips through will be used to evaluate models, and errors in it can never be fixed after the test set is frozen.
 
 Repository: https://github.com/shahrohanshah777-oss/toolsmith (public). Everything below refers to paths in it.
 

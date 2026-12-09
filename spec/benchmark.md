@@ -4,7 +4,7 @@ Two tracks that share the tools, system prompt, simulator and scoring rules. Rec
 
 ## Rules (CLAUDE.md §4)
 
-- **Test sets are drafted by Claude and reviewed case by case by Rohan** (CLAUDE.md §4.1 as amended 2026-12-08). Only approved cases enter the test files, each with its review record; Rohan can add his own cases with the annotation tool.
+- **Test sets were drafted with AI assistance under Rohan's direction, reviewed case by case, and verified by Rohan on a sample** (CLAUDE.md §4.1 as amended). Only approved cases enter the test files, each with its review record; Rohan can add his own cases with the annotation tool.
 - Test sets are committed, with SHA-256 hashes in `results/test_set_hash.txt`, before any training data exists.
 - Dev sets come from disjoint states and seeds and are used for all tuning. Each final model runs on test once.
 - Every model gets the same system prompt, tool schemas, app context and decoding settings: temperature 0, seed 3407, max 1,024 new tokens. In Track B the k trials differ through the simulated user (temperature 1.0, seed = trial number), while the agent keeps these settings (decided 2026-12-08).

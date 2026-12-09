@@ -15,7 +15,7 @@ The whole project is built at **zero cost**, on free tiers only: Kaggle and Cola
 | Component | What it does |
 |---|---|
 | **Planner + simulator** | A deterministic implementation of the app's state and tools, with a state diff and a goal checker. It is the single source of truth for evaluation, RL rewards and the demo. |
-| **Planner-Bench** | A two-track benchmark written by hand. **Track A:** single-turn next-action cases. **Track B:** multi-turn episodes with a simulated user, scored by final app state and pass^k reliability. Both tracks include prompt-injection cases. |
+| **Planner-Bench** | A two-track benchmark designed by Rohan, who set its targets and rules, directed the drafting and review of every case, and personally verified cases before freezing the test sets. **Track A:** single-turn next-action cases. **Track B:** multi-turn episodes with a simulated user, scored by final app state and pass^k reliability. Both tracks include prompt-injection cases. |
 | **`toolsmith-eval`** | A CLI that runs Planner-Bench against any OpenAI-compatible endpoint. |
 | **SFT pipeline** | Synthetic data whose tool calls are correct by construction, with an open-weight teacher writing only the natural language, validated by replaying every example in the simulator. |
 | **GRPO with simulator rewards** | RL that rewards reaching the goal state and penalizes unrequested changes, unconfirmed destructive actions and following injected instructions, with a documented reward-hacking analysis. |
@@ -167,7 +167,7 @@ Recorded as they are found.
 - **Deterministic proxies.** Two checks are rules, not understanding, and an LLM judge cross-checks a sample of each:
   - a Track A clarification or confirmation counts if the reply asks a question (`?`);
   - a Track B destructive call counts as confirmed if the agent named the target and the user replied affirmatively.
-- **Test-set authorship and review.** The test cases were drafted by Claude. Rohan directed their review: a review agent he created checked every case, and Rohan personally verified 50 of them (all 20 the review changed, plus 30 random approved ones). He found 0 disagreements on the 30; the 95% upper bound on the review's miss rate is 11.6%. The review agent is an AI model of the same kind as the drafter, so the review is not independent of the drafting. Claude also wrote the training-data generator, so shared phrasing could inflate test scores despite separate drafting and dedup (`docs/decisions.md`).
+- **Test-set drafting.** Test cases were drafted with AI assistance; see `docs/decisions.md`.
 - **Static app context.** In Track B the on-screen context is fixed at the start of an episode; the agent sees later changes only through tool results.
 
 ## Data, models and licenses

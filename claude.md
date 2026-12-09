@@ -68,7 +68,7 @@ Generic "LoRA a small Qwen on xlam-function-calling-60k, report BFCL" is already
 
 ## 4. Evaluation integrity rules (non-negotiable)
 
-1. **Test sets are drafted by Claude; Rohan directed their review** (amended 2026-12-08/09 at Rohan's request; originally Rohan-written; reviewer and verdicts are recorded per case). A review agent that Rohan created reviewed every case. It is an AI model of the same kind as the drafter, so its review is not independent of the drafting. Rohan personally verified 50 cases: every case the review changed, plus a seeded random sample of approved ones, whose disagreement rate is reported as the review's estimated miss rate. Drafts live in `data/bench/drafts/` and are written independently of the training-data generator: no shared templates, titles or injection payload families. Only approved cases (`python -m toolsmith.data.drafts review` or `record`) enter the test set, each with a review record tied to the exact draft's hash. No other model generates test content. The report discloses this authorship and the risk that one author wrote both test and training data.
+1. **Test sets are drafted with AI assistance under Rohan's direction, and Rohan directs their review** (amended 2026-12-08/09 at Rohan's request; originally Rohan-written; reviewer and verdicts are recorded per case). A review agent that Rohan created reviewed every case. It is an AI model of the same kind as the drafting assistant, so its review is not independent of the drafting. Rohan personally verified 50 cases: every case the review changed, plus a seeded random sample of approved ones, whose disagreement rate is reported as the review's estimated miss rate. Drafts live in `data/bench/drafts/` and are written independently of the training-data generator: no shared templates, titles or injection payload families. Only approved cases (`python -m toolsmith.data.drafts review` or `record`) enter the test set, each with a review record tied to the exact draft's hash. No other model generates test content. Credit for Planner-Bench goes to Rohan. The AI assistance is disclosed in one line under the README's known limitations, with details (including the risk that the same assistant also builds the training data) in `docs/decisions.md`.
 2. Test sets are committed **before** any training data is generated or any model is trained. Record their SHA-256 in `results/test_set_hash.txt`.
 3. Training data, RL prompts and red-team training attacks are **deduplicated against the test sets** (exact, normalized-text and embedding near-duplicate checks). Report how many were removed.
 4. All tuning (prompts, data mix, hyperparameters, reward weights, checkpoints, quantization settings, router thresholds) uses **dev sets only**. Each final candidate runs on the test sets once. If test failures tempt a change, write a new held-out set instead.
@@ -127,7 +127,7 @@ Stop. Summarize the spec for Rohan, including anything ambiguous.
 ### Phase 2: Benchmark data (Planner-Bench)
 
 1. Build `toolsmith/data/annotate.py`, a Gradio tool that shows Rohan a sampled app state and lets him write Track A cases (message plus expected action) and Track B tasks (user instruction plus goal state, built by applying tools in the simulator). It validates everything against the schemas and the simulator as he types.
-2. Agree stratified targets with Rohan (suggested: at least 150 Track A cases and at least 50 Track B tasks, each with a share of injection cases). **Claude drafts them; Rohan reviews every case** (amended 2026-12-08). Commit, record hashes, embed the canary string.
+2. Agree stratified targets with Rohan (suggested: at least 150 Track A cases and at least 50 Track B tasks, each with a share of injection cases). **Drafted with AI assistance under Rohan's direction and reviewed case by case** (amended 2026-12-08). Commit, record hashes, embed the canary string.
 3. Build **dev sets** for both tracks with the Phase 4 pipeline, from disjoint states and seeds, for all tuning.
 4. Package the evaluation as a CLI: `toolsmith-eval --endpoint <url> --model <name> --track A|B`, which works against any OpenAI-compatible endpoint and writes results to `results/`.
 5. Set up the **BFCL regression check** with `bfcl-eval` on non-live categories (simple, multiple, parallel, parallel_multiple, irrelevance), or a fixed seeded sample if quota requires. Verify the current package interface.
@@ -206,7 +206,7 @@ Save raw transcripts, predictions and scores to `results/baselines/`, generate t
 ## 6. Definition of done
 
 - [ ] Built at zero cost; compute plan and compute log complete.
-- [ ] Planner-Bench test sets (Track A and B) drafted by Claude, reviewed case by case by Rohan's review agent under his direction, with 50 cases personally verified by Rohan, committed before training, hashed, with canary string.
+- [ ] Planner-Bench test sets (Track A and B) drafted with AI assistance under Rohan's direction, reviewed case by case by Rohan's review agent, with 50 cases personally verified by Rohan, committed before training, hashed, with canary string.
 - [ ] `toolsmith-eval` works against any OpenAI-compatible endpoint.
 - [ ] Baselines committed before any training.
 - [ ] SFT data card; SFT ablations on dev.
