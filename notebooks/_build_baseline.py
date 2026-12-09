@@ -187,15 +187,15 @@ print("vllm", VLLM_VERSION, "| torch now", TORCH_AFTER, "| NVIDIA driver", DRIVE
 # FlashInfer JIT-compiles a kernel on the first Qwen3.5 start and links it with -lcuda from
 # /usr/local/cuda/lib64/stubs. Kaggle's image (2026-12-09) has no libcuda.so there, so the link
 # fails ("cannot find -lcuda"). Point the stub path at a libcuda: the toolkit's own stub if it
-# exists elsewhere, otherwise the installed driver library.
+# exists elsewhere, else the driver library this process has loaded (Kaggle's driver library is
+# not in the ldconfig cache, so /proc/self/maps after a CUDA call is the reliable place).
 import glob
 stub = pathlib.Path("/usr/local/cuda/lib64/stubs/libcuda.so")
 if not stub.exists():
     found = glob.glob("/usr/local/cuda*/targets/*/lib/stubs/libcuda.so")
     if not found:
-        ldconfig = subprocess.run(["ldconfig", "-p"], capture_output=True, text=True).stdout
-        found = [l.split("=>")[-1].strip() for l in ldconfig.splitlines()
-                 if "libcuda.so" in l and "x86-64" in l]
+        torch.zeros(1).cuda()  # loads the driver library into this process
+        found = sorted({l.split()[-1] for l in open("/proc/self/maps") if "libcuda.so" in l})
     if not found:
         raise RuntimeError("no libcuda found to link FlashInfer kernels against")
     stub.parent.mkdir(parents=True, exist_ok=True)
