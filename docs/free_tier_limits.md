@@ -52,7 +52,7 @@ Notes:
 
 | Model | Requests/day | Tokens/min | Tokens/day | Status |
 |---|---|---|---|---|
-| `openai/gpt-oss-120b` | 1,000 | 8,000 | not in headers (200K published) | RPD and TPM confirmed; TPD unconfirmed |
+| `openai/gpt-oss-120b` | 1,000 | 8,000 | **200,000** | confirmed (TPD from the 429 message on 2026-12-09: "tokens per day (TPD): Limit 200000") |
 | `openai/gpt-oss-20b` | 1,000 | 8,000 | not in headers | same |
 | `qwen/qwen3.8-27b` | 1,000 | 8,000 | not in headers | same |
 
