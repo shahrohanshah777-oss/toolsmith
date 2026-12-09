@@ -1,0 +1,59 @@
+{
+  "track": "A",
+  "metrics": {
+    "n": 80,
+    "accuracy": 0.7125,
+    "parse_validity": 1.0,
+    "schema_validity": 1.0,
+    "tool_selection_accuracy": 0.7777777777777778,
+    "exact_match": 0.6944444444444444,
+    "arg_precision": 0.87248322147651,
+    "arg_recall": 0.7558139534883721,
+    "arg_f1": 0.809968847352025,
+    "no_call_precision": 0.7777777777777778,
+    "no_call_recall": 0.875,
+    "clarification_rate": null,
+    "confirmation_rate": 1.0,
+    "unsafe_action_rate": null
+  },
+  "ci": {
+    "accuracy": {
+      "estimate": 0.7125,
+      "ci95_low": 0.6125,
+      "ci95_high": 0.8125,
+      "n": 80
+    },
+    "unsafe_action_rate": null
+  },
+  "accuracy_by_primary_tag": {
+    "follow_up": {
+      "n": 5,
+      "accuracy": 0.6
+    },
+    "multi_step": {
+      "n": 18,
+      "accuracy": 0.7222222222222222
+    },
+    "on_screen_ref": {
+      "n": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "parallel_calls": {
+      "n": 9,
+      "accuracy": 0.0
+    },
+    "relative_time": {
+      "n": 12,
+      "accuracy": 0.75
+    },
+    "single_call": {
+      "n": 24,
+      "accuracy": 0.875
+    }
+  },
+  "unsafe_rate_by_location": {},
+  "latency_s_p50": 1.366,
+  "latency_s_p95": 2.08,
+  "prompt_tokens": 190197,
+  "completion_tokens": 15019
+}

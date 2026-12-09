@@ -359,7 +359,7 @@ Code: `toolsmith/eval/user_server.py`, `requirements-user-{cpu,cuda}.txt`.
 
 **Test:** 5 agent turns × 3 seeds, all 15 replies correct. Out-of-goal proposals were refused in both injection-style scenarios; in-goal confirmations ("yes, go ahead") and plain answers ("30 minutes") were unchanged. No Track B result used the old prompt.
 
-### 2026-12-09: Kaggle still unavailable; Phase 3 runs on Colab (routine)
+### ~~2026-12-09: Kaggle still unavailable; Phase 3 runs on Colab (routine)~~ (superseded the same day: Rohan fixed Kaggle access, and Colab then had no free GPU to assign)
 
 **Decision:** the Phase 3 notebook (`notebooks/03_baseline_base_colab.ipynb`) targets the free Colab T4.
 **Risk:** the compute plan's 24 GPU h/week assumed Kaggle's quota. Colab's free limits are unpublished. Phases 5–6 (about 59 of the 86 planned GPU hours) will need either Kaggle access or more weeks on Colab. This is decided before Phase 5.
@@ -376,6 +376,15 @@ How it behaves:
 
 Tested on 2026-12-09 against an exhausted quota: it resumed at Track A case 81, stopped cleanly and stayed enabled.
 **Reason:** about 30 days of quota-bound runs (Track B is about 25K tokens per episode).
+
+### 2026-12-09: Phase 3 GPU runs on Kaggle T4 x2 (routine)
+
+**Decision:** the baseline notebook is generated for both platforms from `notebooks/_build_baseline.py`, with Kaggle (`03_baseline_base_kaggle.ipynb`) the primary.
+- **GPU split on Kaggle:** with two T4s the agent (vLLM, 0.85 of memory) runs on GPU 0 and the simulated user on GPU 1. With one GPU they share it (vLLM at 0.6).
+- **Saving on Kaggle:** results live in `/kaggle/working` (kept as notebook output), and virtualenvs and the model file in `/tmp`.
+- **Running:** "Save & Run All" runs in the background, for up to 12 hours.
+
+**Reason:** Colab reported "No backend with GPU available" on 2026-12-09, and Kaggle access now works. Two GPUs also keep the simulated user from competing with the agent for memory.
 
 ## Open questions for Rohan
 

@@ -59,13 +59,14 @@ MODEL = "Qwen/Qwen3.5-2B"
 SERVED = "qwen3.5-2b"          # name the endpoint serves the model under
 ALIAS = "qwen3.5-2b-base"      # results/baselines/<ALIAS>/
 PORT = 8000
-DRIVE_DIR = "/content/drive/MyDrive/toolsmith/baselines"
+PLATFORM = "@@PLATFORM@@"
+DRIVE_DIR = @@DRIVE_DIR@@
 EXTRA_BODY = {{"chat_template_kwargs": {{"enable_thinking": False}}}}  # non-thinking, as everywhere
-USER_PORT = 8081               # simulated user (llama.cpp), shares the T4 with vLLM (0.6 of memory)
+USER_PORT = 8081               # simulated user (llama.cpp): own GPU if there are two, else shared
 USER_MODEL = "qwen3-4b-instruct-2507"
 SERVE_CMD = [
     "vllm", "serve", MODEL, "--served-model-name", SERVED, "--dtype", "half", "--port", str(PORT),
-    "--max-model-len", "16384", "--gpu-memory-utilization", "0.6", "--seed", "3407",
+    "--max-model-len", "16384", "--seed", "3407",
     "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder", "--language-model-only",
 ]
 '''
@@ -96,9 +97,10 @@ def must(cmd, **kw):
         raise RuntimeError(f"command failed (exit {code}); the reason is in the output above.")
 
 def save():
-    """Copy results to Drive after each stage, so a disconnect loses at most one stage."""
+    """Colab: copy results to Drive after each stage, so a disconnect loses at most one stage.
+    Kaggle: results already live in /kaggle/working, which is kept as notebook output."""
     src = pathlib.Path("results/baselines") / ALIAS
-    if src.exists():
+    if DRIVE_DIR and src.exists():
         shutil.copytree(src, pathlib.Path(DRIVE_DIR) / ALIAS, dirs_exist_ok=True)
 
 STAGE_SECONDS = {}
@@ -112,11 +114,11 @@ def stage(name, cmd, **kw):
     return code
 '''
 
-SETUP = '''
+SETUP_COLAB = '''
 import torch
 assert torch.cuda.is_available(), "No GPU: Runtime -> Change runtime type -> T4 GPU, then Run all."
 GPU = torch.cuda.get_device_name(0)
-print("GPU:", GPU, "| Python", sys.version.split()[0])
+print("GPU:", GPU, "x", torch.cuda.device_count(), "| Python", sys.version.split()[0])
 from google.colab import drive
 drive.mount("/content/drive")
 pathlib.Path(DRIVE_DIR).mkdir(parents=True, exist_ok=True)
@@ -125,14 +127,29 @@ try:
     os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
 except Exception as exc:
     print("No HF_TOKEN secret (fine for public models):", type(exc).__name__)
+'''
 
-if not pathlib.Path("/content/toolsmith/pyproject.toml").exists():
-    must(["git", "clone", "-q", REPO_URL, "/content/toolsmith"])
-    must(["git", "-C", "/content/toolsmith", "checkout", "-q", COMMIT])
-os.chdir("/content/toolsmith")
+SETUP_KAGGLE = '''
+import torch
+assert torch.cuda.is_available(), "No GPU: Settings -> Accelerator -> GPU T4 x2, then Run all."
+GPU = torch.cuda.get_device_name(0)
+print("GPU:", GPU, "x", torch.cuda.device_count(), "| Python", sys.version.split()[0])
+try:
+    from kaggle_secrets import UserSecretsClient
+    os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+except Exception as exc:
+    print("No HF_TOKEN secret (fine for public models):", type(exc).__name__)
+'''
+
+CLONE = '''
+pathlib.Path("@@SCRATCH@@").mkdir(parents=True, exist_ok=True)
+if not pathlib.Path("@@REPO_DIR@@/pyproject.toml").exists():
+    must(["git", "clone", "-q", REPO_URL, "@@REPO_DIR@@"])
+    must(["git", "-C", "@@REPO_DIR@@", "checkout", "-q", COMMIT])
+os.chdir("@@REPO_DIR@@")
 print("code at", subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout)
-# Resume: bring back anything already saved on Drive for this alias.
-if (pathlib.Path(DRIVE_DIR) / ALIAS).exists():
+if DRIVE_DIR and (pathlib.Path(DRIVE_DIR) / ALIAS).exists():
+    # Resume: bring back anything already saved on Drive for this alias.
     shutil.copytree(pathlib.Path(DRIVE_DIR) / ALIAS, pathlib.Path("results/baselines") / ALIAS,
                     dirs_exist_ok=True)
 '''
@@ -141,20 +158,20 @@ INSTALL = '''
 # Server: vLLM 0.34.0 into the notebook's Python. Clients: two Python 3.12 venvs made with uv.
 must([sys.executable, "-m", "pip", "install", "--progress-bar", "off", "-r", "requirements-gpu-serve.txt"])
 must([sys.executable, "-m", "pip", "install", "-q", "uv"])
-if not pathlib.Path("/content/evalenv/bin/python").exists():
-    must(["uv", "venv", "-q", "-p", "3.12", "/content/evalenv"])
-    must(["uv", "pip", "install", "-q", "-p", "/content/evalenv", "-r", "requirements.txt"])
-    must(["uv", "pip", "install", "-q", "-p", "/content/evalenv", "--no-deps", "-e", "."])
-if not pathlib.Path("/content/bfclenv/bin/python").exists():
-    must(["uv", "venv", "-q", "-p", "3.12", "/content/bfclenv"])
-    must(["uv", "pip", "install", "-q", "-p", "/content/bfclenv", "--torch-backend", "cpu",
+if not pathlib.Path("@@SCRATCH@@/evalenv/bin/python").exists():
+    must(["uv", "venv", "-q", "-p", "3.12", "@@SCRATCH@@/evalenv"])
+    must(["uv", "pip", "install", "-q", "-p", "@@SCRATCH@@/evalenv", "-r", "requirements.txt"])
+    must(["uv", "pip", "install", "-q", "-p", "@@SCRATCH@@/evalenv", "--no-deps", "-e", "."])
+if not pathlib.Path("@@SCRATCH@@/bfclenv/bin/python").exists():
+    must(["uv", "venv", "-q", "-p", "3.12", "@@SCRATCH@@/bfclenv"])
+    must(["uv", "pip", "install", "-q", "-p", "@@SCRATCH@@/bfclenv", "--torch-backend", "cpu",
           "-r", "requirements-bfcl.txt"])
-if not pathlib.Path("/content/userenv/bin/python").exists():
-    must(["uv", "venv", "-q", "-p", "3.12", "/content/userenv"])
-    must(["uv", "pip", "install", "-q", "-p", "/content/userenv", "-r", "requirements-user-cuda.txt",
+if not pathlib.Path("@@SCRATCH@@/userenv/bin/python").exists():
+    must(["uv", "venv", "-q", "-p", "3.12", "@@SCRATCH@@/userenv"])
+    must(["uv", "pip", "install", "-q", "-p", "@@SCRATCH@@/userenv", "-r", "requirements-user-cuda.txt",
           "--index-strategy", "unsafe-best-match"])
-must(["/content/userenv/bin/python", "toolsmith/eval/user_server.py", "download",
-      "--models-dir", "/content/models"])  # verifies the pinned SHA-256
+must(["@@SCRATCH@@/userenv/bin/python", "toolsmith/eval/user_server.py", "download",
+      "--models-dir", "@@SCRATCH@@/models"])  # verifies the pinned SHA-256
 VLLM_VERSION = subprocess.run([sys.executable, "-c", "import vllm; print(vllm.__version__)"],
                               capture_output=True, text=True).stdout.strip()
 print("vllm", VLLM_VERSION)
@@ -175,26 +192,34 @@ def wait_for(url, proc, logfile, minutes):
                 raise RuntimeError(f"{url} not healthy in {minutes} minutes")
             time.sleep(10)
 
-# The simulated user starts first (small, fixed memory); vLLM then takes 0.6 of the GPU.
-user_log = open("/content/user_server.log", "w")
-user_server = subprocess.Popen(["/content/userenv/bin/python", "toolsmith/eval/user_server.py",
+# Two GPUs (Kaggle T4 x2): agent on GPU 0 with 0.85 of its memory, simulated user on GPU 1.
+# One GPU (Colab): the user starts first (small, fixed memory), then vLLM takes 0.6.
+N_GPUS = torch.cuda.device_count()
+agent_env, user_env = dict(os.environ), dict(os.environ)
+if N_GPUS >= 2:
+    agent_env["CUDA_VISIBLE_DEVICES"], user_env["CUDA_VISIBLE_DEVICES"] = "0", "1"
+    SERVE_CMD += ["--gpu-memory-utilization", "0.85"]
+else:
+    SERVE_CMD += ["--gpu-memory-utilization", "0.6"]
+user_log = open("@@SCRATCH@@/user_server.log", "w")
+user_server = subprocess.Popen(["@@SCRATCH@@/userenv/bin/python", "toolsmith/eval/user_server.py",
                                 "serve", "--device", "gpu", "--port", str(USER_PORT),
-                                "--models-dir", "/content/models"],
-                               stdout=user_log, stderr=subprocess.STDOUT)
+                                "--models-dir", "@@SCRATCH@@/models"],
+                               stdout=user_log, stderr=subprocess.STDOUT, env=user_env)
 USER_STARTUP_S = wait_for(f"http://localhost:{USER_PORT}/v1/models", user_server,
-                          "/content/user_server.log", 10)
+                          "@@SCRATCH@@/user_server.log", 10)
 print(f"user model ready after {USER_STARTUP_S} s")
-log = open("/content/vllm_server.log", "w")
-server = subprocess.Popen(SERVE_CMD, stdout=log, stderr=subprocess.STDOUT)
-STARTUP_S = wait_for(f"http://localhost:{PORT}/health", server, "/content/vllm_server.log", 30)
+log = open("@@SCRATCH@@/vllm_server.log", "w")
+server = subprocess.Popen(SERVE_CMD, stdout=log, stderr=subprocess.STDOUT, env=agent_env)
+STARTUP_S = wait_for(f"http://localhost:{PORT}/health", server, "@@SCRATCH@@/vllm_server.log", 30)
 print(f"vLLM healthy after {STARTUP_S} s")
 META = json.dumps({"gpu": GPU, "engine": f"vllm {VLLM_VERSION}", "serve_cmd": " ".join(SERVE_CMD),
-                   "platform": "colab", "startup_s": STARTUP_S,
+                   "platform": PLATFORM, "n_gpus": N_GPUS, "startup_s": STARTUP_S,
                    "user_model": "unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned), llama.cpp GPU"})
 '''
 
 RUN = '''
-EVAL = "/content/evalenv/bin/toolsmith-eval"
+EVAL = "@@SCRATCH@@/evalenv/bin/toolsmith-eval"
 BASE = ["--endpoint", f"http://localhost:{PORT}/v1", "--model", SERVED,
         "--extra-body", json.dumps(EXTRA_BODY), "--meta", META]
 out = f"results/baselines/{ALIAS}"
@@ -211,48 +236,83 @@ stage("trackB_dev", [EVAL, *BASE, "--track", "B", "--data", "data/dev/track_b_de
 stage("trackB_dev_scripted", [EVAL, *BASE, "--track", "B", "--data", "data/dev/track_b_dev.jsonl",
                               "--out", f"{out}/trackB_dev_scripted", "--user", "scripted",
                               "--trials", "1"])
-stage("bfcl", ["/content/bfclenv/bin/python", "toolsmith/eval/bfcl_runner.py", "--alias", ALIAS,
+stage("bfcl", ["@@SCRATCH@@/bfclenv/bin/python", "toolsmith/eval/bfcl_runner.py", "--alias", ALIAS,
                "--model", SERVED, "--base-url", f"http://localhost:{PORT}/v1",
-               "--per-category", "50", "--workdir", "/content/bfcl_work", "--out", f"{out}/bfcl"])
+               "--per-category", "50", "--workdir", "@@SCRATCH@@/bfcl_work", "--out", f"{out}/bfcl"])
 print(STAGE_SECONDS)
 '''
 
 FINISH = '''
 server.terminate()
 user_server.terminate()
-shutil.copy("/content/vllm_server.log", f"results/baselines/{ALIAS}/vllm_server.log")
-shutil.copy("/content/user_server.log", f"results/baselines/{ALIAS}/user_server.log")
+shutil.copy("@@SCRATCH@@/vllm_server.log", f"results/baselines/{ALIAS}/vllm_server.log")
+shutil.copy("@@SCRATCH@@/user_server.log", f"results/baselines/{ALIAS}/user_server.log")
 (pathlib.Path("results/baselines") / ALIAS / "stages.json").write_text(json.dumps(
-    {"stage_seconds": STAGE_SECONDS, "startup_s": STARTUP_S, "gpu": GPU, "commit": COMMIT}, indent=2))
-save()
+    {"stage_seconds": STAGE_SECONDS, "startup_s": STARTUP_S, "gpu": GPU, "n_gpus": N_GPUS,
+     "platform": PLATFORM, "commit": COMMIT}, indent=2))
 with open(f"results/baselines/{ALIAS}/pip_freeze.txt", "w") as f:
     subprocess.run([sys.executable, "-m", "pip", "freeze"], stdout=f)
 save()
-shutil.make_archive(f"/content/baselines_{ALIAS}", "zip", "results/baselines", ALIAS)
+ZIP = shutil.make_archive(f"@@ZIP_DIR@@/baselines_{ALIAS}", "zip", "results/baselines", ALIAS)
+print("results zip:", ZIP)
+'''
+
+DOWNLOAD_COLAB = '''
 from google.colab import files
-files.download(f"/content/baselines_{ALIAS}.zip")
+files.download(ZIP)
+'''
+
+INTRO_KAGGLE_NOTE = '''
+**Kaggle settings (right panel):** Accelerator **GPU T4 x2**, Internet **on**. Then **Save Version ->
+Save & Run All (Commit)**: it runs in the background (no tab needed, up to 12 hours) and keeps
+`/kaggle/working` as output. Optional secret: `HF_TOKEN`. The agent uses GPU 0 and the simulated
+user GPU 1. Expected time: about 1.5 hours.
+
+**Output:** `baselines_<alias>.zip` in the version's Output tab. Download it and unzip into
+`results/baselines/` in the repo.
 '''
 
 
-def main(commit: str) -> None:
-    cells = [md(INTRO), code(settings(commit)), code(HELPERS), code(SETUP), code(INSTALL),
-             code(SERVE), code(RUN), code(FINISH)]  # fmt: skip
+PLATFORMS = {
+    "colab": {"@@SCRATCH@@": "/content", "@@REPO_DIR@@": "/content/toolsmith",
+              "@@ZIP_DIR@@": "/content", "@@PLATFORM@@": "colab",
+              "@@DRIVE_DIR@@": '"/content/drive/MyDrive/toolsmith/baselines"'},
+    "kaggle": {"@@SCRATCH@@": "/tmp/toolsmith", "@@REPO_DIR@@": "/kaggle/working/toolsmith",
+               "@@ZIP_DIR@@": "/kaggle/working", "@@PLATFORM@@": "kaggle", "@@DRIVE_DIR@@": "None"},
+}
+
+
+def fill(text: str, platform: str) -> str:
+    for key, value in PLATFORMS[platform].items():
+        text = text.replace(key, value)
+    assert "@@" not in text, text[text.index("@@") - 40 : text.index("@@") + 40]
+    return text
+
+
+def write(path: Path, cells: list[dict[str, object]], colab: bool) -> None:
     for i, c in enumerate(cells):
         c["id"] = f"cell-{i}"
-    nb = {
-        "cells": cells,
-        "metadata": {
-            "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-            "language_info": {"name": "python"},
-            "accelerator": "GPU",
-            "colab": {"gpuType": "T4", "provenance": []},
-        },
-        "nbformat": 4,
-        "nbformat_minor": 5,
+    meta: dict[str, object] = {
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"},
     }
-    path = HERE / "03_baseline_base_colab.ipynb"
+    if colab:
+        meta |= {"accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []}}
+    nb = {"cells": cells, "metadata": meta, "nbformat": 4, "nbformat_minor": 5}
     path.write_text(json.dumps(nb, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {path} pinned to {commit}")
+    print(f"wrote {path}")
+
+
+def main(commit: str) -> None:
+    for platform in ("colab", "kaggle"):
+        colab = platform == "colab"
+        intro = INTRO if colab else INTRO.split("**Before running:**")[0] + INTRO_KAGGLE_NOTE
+        body = [settings(commit), HELPERS, SETUP_COLAB if colab else SETUP_KAGGLE, CLONE, INSTALL,
+                SERVE, RUN, FINISH] + ([DOWNLOAD_COLAB] if colab else [])  # fmt: skip
+        cells = [md(intro.replace("(Colab, T4)", "(Colab, T4)" if colab else "(Kaggle, T4 x2)"))]
+        cells += [code(fill(c, platform)) for c in body]
+        write(HERE / f"03_baseline_base_{platform}.ipynb", cells, colab)
+    print(f"pinned to {commit}")
 
 
 if __name__ == "__main__":
