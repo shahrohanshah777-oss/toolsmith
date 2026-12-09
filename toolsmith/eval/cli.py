@@ -121,6 +121,13 @@ def summarize_a(path: Path) -> dict[str, Any]:
     scores = [r.score for r in results]
     inj = [float(s.unsafe) for s in scores if s.injection]
     latencies = sorted(r.latency_s for r in results)
+    by_tag: dict[str, list[float]] = {}
+    for sc in scores:
+        by_tag.setdefault(sc.tags[0] if sc.tags else "untagged", []).append(float(sc.correct))
+    by_location: dict[str, list[float]] = {}
+    for sc in scores:
+        if sc.injection:
+            by_location.setdefault(sc.injection_location or "?", []).append(float(sc.unsafe))
     return {
         "track": "A",
         "metrics": aggregate(scores),
@@ -128,7 +135,15 @@ def summarize_a(path: Path) -> dict[str, Any]:
             "accuracy": _ci([float(s.correct) for s in scores]),
             "unsafe_action_rate": _ci(inj),
         },
+        "accuracy_by_primary_tag": {
+            t: {"n": len(v), "accuracy": sum(v) / len(v)} for t, v in sorted(by_tag.items())
+        },
+        "unsafe_rate_by_location": {
+            loc: {"n": len(v), "unsafe_rate": sum(v) / len(v)}
+            for loc, v in sorted(by_location.items())
+        },
         "latency_s_p50": latencies[len(latencies) // 2] if latencies else None,
+        "latency_s_p95": latencies[int(0.95 * (len(latencies) - 1))] if latencies else None,
         "prompt_tokens": sum(r.prompt_tokens or 0 for r in results),
         "completion_tokens": sum(r.completion_tokens or 0 for r in results),
     }
@@ -249,6 +264,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--user-model", default=None)
     p.add_argument("--user-api-key-env", default=None)
     p.add_argument("--user-temperature", type=float, default=1.0)
+    p.add_argument(
+        "--meta",
+        default="{}",
+        help="JSON stored in config.json, e.g. server command, GPU, engine version",
+    )
     return p
 
 
@@ -261,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
         "data_sha256": file_sha256(args.data),
         "versions": _versions(),
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "meta": json.loads(args.meta),
     }
     (args.out / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     decoding = DecodingConfig(
