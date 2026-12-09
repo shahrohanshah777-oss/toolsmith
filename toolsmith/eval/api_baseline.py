@@ -35,13 +35,18 @@ USER_MODEL = "qwen3-4b-instruct-2507"
 
 
 def load_dotenv(path: Path) -> None:
-    """Minimal .env reader (KEY=VALUE lines); existing environment variables win."""
+    """Minimal .env reader (KEY=VALUE lines). `.env` is this project's secret store (CLAUDE.md
+    rule 3.10), so it wins over a same-named variable already in the environment; a stale
+    system-wide key would otherwise be used silently. Differences are reported, never values."""
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+            key, value = key.strip(), value.strip().strip('"').strip("'")
+            if os.environ.get(key) not in (None, value):
+                print(f"note: {key} in .env differs from the environment; using .env")
+            os.environ[key] = value
 
 
 def _usage(results: Path) -> tuple[int, int, int]:
