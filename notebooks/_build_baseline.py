@@ -119,6 +119,9 @@ import torch
 assert torch.cuda.is_available(), "No GPU: Runtime -> Change runtime type -> T4 GPU, then Run all."
 GPU = torch.cuda.get_device_name(0)
 print("GPU:", GPU, "x", torch.cuda.device_count(), "| Python", sys.version.split()[0])
+DRIVER = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+                        capture_output=True, text=True).stdout.split()[0]
+print("NVIDIA driver", DRIVER, "| preinstalled torch", torch.__version__, "CUDA", torch.version.cuda)
 from google.colab import drive
 drive.mount("/content/drive")
 pathlib.Path(DRIVE_DIR).mkdir(parents=True, exist_ok=True)
@@ -134,6 +137,9 @@ import torch
 assert torch.cuda.is_available(), "No GPU: Settings -> Accelerator -> GPU T4 x2, then Run all."
 GPU = torch.cuda.get_device_name(0)
 print("GPU:", GPU, "x", torch.cuda.device_count(), "| Python", sys.version.split()[0])
+DRIVER = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+                        capture_output=True, text=True).stdout.split()[0]
+print("NVIDIA driver", DRIVER, "| preinstalled torch", torch.__version__, "CUDA", torch.version.cuda)
 try:
     from kaggle_secrets import UserSecretsClient
     os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
@@ -174,10 +180,19 @@ must(["@@SCRATCH@@/userenv/bin/python", "toolsmith/eval/user_server.py", "downlo
       "--models-dir", "@@SCRATCH@@/models"])  # verifies the pinned SHA-256
 VLLM_VERSION = subprocess.run([sys.executable, "-c", "import vllm; print(vllm.__version__)"],
                               capture_output=True, text=True).stdout.strip()
-print("vllm", VLLM_VERSION)
+TORCH_AFTER = subprocess.run([sys.executable, "-c", "import torch; print(torch.__version__, torch.version.cuda)"],
+                             capture_output=True, text=True).stdout.strip()
+print("vllm", VLLM_VERSION, "| torch now", TORCH_AFTER, "| NVIDIA driver", DRIVER)
 '''
 
 SERVE = '''
+def keep_log(logfile):
+    """Copy a server log into the results folder (kept on Drive / as Kaggle output)."""
+    dest = pathlib.Path("results/baselines") / ALIAS / "logs"
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copy(logfile, dest / pathlib.Path(logfile).name)
+    save()
+
 def wait_for(url, proc, logfile, minutes):
     t0 = time.time()
     while True:
@@ -186,8 +201,18 @@ def wait_for(url, proc, logfile, minutes):
             return round(time.time() - t0, 1)
         except Exception:
             if proc.poll() is not None:
-                print(open(logfile).read()[-5000:])
-                raise RuntimeError(f"server exited during startup; log tail above ({logfile})")
+                text = open(logfile).read()
+                keep_log(logfile)
+                # The root cause is usually far above the final traceback: show every error line
+                # with context, then the tail.
+                lines = text.splitlines()
+                hits = [i for i, l in enumerate(lines)
+                        if any(k in l for k in ("Error", "ERROR", "Exception", "error:"))]
+                shown = sorted({j for i in hits for j in range(max(0, i - 3), min(len(lines), i + 4))})
+                print("\\n".join(lines[j] for j in shown[:300]))
+                print("----- log tail -----")
+                print("\\n".join(lines[-40:]))
+                raise RuntimeError(f"server exited during startup; errors above ({logfile})")
             if time.time() - t0 > minutes * 60:
                 raise RuntimeError(f"{url} not healthy in {minutes} minutes")
             time.sleep(10)
@@ -215,6 +240,7 @@ STARTUP_S = wait_for(f"http://localhost:{PORT}/health", server, "@@SCRATCH@@/vll
 print(f"vLLM healthy after {STARTUP_S} s")
 META = json.dumps({"gpu": GPU, "engine": f"vllm {VLLM_VERSION}", "serve_cmd": " ".join(SERVE_CMD),
                    "platform": PLATFORM, "n_gpus": N_GPUS, "startup_s": STARTUP_S,
+                   "nvidia_driver": DRIVER,
                    "user_model": "unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned), llama.cpp GPU"})
 '''
 
