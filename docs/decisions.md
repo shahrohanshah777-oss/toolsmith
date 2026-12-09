@@ -325,6 +325,16 @@ Before handing over, Claude's mechanical pass fixed three drafts:
 
 Separately, a tooling slip: two shell-escaped edits wrote literal backspace bytes instead of `` into a regex, which silently disabled the new ID check until a trace found them. The file is fixed, and no other file contained such bytes.
 
+### 2026-12-09: Test sets frozen
+
+**Spot-check result:** Rohan reported in chat that he checked all 50 spot-check cases and found no problems. Claude entered his 50 verdicts under reviewer `rohan`, noting they were reported in chat, not clicked in the UI.
+- **Random sample:** 0 disagreements on 30 self-approved cases. Estimated self-review miss rate 0/30, with a 95% Clopper-Pearson upper bound of 11.6%.
+- **Changed cases:** all 20 approved.
+
+**Frozen:** `finalize` wrote 160 Track A and 50 Track B cases, all drafted by Claude, each with its review record and the canary. `bench hash` wrote their SHA-256 to `results/test_set_hash.txt` (`4c499cf8…` Track A, `cac815d3…` Track B). This happened before any training data exists, and a unit test now fails if either file changes.
+
+**Dev/test overlap:** exact normalized overlap of user messages is only "go ahead" and "thanks", which is harmless. Phase 4 runs the full dedup (exact, normalized and embedding) of training data against the test sets.
+
 ## Open questions for Rohan
 
-1. **Test-set review:** Claude applies the 20 proposed edits and fixes the `view_date` bug and the packet renderer. Rohan then spot-checks the 50 cases listed in `data/bench/drafts/review_report.md` section 6. After that: `finalize`, `bench hash`, commit.
+None blocking. Phase 2 is complete and waiting for approval to start Phase 3. Accounts still needed: a Groq key, Kaggle GPU access and a Hugging Face account.

@@ -1,0 +1,4 @@
+# SHA-256 of the Planner-Bench test sets, written before any training data existed.
+# Verified by `python -m toolsmith.data.bench check` and the unit tests.
+4c499cf890eb0916d6ff10d2cfc051f2f407361a2532eeb7f731b7de2ecb4760  data/bench/track_a_test.jsonl
+cac815d3bc1f7fa7cdc82f743e96e2a960ae6fea7a835057c5719d914ce5b3af  data/bench/track_b_test.jsonl
