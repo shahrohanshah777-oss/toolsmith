@@ -1,0 +1,5 @@
+# Track B simulated user: Qwen3-4B-Instruct-2507 (GGUF Q4_K_M) served by llama.cpp through
+# llama-cpp-python's OpenAI-compatible server. Own Python 3.12 env; see toolsmith/eval/user_server.py.
+# 0.3.19 is the newest version with prebuilt wheels (CPU: abetlen index /cpu; CUDA 12.4: /cu124).
+llama-cpp-python[server]==0.3.19
+huggingface_hub

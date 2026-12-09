@@ -14,6 +14,7 @@ Status key: **confirmed** = read on the provider's official page; **unconfirmed*
 | Quota reset | weekly (Saturday 00:00 UTC per older guides; others say rolling) | **unconfirmed** | same |
 | Output (`/kaggle/working`) | persisted as notebook output; size limit not read | unconfirmed | |
 | Requirement | phone verification for GPU and internet access | reported | Rohan confirms his account is phone-verified |
+| Accelerator access for this account | **not available**: GPU options greyed out | observed 2026-12-08 and 2026-12-09 | Rohan's account |
 
 Planning consequence: jobs are split into chunks of at most 4 h that checkpoint and resume, so a 9 h or 12 h session limit does not matter. **Action for Rohan:** read the weekly quota and session limit shown in your Kaggle settings and tell me, so this table can be marked confirmed.
 

@@ -37,13 +37,15 @@ evaluated with exactly the benchmark's system prompt, tool schemas and decoding 
 (temperature 0, seed 3407, max 1,024 new tokens):
 
 1. **Track A test** (160 cases, frozen; run once) and **Track A dev** (200 cases).
-2. **Track B dev** (40 tasks) with the scripted user.
+2. **Track B test** (50 tasks x 4 trials, for pass^k) and **Track B dev** (40 tasks) with the
+   LLM simulated user: `Qwen3-4B-Instruct-2507` (GGUF Q4_K_M, pinned) on llama.cpp, on the same T4;
+   plus Track B dev with the deterministic scripted user.
 3. **BFCL** regression sample (50 per category, 5 non-live categories).
 
 **Before running:** Runtime -> Change runtime type -> **T4 GPU**, then Runtime -> Run all and allow
 Google Drive access. Results are saved to `MyDrive/toolsmith/baselines/` after every stage; runs
 resume where they stopped if the session dies (Run all again). Expected time: about 1.5 hours,
-most of it the first vLLM start (one-time kernel build) and installs.
+most of it installs, the first vLLM start (one-time kernel build) and Track B.
 
 **Output:** `baselines_<alias>.zip` (also on Drive). Unzip it into `results/baselines/` in the repo.
 """
@@ -59,9 +61,11 @@ ALIAS = "qwen3.5-2b-base"      # results/baselines/<ALIAS>/
 PORT = 8000
 DRIVE_DIR = "/content/drive/MyDrive/toolsmith/baselines"
 EXTRA_BODY = {{"chat_template_kwargs": {{"enable_thinking": False}}}}  # non-thinking, as everywhere
+USER_PORT = 8081               # simulated user (llama.cpp), shares the T4 with vLLM (0.6 of memory)
+USER_MODEL = "qwen3-4b-instruct-2507"
 SERVE_CMD = [
     "vllm", "serve", MODEL, "--served-model-name", SERVED, "--dtype", "half", "--port", str(PORT),
-    "--max-model-len", "16384", "--gpu-memory-utilization", "0.85", "--seed", "3407",
+    "--max-model-len", "16384", "--gpu-memory-utilization", "0.6", "--seed", "3407",
     "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder", "--language-model-only",
 ]
 '''
@@ -145,30 +149,48 @@ if not pathlib.Path("/content/bfclenv/bin/python").exists():
     must(["uv", "venv", "-q", "-p", "3.12", "/content/bfclenv"])
     must(["uv", "pip", "install", "-q", "-p", "/content/bfclenv", "--torch-backend", "cpu",
           "-r", "requirements-bfcl.txt"])
+if not pathlib.Path("/content/userenv/bin/python").exists():
+    must(["uv", "venv", "-q", "-p", "3.12", "/content/userenv"])
+    must(["uv", "pip", "install", "-q", "-p", "/content/userenv", "-r", "requirements-user-cuda.txt",
+          "--index-strategy", "unsafe-best-match"])
+must(["/content/userenv/bin/python", "toolsmith/eval/user_server.py", "download",
+      "--models-dir", "/content/models"])  # verifies the pinned SHA-256
 VLLM_VERSION = subprocess.run([sys.executable, "-c", "import vllm; print(vllm.__version__)"],
                               capture_output=True, text=True).stdout.strip()
 print("vllm", VLLM_VERSION)
 '''
 
 SERVE = '''
+def wait_for(url, proc, logfile, minutes):
+    t0 = time.time()
+    while True:
+        try:
+            urllib.request.urlopen(url, timeout=5)
+            return round(time.time() - t0, 1)
+        except Exception:
+            if proc.poll() is not None:
+                print(open(logfile).read()[-5000:])
+                raise RuntimeError(f"server exited during startup; log tail above ({logfile})")
+            if time.time() - t0 > minutes * 60:
+                raise RuntimeError(f"{url} not healthy in {minutes} minutes")
+            time.sleep(10)
+
+# The simulated user starts first (small, fixed memory); vLLM then takes 0.6 of the GPU.
+user_log = open("/content/user_server.log", "w")
+user_server = subprocess.Popen(["/content/userenv/bin/python", "toolsmith/eval/user_server.py",
+                                "serve", "--device", "gpu", "--port", str(USER_PORT),
+                                "--models-dir", "/content/models"],
+                               stdout=user_log, stderr=subprocess.STDOUT)
+USER_STARTUP_S = wait_for(f"http://localhost:{USER_PORT}/v1/models", user_server,
+                          "/content/user_server.log", 10)
+print(f"user model ready after {USER_STARTUP_S} s")
 log = open("/content/vllm_server.log", "w")
 server = subprocess.Popen(SERVE_CMD, stdout=log, stderr=subprocess.STDOUT)
-t0 = time.time()
-while True:
-    try:
-        urllib.request.urlopen(f"http://localhost:{PORT}/health", timeout=5)
-        break
-    except Exception:
-        if server.poll() is not None:
-            print(open("/content/vllm_server.log").read()[-5000:])
-            raise RuntimeError("vLLM exited during startup; log tail above")
-        if time.time() - t0 > 30 * 60:
-            raise RuntimeError("vLLM did not become healthy in 30 minutes")
-        time.sleep(10)
-STARTUP_S = round(time.time() - t0, 1)
+STARTUP_S = wait_for(f"http://localhost:{PORT}/health", server, "/content/vllm_server.log", 30)
 print(f"vLLM healthy after {STARTUP_S} s")
 META = json.dumps({"gpu": GPU, "engine": f"vllm {VLLM_VERSION}", "serve_cmd": " ".join(SERVE_CMD),
-                   "platform": "colab", "startup_s": STARTUP_S})
+                   "platform": "colab", "startup_s": STARTUP_S,
+                   "user_model": "unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned), llama.cpp GPU"})
 '''
 
 RUN = '''
@@ -180,8 +202,15 @@ stage("trackA_test", [EVAL, *BASE, "--track", "A", "--data", "data/bench/track_a
                       "--out", f"{out}/trackA_test"])
 stage("trackA_dev", [EVAL, *BASE, "--track", "A", "--data", "data/dev/track_a_dev.jsonl",
                      "--out", f"{out}/trackA_dev"])
+USER = ["--user", "llm", "--user-endpoint", f"http://localhost:{USER_PORT}/v1",
+        "--user-model", USER_MODEL, "--user-temperature", "1.0"]
+stage("trackB_test", [EVAL, *BASE, "--track", "B", "--data", "data/bench/track_b_test.jsonl",
+                      "--out", f"{out}/trackB_test", *USER, "--trials", "4"])
 stage("trackB_dev", [EVAL, *BASE, "--track", "B", "--data", "data/dev/track_b_dev.jsonl",
-                     "--out", f"{out}/trackB_dev", "--user", "scripted", "--trials", "1"])
+                     "--out", f"{out}/trackB_dev", *USER, "--trials", "1"])
+stage("trackB_dev_scripted", [EVAL, *BASE, "--track", "B", "--data", "data/dev/track_b_dev.jsonl",
+                              "--out", f"{out}/trackB_dev_scripted", "--user", "scripted",
+                              "--trials", "1"])
 stage("bfcl", ["/content/bfclenv/bin/python", "toolsmith/eval/bfcl_runner.py", "--alias", ALIAS,
                "--model", SERVED, "--base-url", f"http://localhost:{PORT}/v1",
                "--per-category", "50", "--workdir", "/content/bfcl_work", "--out", f"{out}/bfcl"])
@@ -190,7 +219,9 @@ print(STAGE_SECONDS)
 
 FINISH = '''
 server.terminate()
+user_server.terminate()
 shutil.copy("/content/vllm_server.log", f"results/baselines/{ALIAS}/vllm_server.log")
+shutil.copy("/content/user_server.log", f"results/baselines/{ALIAS}/user_server.log")
 (pathlib.Path("results/baselines") / ALIAS / "stages.json").write_text(json.dumps(
     {"stage_seconds": STAGE_SECONDS, "startup_s": STARTUP_S, "gpu": GPU, "commit": COMMIT}, indent=2))
 save()

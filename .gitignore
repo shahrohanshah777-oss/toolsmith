@@ -42,3 +42,7 @@ Thumbs.db
 # BFCL runs in its own environment (requirements-bfcl.txt)
 .venv-bfcl/
 .bfcl_work/
+
+# Track B simulated user (llama.cpp) env and model files
+.venv-user/
+models/

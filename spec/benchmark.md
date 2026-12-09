@@ -58,7 +58,7 @@ The app context is fixed at the start of an episode. It shows what was on screen
 
 - **Scripted mode** (`ScriptedUser`): the task's `scripted_replies` in order, then stop. Deterministic; used by CI, smoke mode and RL rollouts where the replies are known.
 - **LLM mode** (`LLMUser`): an open-weight model plays the user from the instruction, with a fixed prompt (in `toolsmith/eval/users.py`), temperature 0, seed 3407, and `###STOP###` to end. It sees only the assistant's text replies, never tool calls or results.
-  - **Hosting:** an open-weight model served on GPU next to the agent, not on Groq (decided 2026-12-08; Groq's 200K tokens/day cannot carry it). Every agent is evaluated against the same user model, prompt and seed; the model is chosen in Phase 3.
+  - **Model and hosting (decided 2026-12-09):** `Qwen3-4B-Instruct-2507`, as a pinned GGUF Q4_K_M file served by llama.cpp (`toolsmith/eval/user_server.py`). It runs on the GPU next to the agent, or on CPU for API-served agents. Every agent faces the same user model, file, prompt and sampling (temperature 1.0, seed = trial number).
 
 ### Reliability
 

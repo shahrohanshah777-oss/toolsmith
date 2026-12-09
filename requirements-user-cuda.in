@@ -1,0 +1,4 @@
+-r requirements-user.in
+# CUDA 12 runtime libraries for the cu124 wheel, independent of the CUDA version Colab ships.
+nvidia-cuda-runtime-cu12
+nvidia-cublas-cu12

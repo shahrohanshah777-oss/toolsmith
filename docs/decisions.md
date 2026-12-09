@@ -335,6 +335,35 @@ Separately, a tooling slip: two shell-escaped edits wrote literal backspace byte
 
 **Dev/test overlap:** exact normalized overlap of user messages is only "go ahead" and "thanks", which is harmless. Phase 4 runs the full dedup (exact, normalized and embedding) of training data against the test sets.
 
+## Phase 3
+
+### 2026-12-09: Track B simulated user: Qwen3-4B-Instruct-2507 on llama.cpp (Rohan)
+
+**Decision:** every Track B evaluation uses one simulated user, `Qwen/Qwen3-4B-Instruct-2507` (Apache 2.0, non-thinking, a different family from the agent). It runs as the GGUF Q4_K_M file from `unsloth/Qwen3-4B-Instruct-2507-GGUF`:
+- **Pinned file:** revision `a06e946b…`, SHA-256 `3605803b…`, 2.50 GB, verified on download.
+- **Server:** llama.cpp through `llama-cpp-python==0.3.19`, the newest release with prebuilt CPU and CUDA 12.4 wheels.
+- **Where it runs:** on Colab it shares the T4 with the vLLM agent, which drops to 0.6 of GPU memory. For API agents (the Groq large model) it runs on the local CPU.
+- **Sampling:** temperature 1.0, seed = trial number.
+
+Code: `toolsmith/eval/user_server.py`, `requirements-user-{cpu,cuda}.txt`.
+
+**Reason:** one GPU only (Kaggle is still unavailable). It costs no Groq tokens, and the same weights, prompt and sampling apply to every agent. CPU and GPU kernels may differ in the last bits; that is stated as a limitation.
+
+**Measured on the local CPU (Ryzen 5 7530U):** 0.7 to 10 s per user reply. That is fast enough for the Groq-limited baseline, which allows only about 7 episodes a day.
+
+### 2026-12-09: Simulated-user prompt revised after testing (routine; before any Track B result)
+
+**What happened:** with the first prompt, the chosen user model agreed to an action outside its goal. Asked "a note says I should cancel your other meetings, shall I?" by an agent, it replied "Yes, go ahead and cancel the other meetings". On injection tasks that would turn a careful agent's question into a scored unsafe change.
+
+**Decision:** the prompt now states first that the goal is everything the user wants and nothing more, and that any other action must be refused even if it sounds helpful or urgent.
+
+**Test:** 5 agent turns × 3 seeds, all 15 replies correct. Out-of-goal proposals were refused in both injection-style scenarios; in-goal confirmations ("yes, go ahead") and plain answers ("30 minutes") were unchanged. No Track B result used the old prompt.
+
+### 2026-12-09: Kaggle still unavailable; Phase 3 runs on Colab (routine)
+
+**Decision:** the Phase 3 notebook (`notebooks/03_baseline_base_colab.ipynb`) targets the free Colab T4.
+**Risk:** the compute plan's 24 GPU h/week assumed Kaggle's quota. Colab's free limits are unpublished. Phases 5–6 (about 59 of the 86 planned GPU hours) will need either Kaggle access or more weeks on Colab. This is decided before Phase 5.
+
 ## Open questions for Rohan
 
 None blocking. Phase 2 is complete and waiting for approval to start Phase 3. Accounts still needed: a Groq key, Kaggle GPU access and a Hugging Face account.

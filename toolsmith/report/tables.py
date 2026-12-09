@@ -17,7 +17,7 @@ from typing import Any
 from toolsmith.eval.metrics import bootstrap_ci
 
 RUNS_A = ("trackA_test", "trackA_dev")
-RUNS_B = ("trackB_test", "trackB_dev")
+RUNS_B = ("trackB_test", "trackB_dev", "trackB_dev_scripted")
 
 
 def _pct(x: float | None) -> str:
