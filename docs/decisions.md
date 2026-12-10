@@ -456,9 +456,29 @@ Track B is not affected: across turns the calls can be made one after another.
 
 **Reason:** test injection results then measure generalization to unseen attack styles (Phase 7.4).
 
+### 2026-12-10: SFT data plan approved (Rohan)
+
+**Decision:**
+- Option A: 4,000 single-turn and 1,000 multi-turn examples, about 5.9 days of the teacher's quota.
+- Content pools are expanded with the teacher.
+- The xLAM mix-in ablation stays. It needs a free Hugging Face account that has accepted the dataset's terms (gated, CC BY 4.0).
+
+### 2026-12-10: Training data must not use IDs the model cannot see; judge gate before bulk generation (routine)
+
+**Finding:** judge gate 1 (84% [76, 91] on 100 examples, under the 90% bar) exposed scenarios that called tools with task or event IDs that were not on screen or in any earlier tool result. That would teach the model to invent IDs, against system prompt rule 1.
+**Decision:**
+- `toolsmith.data.sft.replay` now rejects any tool call whose IDs were not visible first, the same rule the test cases follow.
+- Scenarios show the item on screen or look it up first.
+- The judge sees the screen and dated weekdays.
+- Bulk generation runs only after a judge gate of at least 90% on the rebuilt skeletons (`toolsmith/data/daily.py`). Gate 1's outputs are kept in `results/phase4/judge_gate1/`.
+
+**Reason:** rule checks and replay verified facts and confirmations, but not where an ID came from. Reading the judge's failures, not just the rate, is what found it.
+
+### 2026-12-10: Hand-written content found in test cases (routine)
+
+**Finding:** checked against the test sets' case text, 6 of the hand-written training content items written by the AI assistant occur in test cases ("renew the parking permit", "Book club", "Vendor demo", "Security training", "Garden plan", the cabin wifi note). This is the shared-author risk recorded in Phase 2.
+**Decision:** they were replaced. `tests/test_scenarios.py` fails if any hand-written or generated pool item occurs in a test case. Embedding near-duplicate dedup of the finished data against the test sets still runs (rule 4.3).
+
 ## Open questions for Rohan
 
-The Phase 4 data plan (`docs/sft_data_plan.md`) needs three answers:
-- size option A, B or C;
-- whether to expand the content pools with the teacher;
-- whether to set up a Hugging Face account for the gated xLAM dataset, or drop that ablation.
+- **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.

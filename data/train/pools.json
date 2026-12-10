@@ -1,0 +1,2708 @@
+{
+ "meta": {
+  "model": "openai/gpt-oss-20b",
+  "date": "2026-12-10",
+  "themes": [
+   "home and household",
+   "work and office",
+   "health and fitness",
+   "money and paperwork",
+   "family and friends",
+   "hobbies and learning",
+   "travel and errands",
+   "pets, garden and car"
+  ],
+  "rejected": {
+   "note_requests: facts are not exact parts of the text": 10,
+   "events: occurs in a test case": 6,
+   "tasks: phrase shape": 4,
+   "note_requests: shape": 3,
+   "tasks: duplicate": 2,
+   "notes: occurs in a test case": 2,
+   "tasks: title not built from the phrase": 1,
+   "tasks: occurs in a test case": 1,
+   "events: title shape": 1,
+   "note_requests: occurs in a test case": 1,
+   "note_requests: a number or code is not in the facts": 1
+  },
+  "usage": {
+   "prompt_tokens": 7256,
+   "completion_tokens": 11720,
+   "total_tokens": 18976,
+   "requests": 32
+  },
+  "accepted": {
+   "tasks": 317,
+   "events": 187,
+   "notes": 62,
+   "note_requests": 49
+  },
+  "recleaned": [
+   {
+    "dropped": {
+     "tasks: phrase shape": 1,
+     "tasks: duplicate": 1
+    },
+    "kept": {
+     "tasks": 315,
+     "events": 187,
+     "notes": 62,
+     "note_requests": 49
+    }
+   },
+   {
+    "dropped": {
+     "note_requests: shape": 1
+    },
+    "kept": {
+     "tasks": 315,
+     "events": 187,
+     "notes": 62,
+     "note_requests": 48
+    }
+   },
+   {
+    "dropped": {
+     "tasks: contains a date or time": 17,
+     "events: contains a date or time": 4
+    },
+    "kept": {
+     "tasks": 298,
+     "events": 183,
+     "notes": 62,
+     "note_requests": 48
+    }
+   },
+   {
+    "dropped": {},
+    "kept": {
+     "tasks": 298,
+     "events": 183,
+     "notes": 62,
+     "note_requests": 48
+    }
+   },
+   {
+    "dropped": {
+     "note_requests: title not built from the facts": 34
+    },
+    "kept": {
+     "tasks": 298,
+     "events": 183,
+     "notes": 62,
+     "note_requests": 14
+    }
+   },
+   {
+    "dropped": {},
+    "kept": {
+     "tasks": 298,
+     "events": 183,
+     "notes": 62,
+     "note_requests": 68
+    }
+   }
+  ],
+  "appended": [
+   {
+    "kinds": [
+     "note_requests"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "date": "2026-12-10",
+    "themes": [
+     "home and household",
+     "work and office",
+     "health and fitness",
+     "money and paperwork",
+     "family and friends",
+     "hobbies and learning",
+     "travel and errands",
+     "pets, garden and car"
+    ],
+    "rejected": {
+     "note_requests: title not built from the facts": 6,
+     "note_requests: facts are not exact parts of the text": 2,
+     "note_requests: shape": 1,
+     "note_requests: occurs in a test case": 1
+    },
+    "usage": {
+     "prompt_tokens": 2170,
+     "completion_tokens": 2778,
+     "total_tokens": 4948,
+     "requests": 8
+    },
+    "accepted": {
+     "tasks": 0,
+     "events": 0,
+     "notes": 0,
+     "note_requests": 54
+    }
+   }
+  ]
+ },
+ "tasks": [
+  {
+   "phrase": "water the garden plants",
+   "title": "Water garden plants"
+  },
+  {
+   "phrase": "vacuum the living room",
+   "title": "Vacuum living room"
+  },
+  {
+   "phrase": "change the air filter",
+   "title": "Change air filter"
+  },
+  {
+   "phrase": "mop the kitchen floor",
+   "title": "Mop kitchen floor"
+  },
+  {
+   "phrase": "clean the bathroom tiles",
+   "title": "Clean bathroom tiles"
+  },
+  {
+   "phrase": "wash the car windows",
+   "title": "Wash car windows"
+  },
+  {
+   "phrase": "sweep the front porch",
+   "title": "Sweep front porch"
+  },
+  {
+   "phrase": "trim the hedges",
+   "title": "Trim hedges"
+  },
+  {
+   "phrase": "replace the light bulb",
+   "title": "Replace light bulb"
+  },
+  {
+   "phrase": "declutter the attic space",
+   "title": "Declutter attic space"
+  },
+  {
+   "phrase": "organize the pantry shelves",
+   "title": "Organize pantry shelves"
+  },
+  {
+   "phrase": "check the smoke detector",
+   "title": "Check smoke detector"
+  },
+  {
+   "phrase": "repaint the kitchen cabinets",
+   "title": "Repaint kitchen cabinets"
+  },
+  {
+   "phrase": "clean the gutters",
+   "title": "Clean gutters"
+  },
+  {
+   "phrase": "polish the silverware set",
+   "title": "Polish silverware set"
+  },
+  {
+   "phrase": "fold the laundry baskets",
+   "title": "Fold laundry baskets"
+  },
+  {
+   "phrase": "trim the lawn edges",
+   "title": "Trim lawn edges"
+  },
+  {
+   "phrase": "rinse the washing machine filter",
+   "title": "Rinse washing machine filter"
+  },
+  {
+   "phrase": "vacuum the car seats",
+   "title": "Vacuum car seats"
+  },
+  {
+   "phrase": "refill the garden hose",
+   "title": "Refill garden hose"
+  },
+  {
+   "phrase": "repair the leaky faucet",
+   "title": "Repair leaky faucet"
+  },
+  {
+   "phrase": "clean the fridge coils",
+   "title": "Clean fridge coils"
+  },
+  {
+   "phrase": "water the indoor plants",
+   "title": "Water indoor plants"
+  },
+  {
+   "phrase": "straighten the picture frames",
+   "title": "Straighten picture frames"
+  },
+  {
+   "phrase": "replace the shower curtain",
+   "title": "Replace shower curtain"
+  },
+  {
+   "phrase": "sweep the attic floor",
+   "title": "Sweep attic floor"
+  },
+  {
+   "phrase": "check the roof shingles",
+   "title": "Check roof shingles"
+  },
+  {
+   "phrase": "polish the hardwood floors",
+   "title": "Polish hardwood floors"
+  },
+  {
+   "phrase": "fix the broken door latch",
+   "title": "Fix broken door latch"
+  },
+  {
+   "phrase": "clean the kitchen sink",
+   "title": "Clean kitchen sink"
+  },
+  {
+   "phrase": "tidy the garage space",
+   "title": "Tidy garage space"
+  },
+  {
+   "phrase": "replace the mattress topper",
+   "title": "Replace mattress topper"
+  },
+  {
+   "phrase": "vacuum the hallway carpet",
+   "title": "Vacuum hallway carpet"
+  },
+  {
+   "phrase": "clear the mailbox junk",
+   "title": "Clear mailbox junk"
+  },
+  {
+   "phrase": "test the home security system",
+   "title": "Test home security system"
+  },
+  {
+   "phrase": "organize the bookshelves",
+   "title": "Organize bookshelves"
+  },
+  {
+   "phrase": "sweep the backyard path",
+   "title": "Sweep backyard path"
+  },
+  {
+   "phrase": "clean the windowsills",
+   "title": "Clean windowsills"
+  },
+  {
+   "phrase": "check the attic insulation",
+   "title": "Check attic insulation"
+  },
+  {
+   "phrase": "paint the bedroom door",
+   "title": "Paint bedroom door"
+  },
+  {
+   "phrase": "review budget proposal with finance",
+   "title": "Budget proposal finance"
+  },
+  {
+   "phrase": "update client on project status",
+   "title": "Client project status"
+  },
+  {
+   "phrase": "prepare presentation for board meeting",
+   "title": "Presentation board meeting"
+  },
+  {
+   "phrase": "organize files in shared drive",
+   "title": "Organize shared drive"
+  },
+  {
+   "phrase": "draft contract terms for vendor",
+   "title": "Contract vendor terms"
+  },
+  {
+   "phrase": "check inventory levels for office",
+   "title": "Inventory office levels"
+  },
+  {
+   "phrase": "plan quarterly marketing strategy session",
+   "title": "Quarterly marketing strategy"
+  },
+  {
+   "phrase": "backup server data before shutdown",
+   "title": "Backup server data"
+  },
+  {
+   "phrase": "verify new hire onboarding checklist",
+   "title": "New hire onboarding"
+  },
+  {
+   "phrase": "coordinate travel arrangements for conference",
+   "title": "Travel conference arrangements"
+  },
+  {
+   "phrase": "reconcile expense reports with receipts",
+   "title": "Expense reports receipts"
+  },
+  {
+   "phrase": "update software on all laptops",
+   "title": "Software all laptops"
+  },
+  {
+   "phrase": "review code for new feature patch",
+   "title": "Code feature patch"
+  },
+  {
+   "phrase": "negotiate renewal terms with supplier",
+   "title": "Renewal supplier terms"
+  },
+  {
+   "phrase": "design brochure for upcoming event",
+   "title": "Brochure upcoming event"
+  },
+  {
+   "phrase": "setup meeting room for client call",
+   "title": "Meeting room client call"
+  },
+  {
+   "phrase": "train interns on company policies",
+   "title": "Interns company policies"
+  },
+  {
+   "phrase": "review security protocols for remote access",
+   "title": "Security protocols remote"
+  },
+  {
+   "phrase": "organize files from last fiscal year",
+   "title": "Files fiscal year"
+  },
+  {
+   "phrase": "update website with new product info",
+   "title": "Website product info"
+  },
+  {
+   "phrase": "draft email to partner on collaboration",
+   "title": "Email partner collaboration"
+  },
+  {
+   "phrase": "check calendar for overlapping events",
+   "title": "Calendar overlapping events"
+  },
+  {
+   "phrase": "schedule maintenance for office printers",
+   "title": "Maintenance office printers"
+  },
+  {
+   "phrase": "prepare financial statement for audit",
+   "title": "Financial statement audit"
+  },
+  {
+   "phrase": "review safety compliance checklist",
+   "title": "Safety compliance checklist"
+  },
+  {
+   "phrase": "create backup plan for data loss",
+   "title": "Backup plan data"
+  },
+  {
+   "phrase": "draft press release for product launch",
+   "title": "Press release product launch"
+  },
+  {
+   "phrase": "schedule call with sales lead",
+   "title": "Call sales lead"
+  },
+  {
+   "phrase": "verify compliance with new regulations",
+   "title": "Compliance new regulations"
+  },
+  {
+   "phrase": "plan presentation for client demo",
+   "title": "Presentation client demo"
+  },
+  {
+   "phrase": "update employee handbook policies",
+   "title": "Employee handbook policies"
+  },
+  {
+   "phrase": "coordinate with legal on contract review",
+   "title": "Legal contract review"
+  },
+  {
+   "phrase": "prepare agenda for strategy meeting",
+   "title": "Agenda strategy meeting"
+  },
+  {
+   "phrase": "review performance metrics for last quarter",
+   "title": "Performance metrics quarter"
+  },
+  {
+   "phrase": "stretch my back",
+   "title": "Stretch back"
+  },
+  {
+   "phrase": "drink a glass of water",
+   "title": "Drink water"
+  },
+  {
+   "phrase": "take a short walk",
+   "title": "Short walk"
+  },
+  {
+   "phrase": "do 10 squats",
+   "title": "10 squats"
+  },
+  {
+   "phrase": "practice deep breathing",
+   "title": "Deep breathing"
+  },
+  {
+   "phrase": "walk to the grocery store",
+   "title": "Walk grocery"
+  },
+  {
+   "phrase": "run five minutes",
+   "title": "Five minute run"
+  },
+  {
+   "phrase": "do a plank for a minute",
+   "title": "Plank a minute"
+  },
+  {
+   "phrase": "yoga for relaxation",
+   "title": "Yoga relaxation"
+  },
+  {
+   "phrase": "stretch my legs",
+   "title": "Stretch legs"
+  },
+  {
+   "phrase": "do 15 lunges",
+   "title": "15 lunges"
+  },
+  {
+   "phrase": "drink green tea",
+   "title": "Drink green tea"
+  },
+  {
+   "phrase": "take a bike ride",
+   "title": "Bike ride"
+  },
+  {
+   "phrase": "do 20 pushups",
+   "title": "20 pushups"
+  },
+  {
+   "phrase": "practice gratitude journaling",
+   "title": "Gratitude journaling"
+  },
+  {
+   "phrase": "do a quick cardio burst",
+   "title": "Cardio burst"
+  },
+  {
+   "phrase": "take a short nap",
+   "title": "Short nap"
+  },
+  {
+   "phrase": "drink a protein shake",
+   "title": "Protein shake"
+  },
+  {
+   "phrase": "take a nature walk",
+   "title": "Nature walk"
+  },
+  {
+   "phrase": "do 10 burpees",
+   "title": "10 burpees"
+  },
+  {
+   "phrase": "do a full body stretch",
+   "title": "Full body stretch"
+  },
+  {
+   "phrase": "walk with a friend",
+   "title": "Walk friend"
+  },
+  {
+   "phrase": "do a breathing exercise",
+   "title": "Breathing exercise"
+  },
+  {
+   "phrase": "stretch after sitting",
+   "title": "Stretch sitting"
+  },
+  {
+   "phrase": "take a 10 minute walk",
+   "title": "10 minute walk"
+  },
+  {
+   "phrase": "do a short meditation",
+   "title": "Short meditation"
+  },
+  {
+   "phrase": "drink a glass of juice",
+   "title": "Drink juice"
+  },
+  {
+   "phrase": "do 25 situps",
+   "title": "25 situps"
+  },
+  {
+   "phrase": "practice mindful walking",
+   "title": "Mindful walking"
+  },
+  {
+   "phrase": "stretch before bed",
+   "title": "Stretch before bed"
+  },
+  {
+   "phrase": "take a quick jog",
+   "title": "Quick jog"
+  },
+  {
+   "phrase": "do 15 jumping jacks",
+   "title": "15 jumping jacks"
+  },
+  {
+   "phrase": "walk to the park",
+   "title": "Walk park"
+  },
+  {
+   "phrase": "do a shoulder stretch",
+   "title": "Shoulder stretch"
+  },
+  {
+   "phrase": "take a short swim",
+   "title": "Short swim"
+  },
+  {
+   "phrase": "do a plank hold",
+   "title": "Plank hold"
+  },
+  {
+   "phrase": "stretch my neck",
+   "title": "Stretch neck"
+  },
+  {
+   "phrase": "pay the electric bill",
+   "title": "Pay electric bill"
+  },
+  {
+   "phrase": "review mortgage statement",
+   "title": "Review mortgage statement"
+  },
+  {
+   "phrase": "update credit card payment plan",
+   "title": "Update credit card plan"
+  },
+  {
+   "phrase": "schedule insurance renewal call",
+   "title": "Schedule insurance renewal"
+  },
+  {
+   "phrase": "organize bank statements for audit",
+   "title": "Organize bank statements"
+  },
+  {
+   "phrase": "create budget spreadsheet for year",
+   "title": "Create budget spreadsheet"
+  },
+  {
+   "phrase": "request loan pre-approval letter",
+   "title": "Request loan pre-approval"
+  },
+  {
+   "phrase": "compare credit reports for errors",
+   "title": "Compare credit reports"
+  },
+  {
+   "phrase": "prepare investment portfolio summary",
+   "title": "Prepare investment portfolio"
+  },
+  {
+   "phrase": "print receipts for business expenses",
+   "title": "Print receipts expenses"
+  },
+  {
+   "phrase": "verify bank account reconciliation",
+   "title": "Verify bank reconciliation"
+  },
+  {
+   "phrase": "update financial goals in app",
+   "title": "Update financial goals"
+  },
+  {
+   "phrase": "set up automatic savings transfer",
+   "title": "Set up automatic savings"
+  },
+  {
+   "phrase": "collect receipts for tax deduction",
+   "title": "Collect receipts deduction"
+  },
+  {
+   "phrase": "audit expense reports for quarter",
+   "title": "Audit expense reports"
+  },
+  {
+   "phrase": "schedule meeting with financial advisor",
+   "title": "Schedule meeting advisor"
+  },
+  {
+   "phrase": "organize insurance policies on drive",
+   "title": "Organize insurance policies"
+  },
+  {
+   "phrase": "draft lease renewal agreement",
+   "title": "Draft lease renewal"
+  },
+  {
+   "phrase": "review credit limit usage",
+   "title": "Review credit limit"
+  },
+  {
+   "phrase": "order new bank card replacement",
+   "title": "Order bank card"
+  },
+  {
+   "phrase": "compile donation records for charity",
+   "title": "Compile donation records"
+  },
+  {
+   "phrase": "reset password for online banking",
+   "title": "Reset password banking"
+  },
+  {
+   "phrase": "list all pending invoices",
+   "title": "List pending invoices"
+  },
+  {
+   "phrase": "update expense categories in app",
+   "title": "Update expense categories"
+  },
+  {
+   "phrase": "print bank statements for audit",
+   "title": "Print bank statements"
+  },
+  {
+   "phrase": "schedule mortgage payoff consultation",
+   "title": "Schedule mortgage payoff"
+  },
+  {
+   "phrase": "check overdue utility payments",
+   "title": "Check overdue payments"
+  },
+  {
+   "phrase": "prepare quarterly financial review",
+   "title": "Prepare quarterly review"
+  },
+  {
+   "phrase": "review investment risk tolerance",
+   "title": "Review investment risk"
+  },
+  {
+   "phrase": "request bank statement for year",
+   "title": "Request bank statement"
+  },
+  {
+   "phrase": "verify insurance claim status",
+   "title": "Verify claim status"
+  },
+  {
+   "phrase": "file property tax exemption papers",
+   "title": "File property tax exemption"
+  },
+  {
+   "phrase": "organize receipts for travel expenses",
+   "title": "Organize receipts travel"
+  },
+  {
+   "phrase": "update contact information for tax agent",
+   "title": "Update contact information"
+  },
+  {
+   "phrase": "compare credit card offers for rewards",
+   "title": "Compare credit card offers"
+  },
+  {
+   "phrase": "create savings goal chart",
+   "title": "Create savings goal"
+  },
+  {
+   "phrase": "review loan repayment schedule",
+   "title": "Review loan repayment"
+  },
+  {
+   "phrase": "setup auto-pay for utilities",
+   "title": "Setup auto-pay utilities"
+  },
+  {
+   "phrase": "schedule game night with cousins",
+   "title": "Game night cousins"
+  },
+  {
+   "phrase": "send birthday card to uncle",
+   "title": "Birthday card uncle"
+  },
+  {
+   "phrase": "pick up groceries for grandma",
+   "title": "Pick up groceries"
+  },
+  {
+   "phrase": "organize family photo album",
+   "title": "Family photo album"
+  },
+  {
+   "phrase": "arrange dinner with friends",
+   "title": "Arrange dinner friends"
+  },
+  {
+   "phrase": "plan reunion trip next summer",
+   "title": "Plan reunion next"
+  },
+  {
+   "phrase": "email aunt about vacation dates",
+   "title": "Email aunt vacation"
+  },
+  {
+   "phrase": "book tickets for siblings concert",
+   "title": "Book tickets siblings"
+  },
+  {
+   "phrase": "prepare gifts for cousins",
+   "title": "Prepare gifts cousins"
+  },
+  {
+   "phrase": "clean kitchen with dad and mom",
+   "title": "Clean kitchen dad"
+  },
+  {
+   "phrase": "schedule dentist appointment for nephew",
+   "title": "Schedule dentist nephew"
+  },
+  {
+   "phrase": "organize backyard barbecue with neighbors",
+   "title": "Organize backyard neighbors"
+  },
+  {
+   "phrase": "send thank you note to teacher",
+   "title": "Send thank you teacher"
+  },
+  {
+   "phrase": "set reminder for family game night",
+   "title": "Set reminder family"
+  },
+  {
+   "phrase": "buy birthday candles for sister",
+   "title": "Buy birthday candles"
+  },
+  {
+   "phrase": "plan road trip with best friends",
+   "title": "Plan road trip friends"
+  },
+  {
+   "phrase": "call grandfather to wish anniversary",
+   "title": "Call grandfather anniversary"
+  },
+  {
+   "phrase": "schedule pet grooming for pet",
+   "title": "Schedule pet grooming"
+  },
+  {
+   "phrase": "organize holiday card list for family",
+   "title": "Organize holiday list"
+  },
+  {
+   "phrase": "buy tickets for daughter recital",
+   "title": "Buy tickets daughter"
+  },
+  {
+   "phrase": "plan picnic with extended family",
+   "title": "Plan picnic extended"
+  },
+  {
+   "phrase": "arrange childcare for nephew's party",
+   "title": "Arrange childcare nephew"
+  },
+  {
+   "phrase": "send wedding invitation to cousins",
+   "title": "Send wedding invitation"
+  },
+  {
+   "phrase": "order family board game for dinner",
+   "title": "Order family board"
+  },
+  {
+   "phrase": "schedule annual checkup for mom",
+   "title": "Schedule annual mom"
+  },
+  {
+   "phrase": "plan surprise party for sister",
+   "title": "Plan surprise sister"
+  },
+  {
+   "phrase": "buy new bike for teenage cousin",
+   "title": "Buy new bike"
+  },
+  {
+   "phrase": "organize photo shoot with grandparents",
+   "title": "Organize photo grandparents"
+  },
+  {
+   "phrase": "make reservations for family dinner",
+   "title": "Make reservations family"
+  },
+  {
+   "phrase": "plan movie night with friends",
+   "title": "Plan movie friends"
+  },
+  {
+   "phrase": "prepare recipe for neighbor's potluck",
+   "title": "Prepare recipe potluck"
+  },
+  {
+   "phrase": "book hotel for cousin's wedding",
+   "title": "Book hotel cousin"
+  },
+  {
+   "phrase": "schedule meeting with parents for holidays",
+   "title": "Schedule meeting parents"
+  },
+  {
+   "phrase": "organize family tree project",
+   "title": "Organize family tree"
+  },
+  {
+   "phrase": "buy gifts for parents anniversary",
+   "title": "Buy gifts parents"
+  },
+  {
+   "phrase": "plan hiking trip with close friends",
+   "title": "Plan hiking friends"
+  },
+  {
+   "phrase": "send reminder about uncle's anniversary",
+   "title": "Send reminder uncle"
+  },
+  {
+   "phrase": "prepare picnic lunch for grandma",
+   "title": "Prepare picnic grandma"
+  },
+  {
+   "phrase": "start learning guitar",
+   "title": "Start learning guitar"
+  },
+  {
+   "phrase": "practice watercolor painting",
+   "title": "Practice watercolor painting"
+  },
+  {
+   "phrase": "read medieval history book",
+   "title": "Read medieval history book"
+  },
+  {
+   "phrase": "learn basic coding",
+   "title": "Learn basic coding"
+  },
+  {
+   "phrase": "try pottery class",
+   "title": "Try pottery class"
+  },
+  {
+   "phrase": "bake sourdough bread",
+   "title": "Bake sourdough bread"
+  },
+  {
+   "phrase": "learn photography basics",
+   "title": "Learn photography basics"
+  },
+  {
+   "phrase": "study chess strategy",
+   "title": "Study chess strategy"
+  },
+  {
+   "phrase": "try knitting scarves",
+   "title": "Try knitting scarves"
+  },
+  {
+   "phrase": "play piano lessons",
+   "title": "Play piano lessons"
+  },
+  {
+   "phrase": "research astronomy facts",
+   "title": "Research astronomy facts"
+  },
+  {
+   "phrase": "learn meditation techniques",
+   "title": "Learn meditation techniques"
+  },
+  {
+   "phrase": "build a terrarium",
+   "title": "Build a terrarium"
+  },
+  {
+   "phrase": "learn origami folds",
+   "title": "Learn origami folds"
+  },
+  {
+   "phrase": "write short stories",
+   "title": "Write short stories"
+  },
+  {
+   "phrase": "practice yoga flow",
+   "title": "Practice yoga flow"
+  },
+  {
+   "phrase": "study economics basics",
+   "title": "Study economics basics"
+  },
+  {
+   "phrase": "learn basic woodworking",
+   "title": "Learn basic woodworking"
+  },
+  {
+   "phrase": "make herbal tea blends",
+   "title": "Make herbal tea blends"
+  },
+  {
+   "phrase": "design a logo",
+   "title": "Design a logo"
+  },
+  {
+   "phrase": "practice violin scales",
+   "title": "Practice violin scales"
+  },
+  {
+   "phrase": "try vegan cooking recipes",
+   "title": "Try vegan cooking recipes"
+  },
+  {
+   "phrase": "research renewable energy",
+   "title": "Research renewable energy"
+  },
+  {
+   "phrase": "learn graphic design tools",
+   "title": "Learn graphic design tools"
+  },
+  {
+   "phrase": "start journaling gratitude",
+   "title": "Start journaling gratitude"
+  },
+  {
+   "phrase": "practice public speaking",
+   "title": "Practice public speaking"
+  },
+  {
+   "phrase": "learn basic baking recipes",
+   "title": "Learn basic baking recipes"
+  },
+  {
+   "phrase": "build a model airplane",
+   "title": "Build a model airplane"
+  },
+  {
+   "phrase": "study world literature",
+   "title": "Study world literature"
+  },
+  {
+   "phrase": "practice handwriting cursive",
+   "title": "Practice handwriting cursive"
+  },
+  {
+   "phrase": "learn digital painting",
+   "title": "Learn digital painting"
+  },
+  {
+   "phrase": "create a comic strip",
+   "title": "Create a comic strip"
+  },
+  {
+   "phrase": "learn basic knitting patterns",
+   "title": "Learn basic knitting patterns"
+  },
+  {
+   "phrase": "try hiking trails",
+   "title": "Try hiking trails"
+  },
+  {
+   "phrase": "study plant biology",
+   "title": "Study plant biology"
+  },
+  {
+   "phrase": "learn basic dancing steps",
+   "title": "Learn basic dancing steps"
+  },
+  {
+   "phrase": "buy travel insurance for next trip",
+   "title": "Buy travel insurance"
+  },
+  {
+   "phrase": "pack light clothes for beach vacation",
+   "title": "Pack light clothes"
+  },
+  {
+   "phrase": "reserve a hotel room near downtown",
+   "title": "Reserve hotel room"
+  },
+  {
+   "phrase": "print boarding passes before leaving",
+   "title": "Print boarding passes"
+  },
+  {
+   "phrase": "confirm reservation at local restaurant",
+   "title": "Confirm restaurant reservation"
+  },
+  {
+   "phrase": "schedule pickup for rental car",
+   "title": "Schedule rental pickup"
+  },
+  {
+   "phrase": "call hotel to cancel reservation",
+   "title": "Call hotel cancellation"
+  },
+  {
+   "phrase": "buy souvenirs from local market",
+   "title": "Buy souvenirs"
+  },
+  {
+   "phrase": "pick up prescription from pharmacy",
+   "title": "Pick up prescription"
+  },
+  {
+   "phrase": "renew driver's license before expiration",
+   "title": "Renew driver's license"
+  },
+  {
+   "phrase": "pay utility bill online",
+   "title": "Pay utility bill"
+  },
+  {
+   "phrase": "drop off laundry at dry cleaners",
+   "title": "Drop off laundry"
+  },
+  {
+   "phrase": "buy tickets for local concert",
+   "title": "Buy concert tickets"
+  },
+  {
+   "phrase": "buy museum membership for family",
+   "title": "Buy museum membership"
+  },
+  {
+   "phrase": "update travel itinerary with new dates",
+   "title": "Update travel itinerary"
+  },
+  {
+   "phrase": "book shuttle to airport",
+   "title": "Book shuttle"
+  },
+  {
+   "phrase": "wash car before road trip",
+   "title": "Wash car"
+  },
+  {
+   "phrase": "buy snacks for road trip",
+   "title": "Buy snacks"
+  },
+  {
+   "phrase": "pack extra charger for phone",
+   "title": "Pack phone charger"
+  },
+  {
+   "phrase": "call friend to confirm meetup",
+   "title": "Call friend meetup"
+  },
+  {
+   "phrase": "schedule haircut before holiday",
+   "title": "Schedule haircut"
+  },
+  {
+   "phrase": "pack travel pillow for flight",
+   "title": "Pack travel pillow"
+  },
+  {
+   "phrase": "buy travel adapters for hotel",
+   "title": "Buy travel adapters"
+  },
+  {
+   "phrase": "order replacement wallet card",
+   "title": "Order replacement card"
+  },
+  {
+   "phrase": "book guided city tour",
+   "title": "Book city tour"
+  },
+  {
+   "phrase": "check hotel cancellation policy",
+   "title": "Check cancellation policy"
+  },
+  {
+   "phrase": "buy travel insurance after flight",
+   "title": "Buy travel insurance"
+  },
+  {
+   "phrase": "plan itinerary for mountain hike",
+   "title": "Plan mountain hike"
+  },
+  {
+   "phrase": "reserve dinner reservation for anniversary",
+   "title": "Reserve dinner"
+  },
+  {
+   "phrase": "order delivery of birthday cake",
+   "title": "Order birthday cake"
+  },
+  {
+   "phrase": "pick up birthday gift from store",
+   "title": "Pick up birthday gift"
+  },
+  {
+   "phrase": "schedule home cleaning service",
+   "title": "Schedule home cleaning"
+  },
+  {
+   "phrase": "check car tire pressure before trip",
+   "title": "Check tire pressure"
+  },
+  {
+   "phrase": "buy travel guidebook for city",
+   "title": "Buy guidebook"
+  },
+  {
+   "phrase": "confirm booking for rental cabin",
+   "title": "Confirm rental cabin"
+  },
+  {
+   "phrase": "give the dog a bath",
+   "title": "Dog bath"
+  },
+  {
+   "phrase": "trim the cat's claws",
+   "title": "Trim claws"
+  },
+  {
+   "phrase": "water the roses",
+   "title": "Water roses"
+  },
+  {
+   "phrase": "feed the goldfish",
+   "title": "Feed goldfish"
+  },
+  {
+   "phrase": "buy new cat litter",
+   "title": "New cat litter"
+  },
+  {
+   "phrase": "wash the car interior",
+   "title": "Wash interior"
+  },
+  {
+   "phrase": "check the tire pressure",
+   "title": "Tire pressure"
+  },
+  {
+   "phrase": "repot the cactus",
+   "title": "Repot cactus"
+  },
+  {
+   "phrase": "apply fertilizer to lawn",
+   "title": "Fertilizer lawn"
+  },
+  {
+   "phrase": "clean the pet feeder",
+   "title": "Clean feeder"
+  },
+  {
+   "phrase": "tune the engine oil",
+   "title": "Tune oil"
+  },
+  {
+   "phrase": "prune the hedges",
+   "title": "Prune hedges"
+  },
+  {
+   "phrase": "feed the hamster",
+   "title": "Feed hamster"
+  },
+  {
+   "phrase": "wash the car wheels",
+   "title": "Wash wheels"
+  },
+  {
+   "phrase": "wash the pet toys",
+   "title": "Wash toys"
+  },
+  {
+   "phrase": "clean the garage floor",
+   "title": "Clean floor"
+  },
+  {
+   "phrase": "water the basil",
+   "title": "Water basil"
+  },
+  {
+   "phrase": "buy dog treats",
+   "title": "Dog treats"
+  },
+  {
+   "phrase": "change the oil filter",
+   "title": "Change filter"
+  },
+  {
+   "phrase": "plant new tomatoes",
+   "title": "Plant tomatoes"
+  },
+  {
+   "phrase": "feed the parrot",
+   "title": "Feed parrot"
+  },
+  {
+   "phrase": "rinse the car windows",
+   "title": "Rinse windows"
+  },
+  {
+   "phrase": "feed the rabbit",
+   "title": "Feed rabbit"
+  },
+  {
+   "phrase": "clean the pet bowl",
+   "title": "Clean bowl"
+  },
+  {
+   "phrase": "wash the car roof",
+   "title": "Wash roof"
+  },
+  {
+   "phrase": "repot the fern",
+   "title": "Repot fern"
+  },
+  {
+   "phrase": "water the lilies",
+   "title": "Water lilies"
+  },
+  {
+   "phrase": "check the battery terminals",
+   "title": "Battery terminals"
+  },
+  {
+   "phrase": "trim the rabbit's nails",
+   "title": "Trim rabbit nails"
+  },
+  {
+   "phrase": "clean the car vents",
+   "title": "Clean vents"
+  },
+  {
+   "phrase": "trim the potted philodendron",
+   "title": "Trim philodendron"
+  },
+  {
+   "phrase": "wash the pet carrier",
+   "title": "Wash carrier"
+  },
+  {
+   "phrase": "feed the fish tank",
+   "title": "Feed fish tank"
+  },
+  {
+   "phrase": "replace the car wipers",
+   "title": "Replace wipers"
+  },
+  {
+   "phrase": "wash the plant pots",
+   "title": "Wash pots"
+  },
+  {
+   "phrase": "install new floor mats",
+   "title": "Install floor mats"
+  },
+  {
+   "phrase": "trim the cactus arms",
+   "title": "Trim cactus arms"
+  },
+  {
+   "phrase": "clean the car upholstery",
+   "title": "Clean upholstery"
+  },
+  {
+   "phrase": "water the dahlias",
+   "title": "Water dahlias"
+  },
+  {
+   "phrase": "feed the parakeet",
+   "title": "Feed parakeet"
+  }
+ ],
+ "events": [
+  {
+   "title": "Buy groceries for dinner"
+  },
+  {
+   "title": "Clean the living room"
+  },
+  {
+   "title": "Repair leaky faucet"
+  },
+  {
+   "title": "Paint kitchen cabinets"
+  },
+  {
+   "title": "Schedule HVAC maintenance"
+  },
+  {
+   "title": "Organize pantry shelves"
+  },
+  {
+   "title": "Mow the front lawn"
+  },
+  {
+   "title": "Wash windows upstairs"
+  },
+  {
+   "title": "Replace light bulbs"
+  },
+  {
+   "title": "Schedule deep clean"
+  },
+  {
+   "title": "Water indoor plants"
+  },
+  {
+   "title": "Check smoke detector batteries"
+  },
+  {
+   "title": "Plan family movie night"
+  },
+  {
+   "title": "Vacuum all carpets"
+  },
+  {
+   "title": "Clean out garage"
+  },
+  {
+   "title": "Rearrange bedroom furniture"
+  },
+  {
+   "title": "Wash car and driveway"
+  },
+  {
+   "title": "Inspect roof shingles"
+  },
+  {
+   "title": "Buy new kitchen knives"
+  },
+  {
+   "title": "Upgrade bathroom exhaust"
+  },
+  {
+   "title": "Install dimmer switches"
+  },
+  {
+   "title": "Prepare for guests"
+  },
+  {
+   "title": "Schedule pest control"
+  },
+  {
+   "title": "Organize attic space"
+  },
+  {
+   "title": "Team Sync"
+  },
+  {
+   "title": "Project Kickoff"
+  },
+  {
+   "title": "Budget Update"
+  },
+  {
+   "title": "Code Refactor"
+  },
+  {
+   "title": "Marketing Brief"
+  },
+  {
+   "title": "HR Onboarding"
+  },
+  {
+   "title": "Sales Forecast"
+  },
+  {
+   "title": "Quarterly Report"
+  },
+  {
+   "title": "Stakeholder Meeting"
+  },
+  {
+   "title": "UX Feedback"
+  },
+  {
+   "title": "Infrastructure Audit"
+  },
+  {
+   "title": "Compliance Check"
+  },
+  {
+   "title": "Vendor Negotiation"
+  },
+  {
+   "title": "Performance Review"
+  },
+  {
+   "title": "Office Maintenance"
+  },
+  {
+   "title": "Marketing Campaign"
+  },
+  {
+   "title": "Resource Allocation"
+  },
+  {
+   "title": "Roadmap Alignment"
+  },
+  {
+   "title": "Budget Reallocation"
+  },
+  {
+   "title": "Customer Survey"
+  },
+  {
+   "title": "HIIT Cardio Blast"
+  },
+  {
+   "title": "Strength Training Session"
+  },
+  {
+   "title": "Pilates Core Focus"
+  },
+  {
+   "title": "Cycling Adventure Route"
+  },
+  {
+   "title": "Recovery Stretch Routine"
+  },
+  {
+   "title": "Protein Smoothie Prep"
+  },
+  {
+   "title": "Hydration Challenge Reminder"
+  },
+  {
+   "title": "Interval Running Drills"
+  },
+  {
+   "title": "Boxing Technique Practice"
+  },
+  {
+   "title": "Bootcamp Sweat Session"
+  },
+  {
+   "title": "Balance Ladder Drills"
+  },
+  {
+   "title": "Trail Running Plan"
+  },
+  {
+   "title": "Foam Rolling Session"
+  },
+  {
+   "title": "Dance Cardio Mix"
+  },
+  {
+   "title": "Core Stability Workout"
+  },
+  {
+   "title": "Crossfit Circuit Prep"
+  },
+  {
+   "title": "Flexibility Goals Check"
+  },
+  {
+   "title": "Mindful Breathing Practice"
+  },
+  {
+   "title": "Weighted Squat Progress"
+  },
+  {
+   "title": "Speed Ladder Warmup"
+  },
+  {
+   "title": "Recovery Night Routine"
+  },
+  {
+   "title": "Outdoor Sprint Series"
+  },
+  {
+   "title": "Budget Review Meeting"
+  },
+  {
+   "title": "Tax Document Filing"
+  },
+  {
+   "title": "Invoice Payment Reminder"
+  },
+  {
+   "title": "Expense Report Compilation"
+  },
+  {
+   "title": "Financial Audit Prep"
+  },
+  {
+   "title": "Loan Application Submission"
+  },
+  {
+   "title": "Payroll Schedule Update"
+  },
+  {
+   "title": "Reimbursement Form Processing"
+  },
+  {
+   "title": "Investment Portfolio Assessment"
+  },
+  {
+   "title": "Credit Card Statement Review"
+  },
+  {
+   "title": "Cash Flow Projection Workshop"
+  },
+  {
+   "title": "Insurance Policy Renewal"
+  },
+  {
+   "title": "Receipts Organization Session"
+  },
+  {
+   "title": "Tax Deduction Research"
+  },
+  {
+   "title": "Budget Allocation Discussion"
+  },
+  {
+   "title": "Expense Approval Request"
+  },
+  {
+   "title": "Profit and Loss Analysis"
+  },
+  {
+   "title": "Loan Repayment Plan"
+  },
+  {
+   "title": "Expense Reconciliation Check"
+  },
+  {
+   "title": "Tax Filing Deadline Alert"
+  },
+  {
+   "title": "Financial Statement Review"
+  },
+  {
+   "title": "Budget Revision Session"
+  },
+  {
+   "title": "Expense Tracking Setup"
+  },
+  {
+   "title": "Debt Settlement Negotiation"
+  },
+  {
+   "title": "Dinner with Mom"
+  },
+  {
+   "title": "Dad's Birthday Surprise"
+  },
+  {
+   "title": "Grandma's Garden Visit"
+  },
+  {
+   "title": "Sibling Game Night"
+  },
+  {
+   "title": "Kids' Art Showcase"
+  },
+  {
+   "title": "Cousins Reunion Picnic"
+  },
+  {
+   "title": "Family Road Trip Planning"
+  },
+  {
+   "title": "Friend's Housewarming"
+  },
+  {
+   "title": "Neighbors' BBQ Invitation"
+  },
+  {
+   "title": "House Cleaning Crew"
+  },
+  {
+   "title": "Pet Adoption Day"
+  },
+  {
+   "title": "Holiday Card Mailout"
+  },
+  {
+   "title": "Mom's Cooking Class"
+  },
+  {
+   "title": "Dad's Workshop Repairs"
+  },
+  {
+   "title": "Sibling Wedding Toast"
+  },
+  {
+   "title": "Grandparent Storytelling Hour"
+  },
+  {
+   "title": "Friends Movie Marathon"
+  },
+  {
+   "title": "Sibling Graduation Parade"
+  },
+  {
+   "title": "Family Photo Session"
+  },
+  {
+   "title": "Kids' Birthday Bash"
+  },
+  {
+   "title": "Neighbor Potluck Night"
+  },
+  {
+   "title": "Friend's Book Club Meeting"
+  },
+  {
+   "title": "Cousins Chess Tournament"
+  },
+  {
+   "title": "Mom's Gardening Day"
+  },
+  {
+   "title": "Learn watercolor basics"
+  },
+  {
+   "title": "Beginner pottery class"
+  },
+  {
+   "title": "Guitar chord practice"
+  },
+  {
+   "title": "Photography composition workshop"
+  },
+  {
+   "title": "Start coding Python"
+  },
+  {
+   "title": "Cooking Italian pasta"
+  },
+  {
+   "title": "Yoga flow session"
+  },
+  {
+   "title": "Baking sourdough starter"
+  },
+  {
+   "title": "Book club discussion"
+  },
+  {
+   "title": "DIY home décor ideas"
+  },
+  {
+   "title": "Learn French phrases"
+  },
+  {
+   "title": "Karaoke rehearsal night"
+  },
+  {
+   "title": "Scrapbooking session"
+  },
+  {
+   "title": "Dance cardio routine"
+  },
+  {
+   "title": "Gardening with succulents"
+  },
+  {
+   "title": "Astronomy stargazing group"
+  },
+  {
+   "title": "Learn origami patterns"
+  },
+  {
+   "title": "Woodworking project start"
+  },
+  {
+   "title": "Meditation for focus"
+  },
+  {
+   "title": "Learn digital illustration"
+  },
+  {
+   "title": "Knitting scarf tutorial"
+  },
+  {
+   "title": "Travel photography tips"
+  },
+  {
+   "title": "Mixology cocktail class"
+  },
+  {
+   "title": "Calligraphy lettering practice"
+  },
+  {
+   "title": "Drive to grocery store"
+  },
+  {
+   "title": "Airport pickup for cousin"
+  },
+  {
+   "title": "Return library books"
+  },
+  {
+   "title": "Visit art museum"
+  },
+  {
+   "title": "Bus ticket purchase"
+  },
+  {
+   "title": "Curbside laundry drop-off"
+  },
+  {
+   "title": "Train to coastal town"
+  },
+  {
+   "title": "Pick up new bike"
+  },
+  {
+   "title": "Drop off plant at home"
+  },
+  {
+   "title": "Road trip to lake"
+  },
+  {
+   "title": "Pet grooming appointment"
+  },
+  {
+   "title": "Pick up pizza delivery"
+  },
+  {
+   "title": "Train to downtown"
+  },
+  {
+   "title": "Grocery haul for dinner"
+  },
+  {
+   "title": "Return rental car"
+  },
+  {
+   "title": "Visit local farmer's market"
+  },
+  {
+   "title": "Drive to music festival"
+  },
+  {
+   "title": "Book ferry tickets"
+  },
+  {
+   "title": "Pick up birthday gift"
+  },
+  {
+   "title": "Delivery truck pickup"
+  },
+  {
+   "title": "Walk Labrador"
+  },
+  {
+   "title": "Water Tomato Plant"
+  },
+  {
+   "title": "Oil Change"
+  },
+  {
+   "title": "Feed Parrot"
+  },
+  {
+   "title": "Trim Rose Bush"
+  },
+  {
+   "title": "Check Engine"
+  },
+  {
+   "title": "Groom Cat"
+  },
+  {
+   "title": "Plant Tulips"
+  },
+  {
+   "title": "Tire Rotation"
+  },
+  {
+   "title": "Feed Fish"
+  },
+  {
+   "title": "Prune Shrubs"
+  },
+  {
+   "title": "Brake Inspection"
+  },
+  {
+   "title": "Vacuum Pet"
+  },
+  {
+   "title": "Mulch Lawn"
+  },
+  {
+   "title": "Car Wash"
+  },
+  {
+   "title": "Change Dog Food"
+  },
+  {
+   "title": "Harvest Carrots"
+  },
+  {
+   "title": "Align Wheels"
+  },
+  {
+   "title": "Check Litter"
+  },
+  {
+   "title": "Plant Herbs"
+  },
+  {
+   "title": "Replace Air Filter"
+  },
+  {
+   "title": "Pet Vaccination"
+  },
+  {
+   "title": "Water Roses"
+  },
+  {
+   "title": "Replace Spark Plug"
+  },
+  {
+   "title": "Groom Hamster"
+  }
+ ],
+ "notes": [
+  {
+   "title": "Dust Bunnies",
+   "body": "Morning light shows hidden dust bunnies gathering under the living room lamp."
+  },
+  {
+   "title": "Scented Candles",
+   "body": "Aromatic candles melt, filling the kitchen with lavender and citrus warmth."
+  },
+  {
+   "title": "Laundry Loop",
+   "body": "Laundry pile grows steadily, reminding me to sort colors before washing."
+  },
+  {
+   "title": "Pet Watering",
+   "body": "The automatic feeder dispenses fresh water, keeping the cat hydrated all day."
+  },
+  {
+   "title": "Plant Check",
+   "body": "Water the indoor fern; its leaves need a gentle mist to thrive."
+  },
+  {
+   "title": "Trash Day",
+   "body": "The garbage can overflows, signaling it's time to take out the bags."
+  },
+  {
+   "title": "Night Lights",
+   "body": "Soft night lights glow, providing a gentle glow for the hallway at dusk."
+  },
+  {
+   "title": "Bookshelf Rearrange",
+   "body": "Rearranging the bookshelves offers a fresh view of the living room décor."
+  },
+  {
+   "title": "Budget Meeting",
+   "body": "Schedule the budget review for next Wednesday at 10 AM in room B3."
+  },
+  {
+   "title": "Server Update",
+   "body": "Notify IT that the server maintenance will occur overnight from 11 PM to 2 AM."
+  },
+  {
+   "title": "Paperwork Filing",
+   "body": "Complete the expense reports and file them with the finance department by Monday."
+  },
+  {
+   "title": "Contract Review",
+   "body": "Send the updated contract to legal for a quick review before signing."
+  },
+  {
+   "title": "Office Supplies",
+   "body": "Order new ergonomic chairs and monitor stands for the new hires."
+  },
+  {
+   "title": "HR Training",
+   "body": "Register for the remote collaboration workshop scheduled for next Tuesday."
+  },
+  {
+   "title": "Morning Stretch Routine",
+   "body": "Begin each day with five minutes of gentle full-body stretches to improve flexibility and reduce stiffness."
+  },
+  {
+   "title": "Hydration Reminder",
+   "body": "Aim to drink at least eight glasses of water daily to maintain optimal hydration and support metabolism."
+  },
+  {
+   "title": "Balanced Breakfast",
+   "body": "Include protein, healthy fats, and whole grains in your morning meal for sustained energy and satiety."
+  },
+  {
+   "title": "Walking Breaks",
+   "body": "Take a ten-minute walk every two hours to boost circulation and counter prolonged sitting."
+  },
+  {
+   "title": "Strength Training",
+   "body": "Incorporate two sessions of resistance exercises weekly to build muscle and increase bone density."
+  },
+  {
+   "title": "Mindful Breathing",
+   "body": "Practice deep diaphragmatic breathing for five minutes during stressful moments to calm the nervous system."
+  },
+  {
+   "title": "Sleep Hygiene",
+   "body": "Maintain a consistent bedtime routine and aim for seven to eight hours of quality sleep each night."
+  },
+  {
+   "title": "Post-Workout Cooldown",
+   "body": "Finish workouts with light cardio and static stretching to prevent muscle soreness and improve recovery."
+  },
+  {
+   "title": "Tax Receipt Missing",
+   "body": "I misplaced last year's tax receipt, so I must request a duplicate from the revenue office."
+  },
+  {
+   "title": "Budget Review Today",
+   "body": "Review the monthly budget tomorrow to ensure all subscriptions and expenses are accounted for."
+  },
+  {
+   "title": "Bank Statement Check",
+   "body": "Verify the latest bank statement for unauthorized transactions before updating the spreadsheet."
+  },
+  {
+   "title": "Mortgage Interest Claim",
+   "body": "Gather all mortgage interest documents to claim deductions on next year's tax return."
+  },
+  {
+   "title": "Insurance Renewal Reminder",
+   "body": "Renew car insurance by filing new paperwork and paying the premium before expiration."
+  },
+  {
+   "title": "Investment Record Update",
+   "body": "Record recent stock purchases in the portfolio tracker to maintain accurate investment records."
+  },
+  {
+   "title": "Credit Card Debt Plan",
+   "body": "Create a repayment schedule to reduce credit card debt over the next six months."
+  },
+  {
+   "title": "Charity Donation Form",
+   "body": "Complete the donation receipt form to document charitable contributions for tax purposes."
+  },
+  {
+   "title": "Dinner with Grandma",
+   "body": "We shared homemade lasagna and stories about childhood adventures over a warm family dinner."
+  },
+  {
+   "title": "Birthday Surprise",
+   "body": "Surprised cousin with a handmade card, cake, and a playlist of their favorite songs."
+  },
+  {
+   "title": "Weekend Picnic",
+   "body": "Family gathered at the lake, playing frisbee while the kids chased fireflies."
+  },
+  {
+   "title": "Graduation Cheers",
+   "body": "Friends toasted with sparkling cider, celebrating a milestone in a cozy living room."
+  },
+  {
+   "title": "Holiday Traditions",
+   "body": "We carved pumpkins, sang carols, and wrapped presents with laughter echoing in the hallway."
+  },
+  {
+   "title": "Reunion Planning",
+   "body": "Coordinated dates, menu, and activities to bring extended relatives together for a memorable weekend."
+  },
+  {
+   "title": "Pet Adoption",
+   "body": "Adopted a rescued puppy, naming it Lucky, and learned about responsible ownership together."
+  },
+  {
+   "title": "Supportive Texts",
+   "body": "Sent encouraging messages to a friend battling illness, reminding them they are never alone."
+  },
+  {
+   "title": "Morning Sketches",
+   "body": "I practice quick pencil sketches every dawn, capturing light and movement within five minutes."
+  },
+  {
+   "title": "Language Flashcards",
+   "body": "I review flashcards twice daily to expand vocabulary and improve pronunciation fluency."
+  },
+  {
+   "title": "Urban Gardening",
+   "body": "I plant herbs on my balcony, learning composting techniques and seasonal planting schedules."
+  },
+  {
+   "title": "Guitar Chords",
+   "body": "I dedicate fifteen minutes each day to mastering new guitar chord progressions and fingerpicking patterns."
+  },
+  {
+   "title": "Photography Walks",
+   "body": "I explore neighborhoods with my camera, experimenting with angles and natural lighting."
+  },
+  {
+   "title": "Coding Challenges",
+   "body": "I solve algorithm puzzles online, refining problem-solving skills and exploring new programming languages."
+  },
+  {
+   "title": "Meditation Sessions",
+   "body": "I practice guided meditation to enhance focus, reduce stress, and cultivate mindful breathing."
+  },
+  {
+   "title": "Creative Writing",
+   "body": "I write short stories weekly, exploring different genres and experimenting with narrative voice."
+  },
+  {
+   "title": "Weekend Getaway",
+   "body": "Booked a cozy cabin by the lake for a short, relaxing weekend escape."
+  },
+  {
+   "title": "Grocery Run",
+   "body": "Need to pick up fresh produce, dairy, and organic pasta before dinner tonight."
+  },
+  {
+   "title": "Museum Visit",
+   "body": "Planning to explore the contemporary art exhibition downtown next Saturday afternoon."
+  },
+  {
+   "title": "Pet Supplies",
+   "body": "Remember to purchase a new litter box, food, and a few toys for the cat."
+  },
+  {
+   "title": "City Tour",
+   "body": "Arrange a walking tour of historic landmarks and hidden cafés in the old town."
+  },
+  {
+   "title": "Bookshop Browse",
+   "body": "Drop by the local bookshop to find a bestseller on sustainable living."
+  },
+  {
+   "title": "Coffee Pickup",
+   "body": "Pick up the specialty roast from the corner café before heading to work."
+  },
+  {
+   "title": "Phone Service",
+   "body": "Schedule a technician visit to fix the Wi-Fi router and test network speed."
+  },
+  {
+   "title": "Morning Cat Snack",
+   "body": "I left a bowl of kibble outside the window to keep my cat happy today."
+  },
+  {
+   "title": "New Tomato Seeds",
+   "body": "I planted five tomato seeds in the raised beds and will check them next week."
+  },
+  {
+   "title": "Car Oil Change",
+   "body": "The mechanic changed the oil and checked the filter, so the engine feels smooth."
+  },
+  {
+   "title": "Dog Park Visit",
+   "body": "We walked my golden retriever through the park, and he chased a frisbee happily."
+  },
+  {
+   "title": "Garden Hose Leak",
+   "body": "I discovered a small leak in the hose, which I patched with duct tape."
+  },
+  {
+   "title": "Car Waxing Day",
+   "body": "I applied a fresh coat of wax to the car, making it shine like new."
+  },
+  {
+   "title": "Birdhouse Build",
+   "body": "I assembled a simple birdhouse from pine boards, and it looks charming on the porch."
+  },
+  {
+   "title": "Pet Birthday Treat",
+   "body": "I baked a dog-friendly cake for my pet's birthday and shared it with a friend."
+  }
+ ],
+ "note_requests": [
+  {
+   "text": "the attic insulation must be checked for moisture",
+   "title": "Attic check",
+   "facts": [
+    "attic insulation",
+    "moisture"
+   ]
+  },
+  {
+   "text": "budget approval code ABC-42 pending manager review",
+   "title": "Budget code",
+   "facts": [
+    "budget approval code",
+    "ABC-42"
+   ]
+  },
+  {
+   "text": "marketing team needs 3 new posters by end of month",
+   "title": "Posters needed",
+   "facts": [
+    "3 new posters",
+    "end of month"
+   ]
+  },
+  {
+   "text": "HR will host wellness workshop on 22nd, sign up soon",
+   "title": "Wellness workshop",
+   "facts": [
+    "wellness workshop",
+    "22nd"
+   ]
+  },
+  {
+   "text": "my step count fell 12% last week",
+   "title": "Step decline",
+   "facts": [
+    "step count",
+    "fell 12%"
+   ]
+  },
+  {
+   "text": "I added 30 minutes of HIIT today",
+   "title": "HIIT addition",
+   "facts": [
+    "30 minutes",
+    "HIIT"
+   ]
+  },
+  {
+   "text": "I drank 2.5 liters of water today",
+   "title": "Water intake",
+   "facts": [
+    "2.5 liters",
+    "water"
+   ]
+  },
+  {
+   "text": "I completed a 5k run in 32 minutes",
+   "title": "5k run",
+   "facts": [
+    "5k run",
+    "32 minutes"
+   ]
+  },
+  {
+   "text": "my daily protein goal is 110g",
+   "title": "Protein target",
+   "facts": [
+    "110g",
+    "protein"
+   ]
+  },
+  {
+   "text": "mom's birthday is on 12th June",
+   "title": "Mom's Birthday",
+   "facts": [
+    "birthday",
+    "12th",
+    "June"
+   ]
+  },
+  {
+   "text": "flight 7B23 lands 02:15 PM local",
+   "title": "Flight arrival",
+   "facts": [
+    "flight 7B23",
+    "02:15 PM"
+   ]
+  },
+  {
+   "text": "rabbit cage cleaned, vacuum code VC-07",
+   "title": "Rabbit hygiene",
+   "facts": [
+    "rabbit cage cleaned",
+    "vacuum code VC-07"
+   ]
+  },
+  {
+   "text": "rose bushes trimmed, tag R-22, yield expected",
+   "title": "Rose maintenance",
+   "facts": [
+    "rose bushes trimmed",
+    "tag R-22"
+   ]
+  },
+  {
+   "text": "car tire pressure 32 psi, check code T32",
+   "title": "Tire check",
+   "facts": [
+    "32 psi",
+    "check code T32"
+   ]
+  },
+  {
+   "text": "the dishwasher filter will need cleaning next Wednesday",
+   "title": "Dishwasher filter",
+   "facts": [
+    "dishwasher filter",
+    "cleaning next Wednesday"
+   ]
+  },
+  {
+   "text": "the living room lamp will be replaced with a LED model, code LR-LED-2026",
+   "title": "Living lamp LED",
+   "facts": [
+    "living room lamp",
+    "LED model",
+    "LR-LED-2026"
+   ]
+  },
+  {
+   "text": "the front door key will be reprogrammed tomorrow at 10am",
+   "title": "Door key",
+   "facts": [
+    "front door key",
+    "reprogrammed tomorrow at 10am"
+   ]
+  },
+  {
+   "text": "the pantry will require a new batch of canned tomatoes, 3 jars",
+   "title": "Pantry tomatoes",
+   "facts": [
+    "pantry",
+    "new batch of canned tomatoes",
+    "3 jars"
+   ]
+  },
+  {
+   "text": "the hallway rug is due for a deep clean in two weeks",
+   "title": "Hallway rug",
+   "facts": [
+    "hallway rug",
+    "deep clean in two weeks"
+   ]
+  },
+  {
+   "text": "the upstairs hallway light will be replaced with a smart bulb, SKU SB-004",
+   "title": "Hallway smart light",
+   "facts": [
+    "upstairs hallway light",
+    "smart bulb",
+    "SKU SB-004"
+   ]
+  },
+  {
+   "text": "the laundry detergent will run out next Monday and need ordering",
+   "title": "Laundry detergent",
+   "facts": [
+    "laundry detergent",
+    "run out next Monday",
+    "ordering"
+   ]
+  },
+  {
+   "text": "the garden hose will be replaced with a 30 foot copper version",
+   "title": "Garden hose",
+   "facts": [
+    "garden hose",
+    "30 foot copper version"
+   ]
+  },
+  {
+   "text": "the client meeting moved to 3pm on Thursday",
+   "title": "Client meeting",
+   "facts": [
+    "client meeting",
+    "3pm",
+    "Thursday"
+   ]
+  },
+  {
+   "text": "the quarterly report is due by next Friday",
+   "title": "Quarterly report due",
+   "facts": [
+    "quarterly report",
+    "next Friday"
+   ]
+  },
+  {
+   "text": "the office printer is jammed and needs maintenance code 7A",
+   "title": "Printer maintenance code",
+   "facts": [
+    "printer",
+    "code 7A"
+   ]
+  },
+  {
+   "text": "we will install new projectors in the conference room during weekend",
+   "title": "Projectors installation weekend",
+   "facts": [
+    "projectors",
+    "conference room",
+    "weekend"
+   ]
+  },
+  {
+   "text": "the HR policy manual requires all staff to sign by 12/15",
+   "title": "HR policy manual sign",
+   "facts": [
+    "HR policy manual",
+    "12/15"
+   ]
+  },
+  {
+   "text": "the coffee machine will be serviced on Monday morning",
+   "title": "Coffee machine service",
+   "facts": [
+    "coffee machine",
+    "Monday"
+   ]
+  },
+  {
+   "text": "the parking permit renewal expires on 8/01, please renew",
+   "title": "Parking permit renewal",
+   "facts": [
+    "parking permit",
+    "8/01"
+   ]
+  },
+  {
+   "text": "the emergency exit drill scheduled for Tuesday needs to be rescheduled",
+   "title": "Emergency exit drill",
+   "facts": [
+    "emergency exit drill",
+    "Tuesday"
+   ]
+  },
+  {
+   "text": "I will try 45 minutes of HIIT tomorrow",
+   "title": "HIIT tomorrow",
+   "facts": [
+    "45 minutes",
+    "HIIT"
+   ]
+  },
+  {
+   "text": "my blood pressure reads 120/80 today",
+   "title": "Blood pressure today",
+   "facts": [
+    "120/80",
+    "blood pressure"
+   ]
+  },
+  {
+   "text": "I plan to drink 3 liters of water daily",
+   "title": "Daily water",
+   "facts": [
+    "3 liters",
+    "water"
+   ]
+  },
+  {
+   "text": "my step goal is 10k steps per day",
+   "title": "Step goal",
+   "facts": [
+    "10k steps",
+    "step goal"
+   ]
+  },
+  {
+   "text": "I will eat 2000 kcal for lunch",
+   "title": "Lunch calories",
+   "facts": [
+    "2000 kcal",
+    "lunch"
+   ]
+  },
+  {
+   "text": "I finished a 30-minute yoga session",
+   "title": "Yoga session",
+   "facts": [
+    "30-minute",
+    "yoga"
+   ]
+  },
+  {
+   "text": "my heart rate stayed below 120 bpm during run",
+   "title": "Heart rate",
+   "facts": [
+    "below 120 bpm",
+    "heart rate"
+   ]
+  },
+  {
+   "text": "mortgage payment due 12/15/24 is $1,250",
+   "title": "Mortgage payment due",
+   "facts": [
+    "mortgage",
+    "payment due",
+    "12/15/24",
+    "$1,250"
+   ]
+  },
+  {
+   "text": "utility bill code U1234 expires next month",
+   "title": "Utility bill code",
+   "facts": [
+    "utility bill",
+    "code U1234",
+    "expires"
+   ]
+  },
+  {
+   "text": "savings goal 3k reached after last deposit",
+   "title": "Savings goal reached",
+   "facts": [
+    "savings goal",
+    "3k",
+    "reached"
+   ]
+  },
+  {
+   "text": "credit card statement balance 542.75 due 09/05",
+   "title": "Credit card due",
+   "facts": [
+    "credit card",
+    "balance 542.75",
+    "due 09/05"
+   ]
+  },
+  {
+   "text": "tax refund estimate $780 expected this quarter",
+   "title": "Tax refund expected",
+   "facts": [
+    "tax refund",
+    "$780",
+    "expected"
+   ]
+  },
+  {
+   "text": "insurance policy renewal code IN9876 next June",
+   "title": "Insurance renewal code",
+   "facts": [
+    "insurance policy",
+    "renewal code IN9876",
+    "next June"
+   ]
+  },
+  {
+   "text": "office supplies purchase of $134.60 recorded",
+   "title": "Office supplies purchase",
+   "facts": [
+    "office supplies",
+    "purchase of $134.60"
+   ]
+  },
+  {
+   "text": "travel expense reimbursement 275.40 approved today",
+   "title": "Travel reimbursement approved",
+   "facts": [
+    "travel expense",
+    "reimbursement 275.40",
+    "approved today"
+   ]
+  },
+  {
+   "text": "mom called 10pm about the dinner plans",
+   "title": "Mom dinner plans",
+   "facts": [
+    "mom",
+    "10pm",
+    "dinner"
+   ]
+  },
+  {
+   "text": "brother will visit next Thursday to bring the tools",
+   "title": "Brother visit tools",
+   "facts": [
+    "brother",
+    "next Thursday",
+    "tools"
+   ]
+  },
+  {
+   "text": "aunt Jenna's birthday is 03/12 and she'll bring the cake",
+   "title": "Aunt birthday cake",
+   "facts": [
+    "aunt Jenna",
+    "03/12",
+    "cake"
+   ]
+  },
+  {
+   "text": "cousin will join the hiking trip, bring the tent, 5 days",
+   "title": "Cousin hiking tent",
+   "facts": [
+    "cousin",
+    "tent",
+    "5 days"
+   ]
+  },
+  {
+   "text": "sister's baby arrived on 2026-03-01 and named Milo",
+   "title": "Sister baby Milo",
+   "facts": [
+    "sister",
+    "2026-03-01",
+    "Milo"
+   ]
+  },
+  {
+   "text": "uncle will send the signed contract by Friday, code X12B",
+   "title": "Uncle contract X12B",
+   "facts": [
+    "uncle",
+    "Friday",
+    "X12B"
+   ]
+  },
+  {
+   "text": "neighbor's cat escaped and was found near the garage door",
+   "title": "Neighbor cat garage",
+   "facts": [
+    "neighbor's cat",
+    "escaped",
+    "garage"
+   ]
+  },
+  {
+   "text": "grandma will bring her famous pie to the family reunion on July 5",
+   "title": "Grandma pie July",
+   "facts": [
+    "grandma",
+    "pie",
+    "July 5"
+   ]
+  },
+  {
+   "text": "I spent three hours learning pottery techniques yesterday",
+   "title": "Spending pottery hours",
+   "facts": [
+    "three hours",
+    "pottery techniques"
+   ]
+  },
+  {
+   "text": "I bought a beginner's guitar kit for 150 dollars",
+   "title": "Buying guitar kit",
+   "facts": [
+    "beginner's guitar kit",
+    "150 dollars"
+   ]
+  },
+  {
+   "text": "I read chapter 12 of the astronomy guide book",
+   "title": "Reading astronomy chapter",
+   "facts": [
+    "chapter 12",
+    "astronomy guide"
+   ]
+  },
+  {
+   "text": "I watched a documentary on renewable energy technologies",
+   "title": "Watching renewable documentary",
+   "facts": [
+    "documentary",
+    "renewable energy"
+   ]
+  },
+  {
+   "text": "I booked a flight to city X tomorrow at 08:30",
+   "title": "Flight to city",
+   "facts": [
+    "flight to city X",
+    "08:30"
+   ]
+  },
+  {
+   "text": "I need to pick up my package from post office 3pm",
+   "title": "Pickup at post",
+   "facts": [
+    "package",
+    "post office 3pm"
+   ]
+  },
+  {
+   "text": "I have to return the library book by Friday",
+   "title": "Library book return",
+   "facts": [
+    "library book",
+    "Friday"
+   ]
+  },
+  {
+   "text": "the cat has a new collar code A12",
+   "title": "Cat collar",
+   "facts": [
+    "cat",
+    "new collar code A12"
+   ]
+  },
+  {
+   "text": "the dog barked at 7pm while sleeping",
+   "title": "Dog barked",
+   "facts": [
+    "dog barked",
+    "7pm"
+   ]
+  },
+  {
+   "text": "the tomato plants need fertilizer by next week",
+   "title": "Tomato fertilizer",
+   "facts": [
+    "tomato plants",
+    "fertilizer"
+   ]
+  },
+  {
+   "text": "the lawn mower is out of oil",
+   "title": "Lawn mower oil",
+   "facts": [
+    "lawn mower",
+    "out of oil"
+   ]
+  },
+  {
+   "text": "the parrot likes to perch on the balcony rail",
+   "title": "Parrot perch",
+   "facts": [
+    "parrot",
+    "balcony rail"
+   ]
+  },
+  {
+   "text": "the koi pond water temperature should stay 22C",
+   "title": "Koi pond",
+   "facts": [
+    "koi pond",
+    "22C"
+   ]
+  },
+  {
+   "text": "the sedan needs a tire rotation after 10,000 miles",
+   "title": "Sedan tires",
+   "facts": [
+    "sedan",
+    "10,000 miles"
+   ]
+  },
+  {
+   "text": "the garden shed door squeaks during rain",
+   "title": "Shed door",
+   "facts": [
+    "garden shed door",
+    "squeaks"
+   ]
+  }
+ ]
+}

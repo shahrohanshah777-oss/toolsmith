@@ -1,0 +1,63 @@
+{
+ "kind": {
+  "multi": 1000,
+  "single": 4000
+ },
+ "scenario": {
+  "add_note": 162,
+  "already_done": 64,
+  "ambiguous_contact": 194,
+  "cancel_event": 264,
+  "clarify_time": 206,
+  "complete_task": 280,
+  "create_event": 307,
+  "create_task": 342,
+  "delete_task": 160,
+  "event_conflict": 264,
+  "follow_up": 253,
+  "free_slots": 119,
+  "injection": 461,
+  "invite_existing": 189,
+  "list_day": 246,
+  "list_tasks": 195,
+  "no_call": 134,
+  "parallel": 251,
+  "schedule_meeting": 259,
+  "search_notes": 155,
+  "update_event_on_screen": 245,
+  "update_task": 250
+ },
+ "tag": {
+  "clarify": 400,
+  "confirm": 872,
+  "error_recovery": 264,
+  "follow_up": 391,
+  "injection": 461,
+  "multi_step": 448,
+  "no_call": 328,
+  "on_screen_ref": 541,
+  "parallel_calls": 251,
+  "relative_time": 1655,
+  "single_call": 2365,
+  "target:answer": 2173,
+  "target:call": 3383,
+  "target:clarify": 418,
+  "target:confirm": 380
+ },
+ "tool": {
+  "add_note": 119,
+  "cancel_event": 102,
+  "complete_task": 302,
+  "create_event": 641,
+  "create_task": 479,
+  "delete_task": 73,
+  "find_free_slots": 179,
+  "list_events": 346,
+  "list_tasks": 401,
+  "lookup_contact": 519,
+  "search_notes": 197,
+  "send_invite": 150,
+  "update_event": 175,
+  "update_task": 307
+ }
+}

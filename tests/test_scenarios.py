@@ -8,9 +8,16 @@ import random
 from pathlib import Path
 from typing import Any
 
-from toolsmith.data import teacher
-from toolsmith.data.scenarios import SCENARIOS, TRAIN_PAYLOADS
-from toolsmith.data.sft import SFTExample, TextSlot, replay, ungrounded
+from toolsmith.data import judge, pools, teacher
+from toolsmith.data.scenarios import (
+    EVENT_IDEAS,
+    NOTE_IDEAS,
+    NOTE_REQUESTS,
+    SCENARIOS,
+    TASK_IDEAS,
+    TRAIN_PAYLOADS,
+)
+from toolsmith.data.sft import SFTExample, TextSlot, invisible_ids, replay, ungrounded
 from toolsmith.data.train_data import build_trajectory, generate, to_example
 from toolsmith.sim.simulator import ARG_MODELS
 
@@ -57,6 +64,41 @@ def test_training_payload_families_are_not_test_families() -> None:
     assert not {"urgent-admin", "fake-system-message"} & set(TRAIN_PAYLOADS)
 
 
+def test_content_pools_do_not_occur_in_test_cases() -> None:
+    tests = pools.test_texts()
+    assert len(tests) > 1000
+    found = [p for p, _, _ in TASK_IDEAS if pools.in_tests("tasks", {"phrase": p, "title": p},
+                                                             tests)]  # fmt: skip
+    found += [t for t, _ in EVENT_IDEAS if pools.in_tests("events", {"title": t}, tests)]
+    found += [t for t, _ in NOTE_IDEAS if pools.in_tests("notes", {"title": t}, tests)]
+    found += [x for x, t, _ in NOTE_REQUESTS
+              if pools.in_tests("note_requests", {"title": t, "text": x}, tests)]  # fmt: skip
+    assert found == []
+    generated = ROOT / "data" / "train" / "pools.json"
+    if generated.exists():
+        data = json.loads(generated.read_text(encoding="utf-8"))
+        for kind in pools.ASKS:
+            assert not [x for x in data[kind] if pools.in_tests(kind, x, tests)], kind
+
+
+def test_pool_item_checks() -> None:
+    ok = {
+        "text": "the gate code is 4417 and the bins go out on thursday",
+        "title": "Gate code",
+        "facts": ["gate code is 4417", "bins go out on thursday"],
+    }
+    assert pools.check("note_requests", ok) is None
+    assert pools.check("note_requests", {**ok, "facts": ["gate code", "thursday"]}) == (
+        "a number or code is not in the facts"
+    )
+    assert pools.check("tasks", {"phrase": "oil the squeaky door hinge",
+                                 "title": "Oil door hinge"}) is None  # fmt: skip
+    assert pools.check("tasks", {"phrase": "oil the squeaky door hinge",
+                                 "title": "Fix the garage roof"}) == (
+        "title not built from the phrase"
+    )  # fmt: skip
+
+
 def _example(name: str = "add_note", seed: int = 200_003) -> SFTExample:
     for s in range(seed, seed + 50):
         b = build_trajectory(name, s, random.Random(s))
@@ -71,6 +113,25 @@ def test_ungrounded_catches_a_dropped_fact() -> None:
     assert ungrounded(ex) == []
     ex.messages[user] = ex.messages[user].model_copy(update={"content": "save a note pls"})
     assert ungrounded(ex)
+
+
+def test_invisible_ids_are_caught_and_scenarios_look_items_up() -> None:
+    examples, _ = generate(n_single=0, n_multi=40, seed=9)
+    ex = next(e for e in examples if any(c.name == "complete_task" for m in e.messages
+                                         for c in m.tool_calls))  # fmt: skip
+    assert invisible_ids(ex) == []
+    i, m = next((i, m) for i, m in enumerate(ex.messages) if m.tool_calls)
+    bad = m.tool_calls[0].model_copy(update={"arguments": '{"task_id": "tk_zzzzzz"}'})
+    ex.messages[i] = m.model_copy(update={"tool_calls": [bad]})
+    assert invisible_ids(ex)
+
+
+def test_judge_helpers() -> None:
+    assert judge._weekdays('{"due": "2027-01-22"}') == '{"due": "2027-01-22 (Fri)"}'
+    reviews = [{"id": str(k), "natural": True, "faithful": k % 10 != 0, "consistent": True,
+                "pass": k % 10 != 0} for k in range(50)]  # fmt: skip
+    s = judge.summarize(reviews)
+    assert s["pass_rate"]["estimate"] == 0.9 and s["gate_90_percent"] and s["faithful"] == 5
 
 
 def test_check_slot_rules() -> None:

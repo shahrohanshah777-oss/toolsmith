@@ -137,9 +137,28 @@ def ungrounded(ex: SFTExample) -> list[str]:
     return problems
 
 
+_ITEM_ID = re.compile(r"\b(?:ev|tk|nt|ct)_[a-z0-9]{6}\b")
+
+
+def invisible_ids(ex: SFTExample) -> list[str]:
+    """Item IDs used in a tool call before the model could have seen them on screen or in an
+    earlier tool result. Training on those would teach inventing IDs (system prompt rule 1); the
+    same check guards the Planner-Bench test cases (`annotate_core`)."""
+    seen = ex.context.model_dump_json()
+    problems = []
+    for i, m in enumerate(ex.messages):
+        for c in m.tool_calls:
+            for item_id in _ITEM_ID.findall(c.arguments):
+                if item_id not in seen:
+                    problems.append(f"message {i}: {c.name} uses {item_id}, which is not visible")
+        if m.role == "tool":
+            seen += m.content or ""
+    return problems
+
+
 def replay(ex: SFTExample) -> list[str]:
     """Problems found when re-running the example in the simulator (empty list = valid)."""
-    problems: list[str] = ungrounded(ex)
+    problems: list[str] = ungrounded(ex) + invisible_ids(ex)
     state = ex.start_state()
     sim = Simulator(state)
     results: dict[str, str] = {}

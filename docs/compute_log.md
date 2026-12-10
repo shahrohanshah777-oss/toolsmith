@@ -23,3 +23,5 @@ Weekly totals:
 | 2026-12-09 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track A test 80/160 (stopped at the daily cap) | 80 | 190,197 | 15,019 | 0 |
 | 2026-12-10 | Groq (free) | qwen3.8-27b | limit headers + parallel-call check; BFCL `--extra-body` check (2 items) | 3 | 1,059 | 180 | 0 |
 | 2026-12-10 | Groq (free) | gpt-oss-20b | Phase 4 teacher probe: JSON-mode check + three probe runs (260 examples; the two measured runs are in `results/phase4/teacher_probe/`) | 24 | 42,580 | 25,914 | 0 |
+| 2026-12-10 | Groq (free) | gpt-oss-20b | Phase 4 content pools (`data/train/pools.json` meta: 32 + 8 requests) | 40 | 9,426 | 14,498 | 0 |
+| 2026-12-10 | Groq (free) | gpt-oss-20b | Phase 4 teacher, first 250 examples, and judge gate 1 on 100 (failed; `results/phase4/judge_gate1/`) | 38 | 54,232 | 27,933 | 0 |

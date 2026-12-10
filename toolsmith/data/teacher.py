@@ -146,17 +146,22 @@ class QuotaExhaustedError(Exception):
 Complete = Callable[[list[dict[str, Any]]], tuple[dict[str, str], dict[str, Any]]]
 
 
-def groq_complete(model: str, api_key: str, endpoint: str, extra: dict[str, Any]) -> Complete:
-    """A `Complete` for an OpenAI-compatible endpoint, in JSON mode."""
+# Sends (system prompt, user message) in JSON mode; returns (parsed JSON object, usage record).
+JsonChat = Callable[[str, str], tuple[dict[str, Any], dict[str, Any]]]
 
-    def complete(items: list[dict[str, Any]]) -> tuple[dict[str, str], dict[str, Any]]:
+
+def json_chat(model: str, api_key: str, endpoint: str, extra: dict[str, Any]) -> JsonChat:
+    """A `JsonChat` for an OpenAI-compatible endpoint (Groq), with retries on transient errors
+    and `QuotaExhaustedError` once the daily quota is used up."""
+
+    def chat(system: str, user: str) -> tuple[dict[str, Any], dict[str, Any]]:
         body = {
             "model": model,
-            "messages": [{"role": "system", "content": TEACHER_PROMPT},
-                         {"role": "user", "content": json.dumps(items, ensure_ascii=False)}],
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": user}],
             "response_format": {"type": "json_object"},
             "temperature": 1.0,
-            "max_tokens": 4096,
+            "max_tokens": 8192,
             **extra,
         }  # fmt: skip
         req = urllib.request.Request(
@@ -174,18 +179,31 @@ def groq_complete(model: str, api_key: str, endpoint: str, extra: dict[str, Any]
                 if e.code == 429 and ("per day" in msg or "(TPD)" in msg or "(RPD)" in msg):
                     raise QuotaExhaustedError(msg[:300]) from None
                 if e.code == 400 and "json_validate_failed" in msg:
-                    return {}, {}  # the model broke JSON mode: every slot keeps its template
+                    return {}, {}  # the model broke JSON mode: the caller keeps its fallback
                 if e.code in (429, 500, 502, 503) and attempt < 5:
                     time.sleep(float(e.headers.get("retry-after") or 2**attempt))
                     continue
                 raise
-        content = data["choices"][0]["message"].get("content") or "{}"
         try:
-            parsed = json.loads(content)
+            parsed = json.loads(data["choices"][0]["message"].get("content") or "{}")
+        except json.JSONDecodeError:
+            parsed = {}
+        return (parsed if isinstance(parsed, dict) else {}), data.get("usage", {})
+
+    return chat
+
+
+def groq_complete(model: str, api_key: str, endpoint: str, extra: dict[str, Any]) -> Complete:
+    """A `Complete` that sends slot items to the teacher with `TEACHER_PROMPT`."""
+    chat = json_chat(model, api_key, endpoint, extra)
+
+    def complete(items: list[dict[str, Any]]) -> tuple[dict[str, str], dict[str, Any]]:
+        parsed, usage = chat(TEACHER_PROMPT, json.dumps(items, ensure_ascii=False))
+        try:
             texts = {str(x["id"]): str(x["text"]) for x in parsed.get("items", [])}
-        except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        except (KeyError, TypeError, AttributeError):
             texts = {}
-        return texts, data.get("usage", {})
+        return texts, usage
 
     return complete
 

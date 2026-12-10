@@ -1,6 +1,29 @@
 # SFT data plan (Phase 4.2, for approval)
 
-Status: **proposed 2026-12-10, waiting for Rohan's approval.** Nothing beyond the measurement probe has been generated with the teacher.
+Status: **approved by Rohan on 2026-12-10.** He chose option A (4,000 single-turn, 1,000 multi-turn), approved expanding the content pools with the teacher, and kept the xLAM ablation, which needs a Hugging Face account.
+
+## Progress
+
+**2026-12-10**
+
+1. **Content pools** (`data/train/pools.json`): 298 tasks, 183 events, 62 notes and 68 note requests, from 40 teacher requests. The file's `meta` counts every rejection.
+   - **Test overlap:** 10 generated items occurred in test-case text and were dropped.
+   - **Shape problems:** items were dropped for date or time words in task and event names (21), and for note titles not built from the note's facts (34). The prompt was then fixed, and 54 more note requests were generated.
+   - **Hand-written pools:** the same test-text check flagged 6 of the hand-written items as occurring in test cases ("renew the parking permit", "Book club", "Vendor demo", "Security training", "Garden plan", the cabin wifi note). They were replaced, and a test keeps every pool clear of test text.
+   - **Task titles:** generated tasks now use the user's own phrase as the title. The teacher's short titles read like telegrams ("Buy gifts parents").
+2. **Judge gate 1 failed** (`results/phase4/judge_gate1/`): 84% pass [76, 91] on 100 of the first 250 teacher-worded examples. Reading the 16 failures found:
+   - **A real bug.** Several scenarios acted on task or event IDs that were neither on screen nor in an earlier tool result. For example, "I finished write release notes" went straight to `complete_task(tk_…)` on a week view that shows no tasks. Training on that would teach inventing IDs.
+     - Replay now checks ID visibility, the same check the test cases have.
+     - Affected scenarios either put the item on screen or look it up first (`list_tasks` / `list_events`). The "already done" scenario now looks the task up and says it is done, instead of calling a failing `complete_task`.
+   - **Judge errors.** The judge could not see the screen's items, the selected item or the time zone. It treated cut single-turn examples as unfinished and counted short titles as unfaithful. The transcript now shows the screen and adds weekdays to dates, and the rubric explains cuts and titles.
+   - **One ambiguity.** "Friday tasks?" for a `due_before` filter. The message must now keep "by Friday".
+3. **Skeletons rebuilt** with these fixes: `data/train/skeletons.jsonl`, 5,000 examples, all passing replay. Statistics are in `results/phase4/skeleton_stats_final.json`, and rejected attempts in `results/phase4/skeleton_rejections_final.json`.
+4. **Automation:** the daily scheduled task now runs `python -m toolsmith.data.daily` after the baselines:
+   - the teacher rewords the first 250 skeletons;
+   - the judge re-runs the gate on 100 of them (gate 2);
+   - only if at least 90% pass does the teacher continue through all 5,000.
+   
+   A failed gate stops generation and exits with code 3, waiting for a human look.
 
 ## How examples are made
 

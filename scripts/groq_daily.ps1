@@ -1,4 +1,4 @@
-# Daily run of the Groq API baselines (Phase 3), started by Windows Task Scheduler
+# Daily run of the Groq API baselines (Phase 3) and the SFT-data teacher (Phase 4), started by Windows Task Scheduler
 # (task "Toolsmith Groq baseline"). Each model resumes where its last run stopped and quits when
 # its daily token quota is used up (Groq's quotas are per model, so the models do not compete).
 # The models run one after another because they share the CPU simulated user on port 8081.
@@ -33,6 +33,18 @@ foreach ($m in $Models) {
     # 0 = every stage done; 2 = stopped at the daily quota (resume tomorrow).
     if ($code -ne 0) { $allDone = $false }
 }
+
+# Phase 4 SFT data: teacher rewording with the judge gate (toolsmith/data/daily.py). The teacher
+# (gpt-oss-20b) has its own Groq quota. Exit 0 = all examples done, 2 = quota (resume tomorrow),
+# 3 = the judge gate failed (needs a human look; the log says why).
+$LogDir = Join-Path $Repo "results\phase4\daily_logs"
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+$Log = Join-Path $LogDir ("{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
+"started $(Get-Date -Format o)" | Out-File -FilePath $Log -Encoding utf8
+cmd /c "`"$py`" -u -m toolsmith.data.daily >> `"$Log`" 2>&1"
+$code = $LASTEXITCODE
+"finished $(Get-Date -Format o) exit $code" | Out-File -FilePath $Log -Append -Encoding utf8
+if ($code -ne 0) { $allDone = $false }
 
 if ($allDone) {
     Disable-ScheduledTask -TaskName "Toolsmith Groq baseline" | Out-Null

@@ -25,7 +25,7 @@ from collections import Counter
 from pathlib import Path
 
 from toolsmith.data.bench import SEED_RANGES
-from toolsmith.data.scenarios import PERSONAS, SCENARIOS, Meta, Traj
+from toolsmith.data.scenarios import PERSONAS, SCENARIOS, Meta, Traj, load_pools
 from toolsmith.data.sft import SFTExample, replay
 from toolsmith.sim.sample import sample_state
 
@@ -79,6 +79,7 @@ def generate(n_single: int, n_multi: int, seed: int) -> tuple[list[SFTExample], 
     out: list[SFTExample] = []
     rejected: Counter[str] = Counter()
     plan = ["multi"] * n_multi + ["single"] * n_single
+    rng.shuffle(plan)  # mixed order, so any prefix (a day's teacher run, a judge sample) is too
     for kind in plan:
         for _ in range(50):
             name = rng.choices(names, weights)[0]
@@ -118,10 +119,22 @@ def main() -> None:
     sk.add_argument("--n-multi", type=int, required=True)
     sk.add_argument("--seed", type=int, default=3407)
     sk.add_argument("--out", type=Path, required=True)
+    sk.add_argument(
+        "--pools",
+        type=Path,
+        default=Path("data/train/pools.json"),
+        help="teacher-generated content pools, added to the hand-written ones",
+    )
     st = sub.add_parser("stats", help="counts by kind, scenario, tag and trained tool")
     st.add_argument("path", type=Path)
     args = p.parse_args()
     if args.cmd == "skeletons":
+        if args.pools and args.pools.exists():
+            pools = load_pools(args.pools)
+            print(
+                f"pools: {len(pools.tasks)} tasks, {len(pools.events)} events, "
+                f"{len(pools.notes)} notes, {len(pools.note_requests)} note requests"
+            )
         examples, rejected = generate(args.n_single, args.n_multi, args.seed)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("w", encoding="utf-8", newline="\n") as f:

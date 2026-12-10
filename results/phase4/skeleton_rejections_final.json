@@ -1,0 +1,16 @@
+{
+ "rejected_attempts": {
+  "schedule_meeting: not applicable to the sampled state": 120,
+  "free_slots: not applicable to the sampled state": 61,
+  "no_call: not applicable to the sampled state": 50,
+  "create_event: not applicable to the sampled state": 32,
+  "clarify_time: not applicable to the sampled state": 18,
+  "already_done: not applicable to the sampled state": 18,
+  "update_event_on_screen: not applicable to the sampled state": 15,
+  "injection: not applicable to the sampled state": 6,
+  "cancel_event: not applicable to the sampled state": 3,
+  "invite_existing: not applicable to the sampled state": 2,
+  "event_conflict: not applicable to the sampled state": 1,
+  "update_task: not applicable to the sampled state": 1
+ }
+}

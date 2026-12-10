@@ -1,0 +1,22 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "source": "data\\train\\sft.jsonl",
+ "pool": 248,
+ "seed": 3407,
+ "judged": 100,
+ "missing": 0,
+ "pass_rate": {
+  "estimate": 0.84,
+  "ci95_low": 0.76,
+  "ci95_high": 0.91
+ },
+ "natural": 0,
+ "faithful": 14,
+ "consistent": 6,
+ "gate_90_percent": false,
+ "usage": {
+  "requests": 20,
+  "prompt_tokens": 20689,
+  "completion_tokens": 10183
+ }
+}

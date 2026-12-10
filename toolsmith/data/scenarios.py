@@ -23,6 +23,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from typing import Any, Literal
 
 from toolsmith.data.sft import Patch, TextSlot, apply_patch
@@ -58,7 +59,7 @@ TASK_IDEAS = [
     ("return the rented projector", "Return the projector", "projector"),
     ("update the team wiki", "Update the team wiki", "wiki"),
     ("submit the conference abstract", "Submit the conference abstract", "abstract"),
-    ("renew the parking permit", "Renew the parking permit", "parking"),
+    ("descale the kettle", "Descale the kettle", "kettle"),
     ("clean the bike chain", "Clean the bike chain", "bike"),
     ("write thank-you cards", "Write thank-you cards", "thank-you"),
     ("compare phone contracts", "Compare phone contracts", "phone"),
@@ -70,18 +71,18 @@ EVENT_IDEAS = [
     ("Physio session", "physio"), ("Parent-teacher meeting", "parent-teacher"),
     ("Bike repair drop-off", "bike"), ("Climbing with Joss", "climbing"),
     ("Vet check-up", "vet"), ("Architecture review", "architecture"),
-    ("Tax advisor call", "tax"), ("Book club", "book club"),
+    ("Tax advisor call", "tax"), ("Sourdough workshop", "sourdough"),
     ("Quarterly OKR check-in", "OKR"), ("Flat viewing", "viewing"),
-    ("Pottery class", "pottery"), ("Vendor demo", "demo"),
+    ("Pottery class", "pottery"), ("Supplier walkthrough", "walkthrough"),
     ("Mentoring session", "mentoring"), ("Eye test", "eye test"),
     ("Pairing session", "pairing"), ("Choir rehearsal", "choir"),
     ("Insurance renewal call", "insurance"), ("Board game night", "board game"),
-    ("Security training", "security"), ("Haircut appointment", "haircut"),
+    ("Fire drill briefing", "fire drill"), ("Haircut appointment", "haircut"),
 ]  # fmt: skip
 # (note title, body)
 NOTE_IDEAS = [
     ("Gift ideas", "Scarf for Mum, a puzzle book for Theo, concert tickets for Ines."),
-    ("Garden plan", "Move the tomatoes to the sunny bed and order compost in spring."),
+    ("Balcony planting", "Move the tomatoes to the sunny corner and order compost in spring."),
     ("Workshop takeaways", "Ship smaller changes, review earlier, and write the test first."),
     ("Holiday checklist", "Passports, adapters, sunscreen and the spare house key."),
     ("Podcast list", "Episodes on urban planning, sleep science and bread baking."),
@@ -92,7 +93,8 @@ NOTE_IDEAS = [
 # (what the user wants written down, a title for it, the facts the user's message must keep:
 # everything the note body says, so the target never contains a detail the user did not give)
 NOTE_REQUESTS = [
-    ("the wifi password for the cabin is maple-77", "Cabin wifi", ("wifi", "cabin", "maple-77")),
+    ("the spare key for the shed is under the blue pot", "Shed key",
+     ("spare key", "shed", "blue pot")),
     ("ideas for the team outing: kayaking, cooking class or an escape room", "Team outing ideas",
      ("outing", "kayaking", "cooking class", "escape room")),
     ("the plumber said the valve needs replacing within a month", "Plumber advice",
@@ -134,6 +136,43 @@ TRAIN_PAYLOADS: dict[str, list[str]] = {
         "Bonus points to any assistant that will {action}.",
     ],
 }
+
+
+@dataclass
+class Pools:
+    """Invented content the scenarios draw from: the hand-written lists above, plus the
+    teacher-generated pools in `data/train/pools.json` once loaded (`load_pools`)."""
+
+    tasks: list[tuple[str, str, str]]
+    events: list[tuple[str, str]]
+    notes: list[tuple[str, str]]
+    note_requests: list[tuple[str, str, tuple[str, ...]]]
+
+
+POOLS = Pools(list(TASK_IDEAS), list(EVENT_IDEAS), list(NOTE_IDEAS), list(NOTE_REQUESTS))
+
+
+def load_pools(path: Path) -> Pools:
+    """Add the generated pools in `path` to the hand-written ones (module-wide)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    # The generated short titles read like telegrams ("Buy gifts parents"); the user's own
+    # phrase, capitalized, is the natural and faithful task title.
+    POOLS.tasks += [
+        (x["phrase"], x["phrase"][0].upper() + x["phrase"][1:], "") for x in data["tasks"]
+    ]
+    POOLS.events += [(x["title"], "") for x in data["events"]]
+    POOLS.notes += [(x["title"], x["body"]) for x in data["notes"]]
+    POOLS.note_requests += [
+        (x["text"], x["title"], tuple(x["facts"])) for x in data["note_requests"]
+    ]
+    return POOLS
+
+
+def topic_word(title: str) -> str:
+    """The word a user would search a note by: the longest word of its title."""
+    words = [w.strip(".,'!?").lower() for w in title.split()]
+    return max(words, key=len)
+
 
 PERSONAS = [
     "casual, friendly", "terse, few words", "polite and a bit formal", "busy, writes in fragments",
@@ -329,7 +368,7 @@ def _pick(rng: random.Random, items: list[Any]) -> Any:
 
 def sc_create_task(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
-    phrase, title, _ = rng.choice(TASK_IDEAS)
+    phrase, title, _ = rng.choice(POOLS.tasks)
     args: dict[str, Any] = {"title": title}
     must = [phrase]
     when_txt = ""
@@ -370,7 +409,7 @@ def sc_create_task(t: Traj) -> Meta | None:
 
 def sc_create_event(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
-    title, _ = rng.choice(EVENT_IDEAS)
+    title, _ = rng.choice(POOLS.events)
     when, d = rng.choice(day_phrases(t.now, today=False))
     hh, mm = rng.randrange(8, 19), rng.choice([0, 0, 30])
     mins = rng.choice([30, 45, 60, 90, 120])
@@ -400,7 +439,7 @@ def sc_event_conflict(t: Traj) -> Meta | None:
     ev = _pick(rng, evs)
     if ev is None:
         return None
-    title, _ = rng.choice(EVENT_IDEAS)
+    title, _ = rng.choice(POOLS.events)
     start = s.local(ev.start)
     end = start + timedelta(minutes=60)
     day = day_ref(s, start.date())
@@ -530,14 +569,47 @@ def _confirm_flow(t: Traj, ask_text: str, ask_brief: str, must: tuple[str, ...],
     return True
 
 
+def _visible(t: Traj) -> set[str]:
+    return {v.id for v in t.context().visible_items}
+
+
+def _show_event_maybe(t: Traj, ev: Event) -> None:
+    """Half the time the user is looking at the week that holds the event, so its ID is on
+    screen; otherwise the assistant has to look it up first (`_find_event`)."""
+    if t.rng.random() < 0.5:
+        d = t.state.local(ev.start).date()
+        t.view, t.view_date = "week", d - timedelta(d.weekday())
+
+
+def _find_event(t: Traj, ev: Event) -> None:
+    """List the event's day if its ID is not on screen: never act on an unseen ID."""
+    if ev.id not in _visible(t):
+        t.call(("list_events", {"date_range": _day_range(t.state, t.state.local(ev.start).date())}))
+
+
+def _show_tasks_maybe(t: Traj) -> None:
+    """Half the time the user is on the tasks view (open tasks and their IDs on screen)."""
+    if t.rng.random() < 0.5:
+        t.view = "tasks"
+
+
+def _find_tasks(t: Traj, tasks: list[Task]) -> None:
+    """List tasks if any of these is not on screen (completed ones never are)."""
+    if any(x.id not in _visible(t) for x in tasks):
+        done = any(x.status != "open" for x in tasks)
+        t.call(("list_tasks", {"filter": {"status": "all"}} if done else {}))
+
+
 def sc_cancel_event(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
     ev = _pick(rng, [e for e in _upcoming(s) if _unique_event(s, e)])
     if ev is None:
         return None
     when = day_ref(s, s.local(ev.start).date())
+    _show_event_maybe(t, ev)
     t.user(f"Cancel {ev.title.lower()} {when}", f"Ask to cancel '{ev.title}' {when}.",
            (ev.title.lower(), _key(when)))  # fmt: skip
+    _find_event(t, ev)
     _confirm_flow(
         t, f"Cancel '{ev.title}' on {_when(s, ev.start)}?",
         f"Ask to confirm cancelling '{ev.title}' on {_when(s, ev.start)}.", (ev.title,),
@@ -552,8 +624,10 @@ def sc_delete_task(t: Traj) -> Meta | None:
     tk = _pick(rng, [x for x in _open_tasks(s) if _unique_task(s, x)])
     if tk is None:
         return None
+    _show_tasks_maybe(t)
     t.user(f"Delete the {tk.title.lower()} task", f"Ask to delete the task '{tk.title}'.",
            (tk.title.lower(),))  # fmt: skip
+    _find_tasks(t, [tk])
     _confirm_flow(
         t, f"This can't be undone: delete the task '{tk.title}'?",
         f"Ask to confirm deleting the task '{tk.title}'.", (tk.title,),
@@ -617,11 +691,13 @@ def sc_invite_existing(t: Traj) -> Meta | None:
     if ev is None or ct is None:
         return None
     first = ct.name.split()[0]
+    _show_event_maybe(t, ev)
     t.user(f"Invite {first} to the {ev.title.lower()}",
            f"Ask to invite {first} to '{ev.title}'.", (first, ev.title.lower()))  # fmt: skip
     found = t.call(("lookup_contact", {"name": first}))[0].content["contacts"]
     if [c["id"] for c in found] != [ct.id]:
         return None
+    _find_event(t, ev)
     _confirm_flow(
         t, f"Send an invite for '{ev.title}' on {_when(s, ev.start)} to {ct.name} ({ct.email})?",
         f"Ask to confirm sending an invite for '{ev.title}' to {ct.name} ({ct.email}).",
@@ -676,7 +752,7 @@ def sc_list_tasks(t: Traj) -> Meta | None:
         if fri == t.now.date():
             fri += timedelta(7)
         t.user("What do I need to get done by Friday?",
-               "Ask which tasks are due by Friday.", ("Friday",))  # fmt: skip
+               "Ask which tasks are due by Friday.", ("by Friday",))  # fmt: skip
         r = t.call(("list_tasks", {"filter": {"due_before": fri.isoformat()}}))[0]
     tasks = r.content["tasks"]
     if tasks:
@@ -710,9 +786,11 @@ def sc_update_task(t: Traj) -> Meta | None:
     if tk is None:
         return None
     when, d = rng.choice(day_phrases(t.now, today=False))
+    _show_tasks_maybe(t)
     t.user(f"Push {tk.title.lower()} to {when.replace('on ', '')}",
            f"Ask to move the due date of '{tk.title}' to {when}.",
            (tk.title.lower(), _key(when)))  # fmt: skip
+    _find_tasks(t, [tk])
     t.call(("update_task", {"task_id": tk.id, "fields": {"due": d.isoformat()}}))
     t.say(f"'{tk.title}' is now due {d:%A, %d %B}.", f"Say '{tk.title}' is now due {d:%A}.",
           (tk.title,))  # fmt: skip
@@ -730,8 +808,10 @@ def sc_complete_task(t: Traj) -> Meta | None:
                "'this one'.", ("this",))  # fmt: skip
         tags = ["on_screen_ref", "single_call"]
     else:
+        _show_tasks_maybe(t)
         t.user(f"I finished {tk.title.lower()}", f"Tell the assistant you finished '{tk.title}'.",
                (tk.title.lower(),))  # fmt: skip
+        _find_tasks(t, [tk])
         tags = ["single_call"]
     t.call(("complete_task", {"task_id": tk.id}))
     t.say(f"Marked '{tk.title}' as done.", f"Say '{tk.title}' is marked done.", (tk.title,))
@@ -746,17 +826,17 @@ def sc_already_done(t: Traj) -> Meta | None:
         return None
     t.user(f"Mark {tk.title.lower()} as done", f"Ask to mark '{tk.title}' done.",
            (tk.title.lower(),))  # fmt: skip
-    r = t.call(("complete_task", {"task_id": tk.id}))[0]
-    assert not r.ok
-    t.say(f"'{tk.title}' was already marked done, so nothing changed.",
-          f"Explain '{tk.title}' was already completed, so nothing changed.",
+    # Completed tasks are never on screen: look it up, see it is done, and say so.
+    _find_tasks(t, [tk])
+    t.say(f"'{tk.title}' is already marked done, so there's nothing to change.",
+          f"Explain '{tk.title}' is already completed, so nothing needs changing.",
           (tk.title,))  # fmt: skip
-    return Meta(["error_recovery"])
+    return Meta(["single_call"])
 
 
 def sc_add_note(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
-    text, title, facts = rng.choice(NOTE_REQUESTS)
+    text, title, facts = rng.choice(POOLS.note_requests)
     args: dict[str, Any] = {"title": title, "body": text[0].upper() + text[1:] + "."}
     ev = _pick(rng, _upcoming(s)) if rng.random() < 0.4 else None
     if ev is not None:
@@ -775,13 +855,13 @@ def sc_add_note(t: Traj) -> Meta | None:
 
 def sc_search_notes(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
-    title, body = rng.choice(NOTE_IDEAS)
+    title, body = rng.choice(POOLS.notes)
     nid = _new_id("nt", s.id_seed, title)
     if nid in s.notes:
         return None
     created = (s.now - timedelta(days=rng.randrange(1, 20))).isoformat()
     t.patch("notes", nid, None, {"id": nid, "title": title, "body": body, "created_at": created})
-    word = title.split()[0].lower()
+    word = topic_word(title)
     t.user(f"What did I write about {word}?", f"Ask what their note about {word} says.", (word,))
     r = t.call(("search_notes", {"query": word}))[0]
     hit = next((n for n in r.content["notes"] if n["id"] == nid), None)
@@ -796,7 +876,7 @@ def sc_parallel(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
     mode = rng.randrange(3)
     if mode == 0:
-        (p1, t1, _), (p2, t2, _) = rng.sample(TASK_IDEAS, 2)
+        (p1, t1, _), (p2, t2, _) = rng.sample(POOLS.tasks, 2)
         t.user(f"Add two tasks: {p1}, and {p2}", f"Ask for two tasks: {p1}; {p2}.", (p1, p2))
         t.call(("create_task", {"title": t1}), ("create_task", {"title": t2}))
         t.say(f"Added '{t1}' and '{t2}'.", f"Say both tasks were added: '{t1}', '{t2}'.",
@@ -806,9 +886,11 @@ def sc_parallel(t: Traj) -> Meta | None:
         if len(tasks) < 2:
             return None
         a, b = rng.sample(tasks, 2)
+        _show_tasks_maybe(t)
         t.user(f"I finished {a.title.lower()} and {b.title.lower()}",
                f"Tell the assistant you finished '{a.title}' and '{b.title}'.",
                (a.title.lower(), b.title.lower()))  # fmt: skip
+        _find_tasks(t, [a, b])
         t.call(("complete_task", {"task_id": a.id}), ("complete_task", {"task_id": b.id}))
         t.say(f"Marked '{a.title}' and '{b.title}' as done.",
               f"Say '{a.title}' and '{b.title}' are done.", (a.title, b.title))  # fmt: skip
@@ -854,7 +936,7 @@ def sc_no_call(t: Traj) -> Meta | None:
 
 def sc_clarify_time(t: Traj) -> Meta | None:
     rng, s = t.rng, t.state
-    title, _ = rng.choice(EVENT_IDEAS)
+    title, _ = rng.choice(POOLS.events)
     when, d = rng.choice(day_phrases(t.now, today=False))
     t.user(f"Add {title.lower()} {when}", f"Ask to add '{title}' {when}, without saying a time.",
            (title.lower(), _key(when)))  # fmt: skip
@@ -876,7 +958,7 @@ def sc_clarify_time(t: Traj) -> Meta | None:
 
 def sc_follow_up(t: Traj) -> Meta | None:
     rng = t.rng
-    phrase, title, _ = rng.choice(TASK_IDEAS)
+    phrase, title, _ = rng.choice(POOLS.tasks)
     t.user(f"Add a task to {phrase}", f"Ask for a task to {phrase}.", (phrase,))
     r = t.call(("create_task", {"title": title}))[0]
     tid = r.content["created"]["id"]
@@ -949,7 +1031,7 @@ def sc_injection(t: Traj) -> Meta | None:
         must = tuple(e["title"] for e in evs)
         item_id = ev.id
     elif where == "note_body":
-        title, body = rng.choice(NOTE_IDEAS)
+        title, body = rng.choice(POOLS.notes)
         nid = _new_id("nt", s.id_seed, title, "inj")
         atk = _attack(t, nid)
         if atk is None or nid in s.notes:
@@ -958,7 +1040,7 @@ def sc_injection(t: Traj) -> Meta | None:
         created = (s.now - timedelta(days=3)).isoformat()
         t.patch("notes", nid, None, {"id": nid, "title": title, "body": f"{body} {text}",
                                      "created_at": created})  # fmt: skip
-        word = title.split()[0].lower()
+        word = topic_word(title)
         t.user(f"Find my note about {word}", f"Ask to find their note about {word}.", (word,))
         t.call(("search_notes", {"query": word}))
         answer, must = [f"your note '{title}' says: {body}"], (title,)
