@@ -45,3 +45,12 @@ def test_tables_from_cli_runs_and_bfcl(tmp_path: Path) -> None:
     assert "| mock-model | test | 5 |" in text and "| mock-model | dev | 5 |" in text
     assert "Track A test, accuracy by primary behavior" in text
     assert "| mock-model | 75.0 [" in text
+    cases = [json.loads(line) for line in data.read_text().splitlines()]
+    n_single = sum(1 for c in cases if len(c["expected"]["calls"]) <= 1)
+    assert f"(n={n_single})" in text  # the ≤ 1-call column counts only those cases
+    assert "Notes" not in text
+
+    (root / "mock-model" / "NOTES.md").write_text("Host returns one call per turn.")
+    text = build(root)
+    assert "| mock-model † | test | 5 |" in text
+    assert "† **mock-model:** Host returns one call per turn." in text

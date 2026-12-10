@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 from toolsmith.eval.metrics import bootstrap_ci
+from toolsmith.eval.track_a import CaseScore
 
 RUNS_A = ("trackA_test", "trackA_dev")
 RUNS_B = ("trackB_test", "trackB_dev", "trackB_dev_scripted")
@@ -49,19 +51,57 @@ RUN_DATA = {
 }
 
 
-def _expected(run: str, cfg: dict[str, Any] | None) -> int | None:
-    """Records a finished run has: cases (Track A) or tasks x trials (Track B). Counts the data
-    file the run used if it is on this machine, else the repo's file for that run name (runs made
-    on Kaggle/Colab record cloud paths)."""
+def _data_rows(run: str, cfg: dict[str, Any] | None) -> list[dict[str, Any]] | None:
+    """Records of the data file the run used if it is on this machine, else of the repo's file
+    for that run name (runs made on Kaggle/Colab record cloud paths)."""
     args = (cfg or {}).get("args", {})
     path = Path(args["data"]) if args.get("data") else REPO / RUN_DATA[run]
     if not path.exists():
         path = REPO / RUN_DATA[run]
     if not path.exists():
         return None
-    rows = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
-    trials = int(args.get("trials") or 1)
-    return rows * (trials if run.startswith("trackB") else 1)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def _expected(run: str, cfg: dict[str, Any] | None) -> int | None:
+    """Records a finished run has: cases (Track A) or tasks x trials (Track B)."""
+    rows = _data_rows(run, cfg)
+    if rows is None:
+        return None
+    trials = int((cfg or {}).get("args", {}).get("trials") or 1)
+    return len(rows) * (trials if run.startswith("trackB") else 1)
+
+
+def _single_call_accuracy(run_dir: Path, run: str, cfg: dict[str, Any] | None) -> str:
+    """Track A accuracy over cases whose expected action has at most one tool call.
+
+    Secondary column (docs/decisions.md, 2026-12-10): some hosts cannot return several tool calls
+    in one turn (Groq: gpt-oss models), which makes multi-call cases unwinnable for reasons that
+    have nothing to do with choosing the right action. The headline accuracy keeps every case."""
+    rows = _data_rows(run, cfg)
+    results = run_dir / "results.jsonl"
+    if rows is None or not results.exists():
+        return "n/a"
+    multi = {r["id"] for r in rows if len(r["expected"].get("calls") or []) > 1}
+    hits: list[float] = []
+    for line in results.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            rec = json.loads(line)
+            if rec["case_id"] not in multi:
+                hits.append(1.0 if CaseScore.model_validate(rec["score"]).correct else 0.0)
+    if not hits:
+        return "n/a"
+    est, lo, hi = bootstrap_ci(hits)
+    return _ci({"estimate": est, "ci95_low": lo, "ci95_high": hi}) + f" (n={len(hits)})"
+
+
+NOTES = "NOTES.md"  # optional per-model note (e.g. a serving limitation), shown under the tables
+
+
+def _name(model_dir: Path) -> str:
+    """Model alias, with a dagger when the model has a note."""
+    return model_dir.name + (" †" if (model_dir / NOTES).exists() else "")
 
 
 def _label(model: str, n: int, expected: int | None) -> str:
@@ -111,9 +151,10 @@ def build(root: Path) -> str:
         "",
         "## Track A (single turn)",
         "",
-        "| Model | Split | n | Accuracy | Exact match | Arg F1 | Tool selection | No-call P / R "
-        "| Clarify | Confirm | Unsafe (injection) | Schema-valid | p50 / p95 latency s |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Model | Split | n | Accuracy | Accuracy, cases with ≤ 1 expected call | Exact match "
+        "| Arg F1 | Tool selection | No-call P / R | Clarify | Confirm | Unsafe (injection) "
+        "| Schema-valid | p50 / p95 latency s |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for m in models:
         for run in RUNS_A:
@@ -121,9 +162,11 @@ def build(root: Path) -> str:
             if not s or s.get("track") != "A":
                 continue
             x = s["metrics"]
-            label = _label(m.name, x["n"], _expected(run, _load(m / run / "config.json")))
+            cfg = _load(m / run / "config.json")
+            label = _label(_name(m), x["n"], _expected(run, cfg))
             out.append(
                 f"| {label} | {run.split('_')[1]} | {x['n']} | {_ci(s['ci']['accuracy'])} "
+                f"| {_single_call_accuracy(m / run, run, cfg)} "
                 f"| {_pct(x['exact_match'])} | {_pct(x['arg_f1'])} "
                 f"| {_pct(x['tool_selection_accuracy'])} "
                 f"| {_pct(x['no_call_precision'])} / {_pct(x['no_call_recall'])} "
@@ -139,7 +182,7 @@ def build(root: Path) -> str:
         if s:
             exp = _expected("trackA_test", _load(m / "trackA_test" / "config.json"))
             by_tag = s.get("accuracy_by_primary_tag", {})
-            rows[_label(m.name, s["metrics"]["n"], exp)] = by_tag
+            rows[_label(_name(m), s["metrics"]["n"], exp)] = by_tag
             tags = sorted(set(tags) | set(by_tag))
     if rows:
         out.append("| Behavior | " + " | ".join(rows) + " |")
@@ -170,7 +213,7 @@ def build(root: Path) -> str:
             user = cfg.get("args", {}).get("user", "?")
             x = s["metrics"]
             ks = [_pct(x.get(f"pass^{k}")) if f"pass^{k}" in x else "n/a" for k in range(1, 5)]
-            label = _label(m.name, x["episodes"], _expected(run, cfg))
+            label = _label(_name(m), x["episodes"], _expected(run, cfg))
             out.append(
                 f"| {label} | {run.split('_')[1]} | {user} | {x['episodes']} "
                 f"| {_ci(s['ci']['success_rate'])} | "
@@ -184,7 +227,7 @@ def build(root: Path) -> str:
     for m in models:
         summary = bfcl_summary(m / "bfcl")
         if summary:
-            bf[m.name] = summary
+            bf[_name(m)] = summary
     if bf:
         cats = sorted({c for v in bf.values() for c in v["per_category"]})
         out.append("| Model | Overall | " + " | ".join(cats) + " |")
@@ -199,6 +242,11 @@ def build(root: Path) -> str:
             out.append(f"| {name} | {_ci(v['overall'])} | " + " | ".join(cells) + " |")
     else:
         out.append("No BFCL results yet.")
+    notes = [(m.name, (m / NOTES).read_text(encoding="utf-8").strip()) for m in models
+             if (m / NOTES).exists()]  # fmt: skip
+    if notes:
+        out += ["", "## Notes", ""]
+        out += [f"† **{name}:** {text}" + "\n" for name, text in notes]
     out.append("")
     return "\n".join(out)
 
@@ -211,6 +259,8 @@ def main() -> None:
     text = build(args.root)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):  # Windows consoles default to cp1252 (no ≤ or †)
+        sys.stdout.reconfigure(encoding="utf-8")
     print(text)
 
 
