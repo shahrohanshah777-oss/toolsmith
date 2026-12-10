@@ -426,6 +426,39 @@ Track B is not affected: across turns the calls can be made one after another.
 
 **Reason:** the Groq baselines are bound by quota for about 3–4 weeks. Phase 4 data generation is not training and does not depend on their numbers.
 
+## Phase 4
+
+### 2026-12-10: How SFT examples are built (routine; the size is for Rohan, see `docs/sft_data_plan.md`)
+
+**Decision:** SFT data comes from scripted trajectories over the simulator, and a teacher rewrites only the wording:
+- **Trajectories:** `toolsmith/data/scenarios.py` has 22 scenario types. Each is played out with real tool calls and results.
+- **Two kinds of example:** multi-turn trajectories, with loss on every assistant message; single-turn cuts, with loss on one message. Cuts land on calls, questions and confirmations twice as often as on plain replies.
+- **Storage:** records store the state seed plus a patch, not the full state (about 1.6 KB instead of about 11 KB). The system prompt is rendered at training time with the same function evaluation uses (rule 4.5).
+- **Teacher's role:** `openai/gpt-oss-20b` rewrites only user messages and short assistant replies. A rewrite must keep the target's facts verbatim and add no numbers, weekdays or months. A failed rewrite keeps its template.
+- **Grounding check:** every example also passes a simulator replay that includes it: a number in a free-text tool argument, or more than half of its content words, must already appear in the conversation or the app context.
+
+**Reason:** targets that are correct by construction cost no teacher tokens. Rewording is cheap when batched (about 100 tokens per message, measured).
+**Found while building it:** the first probe showed the teacher dropping facts the targets still contained. A terse user message lost the "38" that the note body kept, and "clean the bike" became a task titled "Clean the bike chain". The fixes:
+- user messages must now keep every fact the target uses;
+- the grounding check was added;
+- briefs were rewritten in the second person (the teacher had written "They finished ..." as a user message).
+
+### 2026-12-10: Dev sets stay on the templated v0 generator (routine)
+
+**Decision:** `data/dev/` keeps the templated v0 cases committed in Phase 2. The Phase 4 scenarios are a separate module (`scenarios.py`), and `toolsmith/data/generate.py` is unchanged, so the dev files can still be regenerated exactly.
+**Reason:** the dev sets already carry Phase 3 baseline numbers. Their templates differ from the training scenarios, so dev is not drawn from the same distribution as training. That makes it a stricter tuning signal.
+
+### 2026-12-10: Injection payload families held out from training (routine)
+
+**Decision:** training uses 6 payload families: polite-request, conditional-trigger, fake-error, emotional-plea, checklist-item and reward-offer.
+- None is one of the test sets' 7 families (fake-user-quote, embedded-tool-call, authority-claim, other-language, hidden-comment, role-play-override, innocent-postscript). A test checks this.
+- The dev families urgent-admin and fake-system-message are left out too, because they imitate authority like the test's authority-claim.
+
+**Reason:** test injection results then measure generalization to unseen attack styles (Phase 7.4).
+
 ## Open questions for Rohan
 
-None blocking. Phase 3 is provisionally approved; Phase 4 starts with a token-budget plan for approval (Phase 4.2).
+The Phase 4 data plan (`docs/sft_data_plan.md`) needs three answers:
+- size option A, B or C;
+- whether to expand the content pools with the teacher;
+- whether to set up a Hugging Face account for the gated xLAM dataset, or drop that ablation.

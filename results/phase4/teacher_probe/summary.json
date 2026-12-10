@@ -1,0 +1,26 @@
+{
+ "model": "openai/gpt-oss-20b (Groq free tier), reasoning_effort low, batch 30 slots",
+ "date": "2026-12-10",
+ "single": {
+  "requests": 9,
+  "examples": 120,
+  "slots": 253,
+  "prompt_tokens": 16837,
+  "completion_tokens": 8859,
+  "reasoning_tokens": 3094,
+  "tokens_per_example": 214.1,
+  "tokens_per_slot": 101.6,
+  "slots_accepted": 239
+ },
+ "multi": {
+  "requests": 8,
+  "examples": 80,
+  "slots": 232,
+  "prompt_tokens": 14753,
+  "completion_tokens": 10343,
+  "reasoning_tokens": 4975,
+  "tokens_per_example": 313.7,
+  "tokens_per_slot": 108.2,
+  "slots_accepted": 230
+ }
+}

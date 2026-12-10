@@ -1,0 +1,8 @@
+{"at": "2026-12-10T12:16:11+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 8, "slots": 28, "prompt_tokens": 1779, "completion_tokens": 1661, "reasoning_tokens": 965, "seconds": 2.5}
+{"at": "2026-12-10T12:16:12+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 7, "slots": 28, "prompt_tokens": 1819, "completion_tokens": 650, "reasoning_tokens": 11, "seconds": 1.28}
+{"at": "2026-12-10T12:17:14+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 9, "slots": 28, "prompt_tokens": 1761, "completion_tokens": 1665, "reasoning_tokens": 991, "seconds": 2.38}
+{"at": "2026-12-10T12:17:15+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 11, "slots": 30, "prompt_tokens": 1938, "completion_tokens": 673, "reasoning_tokens": 5, "seconds": 1.33}
+{"at": "2026-12-10T12:18:16+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 11, "slots": 30, "prompt_tokens": 1908, "completion_tokens": 1734, "reasoning_tokens": 1021, "seconds": 2.43}
+{"at": "2026-12-10T12:19:17+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 11, "slots": 28, "prompt_tokens": 1766, "completion_tokens": 617, "reasoning_tokens": 22, "seconds": 1.21}
+{"at": "2026-12-10T12:19:19+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 12, "slots": 30, "prompt_tokens": 1969, "completion_tokens": 1550, "reasoning_tokens": 827, "seconds": 2.38}
+{"at": "2026-12-10T12:20:22+05:30", "source": "teacher:openai/gpt-oss-20b", "examples": 11, "slots": 30, "prompt_tokens": 1813, "completion_tokens": 1793, "reasoning_tokens": 1133, "seconds": 2.4}
