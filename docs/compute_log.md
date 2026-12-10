@@ -21,3 +21,4 @@ Weekly totals:
 |---|---|---|---|---|---|---|---|
 | 2026-12-09 | Groq (free) | gpt-oss-120b, gpt-oss-20b, qwen3.8-27b | key check, limit headers, 3 Track A dev cases (request size) | 6 | ~7,000 | ~650 | 0 |
 | 2026-12-09 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track A test 80/160 (stopped at the daily cap) | 80 | 190,197 | 15,019 | 0 |
+| 2026-12-10 | Groq (free) | qwen3.8-27b | limit headers + parallel-call check; BFCL `--extra-body` check (2 items) | 3 | 1,059 | 180 | 0 |

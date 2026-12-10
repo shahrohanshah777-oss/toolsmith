@@ -58,6 +58,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--per-category", type=int, default=50, help="0 = every test entry")
     p.add_argument("--seed", type=int, default=3407)
     p.add_argument("--temperature", type=float, default=0.001, help="BFCL's default")
+    p.add_argument("--extra-body", default="{}",
+                   help="JSON merged into every request, e.g. '{\"reasoning_effort\": \"none\"}' "
+                        "(the same setting Planner-Bench runs used, rule 4.5)")  # fmt: skip
     p.add_argument("--threads", type=int, default=1)
     p.add_argument("--workdir", type=Path, default=Path(".bfcl_work"))
     p.add_argument("--out", type=Path, default=None, help="default: results/bfcl/<alias>")
@@ -81,6 +84,17 @@ def main(argv: list[str] | None = None) -> None:
     from bfcl_eval.eval_checker.eval_runner import main as evaluation_main
     from bfcl_eval.model_handler.api_inference.openai_completion import OpenAICompletionsHandler
 
+    extra_body: dict[str, Any] = json.loads(args.extra_body)
+
+    class Handler(OpenAICompletionsHandler):  # type: ignore[misc]
+        """BFCL's own handler, plus `extra_body` on every request (passed through BFCL's retry
+        wrapper to `client.chat.completions.create`)."""
+
+        def generate_with_backoff(self, **kwargs: Any) -> Any:
+            if extra_body:
+                kwargs["extra_body"] = {**extra_body, **kwargs.get("extra_body", {})}
+            return super().generate_with_backoff(**kwargs)
+
     key = f"{args.alias}-FC"
     config = mc.ModelConfig(
         model_name=args.model,
@@ -88,7 +102,7 @@ def main(argv: list[str] | None = None) -> None:
         url=args.base_url,
         org="toolsmith",
         license="see model card",
-        model_handler=OpenAICompletionsHandler,
+        model_handler=Handler,
         is_fc_model=True,
         underscore_to_dot=True,
     )
@@ -121,7 +135,7 @@ def main(argv: list[str] | None = None) -> None:
         "alias": args.alias, "model": args.model, "base_url": args.base_url,
         "bfcl_eval_version": _version("bfcl-eval"), "categories": categories,
         "per_category": args.per_category, "seed": args.seed, "temperature": args.temperature,
-        "n_ids": {c: len(v) for c, v in ids.items()},
+        "extra_body": extra_body, "n_ids": {c: len(v) for c, v in ids.items()},
     }  # fmt: skip
     (out / "run.json").write_text(json.dumps(meta, indent=2) + "\n")
     (out / "test_ids.json").write_text(json.dumps(ids, indent=1) + "\n")

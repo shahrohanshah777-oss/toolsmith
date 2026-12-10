@@ -1,0 +1,34 @@
+# Published prices behind the cost ESTIMATES in results/tables/costs.md (CLAUDE.md rule 3.5).
+# Nothing in this project is paid for: these prices only answer "what would this cost if bought".
+# Re-check before quoting; prices change. `python -m toolsmith.report.costs` reads this file.
+
+checked: "2026-12-10"
+
+# Pay-per-token API prices, USD per million tokens, keyed by the model name sent to the API
+# (`args.model` in a run's config.json). No cached-input discount is applied: Groq reported no
+# prompt caching on our requests (docs/free_tier_limits.md).
+api:
+  openai/gpt-oss-120b:
+    provider: Groq
+    input_per_m: 0.33
+    output_per_m: 0.71
+    source: https://console.groq.com/docs/models
+  qwen/qwen3.8-27b:
+    provider: Groq
+    input_per_m: 0.80
+    output_per_m: 4.00
+    source: https://console.groq.com/docs/model/qwen/qwen3.8-27b
+
+# Self-hosted models: the hourly price of the same GPU rented on demand from a public cloud.
+# Google Cloud's GPU price page renders its prices with JavaScript, so the Azure Retail Prices API
+# (official, machine-readable) is used instead: Linux, pay-as-you-go, East US.
+gpu:
+  T4:
+    usd_per_hour: 0.526
+    instance: Azure Standard_NC4as_T4_v3 (1 x T4, 4 vCPU, 28 GB)
+    region: eastus
+    source: "https://prices.azure.com/api/retail/prices?$filter=armSkuName eq 'Standard_NC4as_T4_v3' and armRegionName eq 'eastus' and priceType eq 'Consumption'"
+
+# Which runs are self-hosted, and on what GPU (by model alias = results/baselines/<alias>).
+self_hosted:
+  qwen3.5-2b-base: T4

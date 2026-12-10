@@ -70,6 +70,14 @@ Integrity rules:
 
 Each section is filled in as its phase completes.
 
+### Baselines (before any training)
+The untuned Qwen3.5-2B, served with vLLM on a free Kaggle T4, scored as follows ([`results/tables/baselines.md`](results/tables/baselines.md), 95% CIs):
+- Track A test accuracy: 48.8% [41.2, 56.2].
+- Track B test success: 41.5% [34.5, 48.5], with pass^4 at 38.0%.
+- BFCL sample: 69.2% [63.6, 74.8].
+
+The large reference models on Groq's free tier (gpt-oss-120b, Qwen3.8-27B) are still running, spread over several weeks of daily quota. Their rows fill in as they finish. Estimated costs are in [`results/tables/costs.md`](results/tables/costs.md).
+
 ### Headline: base vs SFT vs SFT+GRPO vs large model
 Not yet measured.
 

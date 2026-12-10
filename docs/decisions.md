@@ -386,6 +386,46 @@ Tested on 2026-12-09 against an exhausted quota: it resumed at Track A case 81, 
 
 **Reason:** Colab reported "No backend with GPU available" on 2026-12-09, and Kaggle access now works. Two GPUs also keep the simulated user from competing with the agent for memory.
 
+### 2026-12-10: gpt-oss-120b on Groq returns one tool call per turn; Track A gets a secondary column (Rohan)
+
+**Finding:** gpt-oss-120b scored 0 of 10 on the Track A test cases that expect several calls in one turn. In every one it made the first call correctly and stopped. Across all 80 replies so far it never returned more than one call. Groq's model table lists "Parallel Tool Use Support?" as "No" for `openai/gpt-oss-120b` and `gpt-oss-20b` (https://console.groq.com/docs/tool-use/overview, checked 2026-12-09). Our requests set nothing that limits calls, and Qwen3.5-2B under vLLM returns two calls in one turn when needed.
+**Decision:**
+- The headline Track A accuracy is unchanged and keeps every case. Every model runs the same protocol, and the spec asks for independent calls in one turn.
+- `results/tables/baselines.md` adds "Accuracy, cases with ≤ 1 expected call" for every model (13 of the 160 test cases expect more than one call).
+- A note on the gpt-oss-120b row (`results/baselines/gpt-oss-120b/NOTES.md`) states the host limitation.
+
+Track B is not affected: across turns the calls can be made one after another.
+**Reason:** without the column, "cannot return parallel calls on this host" and "chooses the wrong action" look the same in one number.
+
+### 2026-12-10: Second large reference model: Qwen3.8-27B on Groq (Rohan)
+
+**Decision:** `qwen/qwen3.8-27b` runs the same Phase 3 stages as gpt-oss-120b, as alias `qwen3.8-27b`. It runs in the same daily task (`scripts/groq_daily.ps1`), after gpt-oss-120b, because both share the CPU simulated user. Groq's quotas are per model, so the two runs don't slow each other.
+- **License:** Apache 2.0 (Hugging Face card for `Qwen/Qwen3.8-27B`, revision `37561816`). The Groq page marks it "Preview".
+- **Thinking off:** `reasoning_effort: "none"`, Groq's documented switch for its instruct mode. This matches the Qwen3.5-2B base model, which runs with thinking off (rule 4.5). gpt-oss-120b cannot turn reasoning off on Groq and runs at its default.
+- **BFCL:** the runner now passes the same `--extra-body` to every BFCL request. A two-item check returned 52 and 63 output tokens, so no thinking happened.
+- **Limits:** a test request on 2026-12-10 showed 1,000 requests/day and 8,000 tokens/min in its headers, and two calls in one turn.
+
+**Reason:** a second reference point that, unlike gpt-oss-120b on Groq, supports parallel calls, and is from the same family as the small model.
+
+### 2026-12-10: How costs are estimated (routine)
+
+**Decision:** `python -m toolsmith.report.costs` writes `results/tables/costs.md` from the run files and `configs/eval/pricing.yaml`, which records prices, the date checked and source URLs.
+- **API models:** measured tokens × Groq's published prices. No caching discount, since none was observed.
+- **Self-hosted models:** the agent's measured request time × the on-demand hourly price of one T4.
+  - Google Cloud's GPU price page builds its prices with JavaScript and could not be read. The price used is Azure's Retail Prices API: Standard_NC4as_T4_v3 (1 × T4), Linux, East US, $0.526/h.
+  - Baselines send one request at a time, so this charges a whole GPU to each request: an **upper bound**. The Phase 8 load test replaces it with a throughput-based figure.
+- **What counts:** only the agent's requests, not the simulated user's.
+- **Per successful task:** cost of all Track B test episodes ÷ the number of successes.
+
+### 2026-12-10: Phase 3 approved provisionally; Phase 4 may start (Rohan)
+
+**Decision:** Rohan approved Phase 3 on a provisional summary. The base-model baseline is final (34aa75e). The Groq baselines (gpt-oss-120b, Qwen3.8-27B) keep running daily, and their numbers are added to the tables as they complete. Phase 4 (SFT data) may start meanwhile.
+**Guardrails:**
+- Rule "baselines before any training" still holds: no training (Phase 5) starts until both Groq baselines have finished on the test sets, or Rohan decides otherwise.
+- Phase 4's teacher must not draw on the two baseline models' daily quotas, so it will be a different Groq model. It is chosen in the Phase 4 plan, after a license and terms check.
+
+**Reason:** the Groq baselines are bound by quota for about 3–4 weeks. Phase 4 data generation is not training and does not depend on their numbers.
+
 ## Open questions for Rohan
 
-None blocking. Phase 2 is complete and waiting for approval to start Phase 3. Accounts still needed: a Groq key, Kaggle GPU access and a Hugging Face account.
+None blocking. Phase 3 is provisionally approved; Phase 4 starts with a token-budget plan for approval (Phase 4.2).

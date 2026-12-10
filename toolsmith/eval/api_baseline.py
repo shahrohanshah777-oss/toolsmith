@@ -143,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
                     str(args.bfcl_python), str(ROOT / "toolsmith/eval/bfcl_runner.py"),
                     "--alias", args.alias, "--model", args.model, "--base-url", args.endpoint,
                     "--api-key-env", args.api_key_env, "--per-category", "50",
+                    "--extra-body", args.extra_body,
                     "--workdir", str(ROOT / ".bfcl_work" / args.alias), "--out", str(out / "bfcl"),
                 ]  # fmt: skip
                 # BFCL retries rate-limit errors with backoff; once the daily quota is gone it

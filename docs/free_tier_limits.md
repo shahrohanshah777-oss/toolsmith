@@ -57,7 +57,7 @@ Notes:
 |---|---|---|---|---|
 | `openai/gpt-oss-120b` | 1,000 | 8,000 | **200,000** | confirmed (TPD from the 429 message on 2026-12-09: "tokens per day (TPD): Limit 200000") |
 | `openai/gpt-oss-20b` | 1,000 | 8,000 | not in headers | same |
-| `qwen/qwen3.8-27b` | 1,000 | 8,000 | not in headers | same |
+| `qwen/qwen3.8-27b` | 1,000 | 8,000 | not in headers | same; measured again 2026-12-10 (headers on a test request) |
 
 The reported cut to 100 requests/day had not happened as of 2026-12-09. **No prompt caching was visible.** On three Track A requests, the per-minute budget fell by the full prompt each time (about 2,300 tokens) and the responses reported no cached tokens. So every agent request pays for the whole system prompt and tool schemas.
 

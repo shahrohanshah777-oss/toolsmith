@@ -1,25 +1,40 @@
-# Daily run of the gpt-oss-120b API baseline (Phase 3), started by Windows Task Scheduler
-# (task "Toolsmith Groq baseline"). Resumes where the last run stopped and quits when Groq's daily
-# token quota is used up. The API key is read from .env by the runner; nothing secret is here.
-# When every stage is done, the task disables itself.
+# Daily run of the Groq API baselines (Phase 3), started by Windows Task Scheduler
+# (task "Toolsmith Groq baseline"). Each model resumes where its last run stopped and quits when
+# its daily token quota is used up (Groq's quotas are per model, so the models do not compete).
+# The models run one after another because they share the CPU simulated user on port 8081.
+# The API key is read from .env by the runner; nothing secret is here.
+# When every stage of every model is done, the task disables itself.
 
 $ErrorActionPreference = "Continue"
 $Repo = Split-Path -Parent $PSScriptRoot
-$LogDir = Join-Path $Repo "results\baselines\gpt-oss-120b\daily_logs"
-New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-$Log = Join-Path $LogDir ("{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
-
 Set-Location $Repo
 $env:PYTHONIOENCODING = "utf-8"
-"started $(Get-Date -Format o)" | Out-File -FilePath $Log -Encoding utf8
-# Through cmd so the log stays UTF-8 (Windows PowerShell 5.1 redirection writes UTF-16).
 $py = "$Repo\.venv\Scripts\python.exe"
-cmd /c "`"$py`" -u -m toolsmith.eval.api_baseline --alias gpt-oss-120b --model openai/gpt-oss-120b >> `"$Log`" 2>&1"
-$code = $LASTEXITCODE
-"finished $(Get-Date -Format o) exit $code" | Out-File -FilePath $Log -Append -Encoding utf8
 
-if ($code -eq 0) {
-    # 0 = every stage done (2 = stopped at the daily quota; resume tomorrow).
+# alias, Groq model ID, extra request body (JSON; quotes escaped for cmd).
+# gpt-oss-120b cannot turn reasoning off on Groq; Qwen3.8-27B runs with thinking off, like the
+# Qwen3.5-2B base model (docs/decisions.md, 2026-12-10).
+$Models = @(
+    @("gpt-oss-120b", "openai/gpt-oss-120b", "{}"),
+    @("qwen3.8-27b", "qwen/qwen3.8-27b", '{\"reasoning_effort\": \"none\"}')
+)
+
+$allDone = $true
+foreach ($m in $Models) {
+    $alias, $model, $extra = $m
+    $LogDir = Join-Path $Repo "results\baselines\$alias\daily_logs"
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    $Log = Join-Path $LogDir ("{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
+    "started $(Get-Date -Format o)" | Out-File -FilePath $Log -Encoding utf8
+    # Through cmd so the log stays UTF-8 (Windows PowerShell 5.1 redirection writes UTF-16).
+    cmd /c "`"$py`" -u -m toolsmith.eval.api_baseline --alias $alias --model $model --extra-body `"$extra`" >> `"$Log`" 2>&1"
+    $code = $LASTEXITCODE
+    "finished $(Get-Date -Format o) exit $code" | Out-File -FilePath $Log -Append -Encoding utf8
+    # 0 = every stage done; 2 = stopped at the daily quota (resume tomorrow).
+    if ($code -ne 0) { $allDone = $false }
+}
+
+if ($allDone) {
     Disable-ScheduledTask -TaskName "Toolsmith Groq baseline" | Out-Null
-    "all stages done; scheduled task disabled" | Out-File -FilePath $Log -Append -Encoding utf8
+    "all stages of all models done; scheduled task disabled" | Out-File -FilePath $Log -Append -Encoding utf8
 }
