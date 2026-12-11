@@ -25,3 +25,8 @@ Weekly totals:
 | 2026-12-10 | Groq (free) | gpt-oss-20b | Phase 4 teacher probe: JSON-mode check + three probe runs (260 examples; the two measured runs are in `results/phase4/teacher_probe/`) | 24 | 42,580 | 25,914 | 0 |
 | 2026-12-10 | Groq (free) | gpt-oss-20b | Phase 4 content pools (`data/train/pools.json` meta: 32 + 8 requests) | 40 | 9,426 | 14,498 | 0 |
 | 2026-12-10 | Groq (free) | gpt-oss-20b | Phase 4 teacher, first 250 examples, and judge gate 1 on 100 (failed; `results/phase4/judge_gate1/`) | 38 | 54,232 | 27,933 | 0 |
+| 2026-12-10 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track A test 78 more cases (`api_usage.jsonl`); then BFCL 129/250 items until the 4-hour cap (BFCL does not report tokens) | 78 + BFCL | 189,859 + BFCL | 10,145 + BFCL | 0 |
+| 2026-12-10 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track A test 23 cases, then stopped on connection errors (PC likely asleep) | 23 | 111,667 | 1,412 | 0 |
+| 2026-12-11 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 2 on 100 (passed, 92%; `results/phase4/judge_gate2/`) | 20 | 35,915 | 9,476 | 0 |
+| 2026-12-11 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 790 examples (`data/train/teacher_usage.jsonl`) | 53 | 101,683 | 64,300 | 0 |
+| 2026-12-11 | Groq (free) | gpt-oss-20b | two checks of Groq's tool-call rejection (error body; invalid call in history) | 2 | ~200 | ~250 | 0 |

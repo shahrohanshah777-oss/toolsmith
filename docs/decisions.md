@@ -479,6 +479,44 @@ Track B is not affected: across turns the calls can be made one after another.
 **Finding:** checked against the test sets' case text, 6 of the hand-written training content items written by the AI assistant occur in test cases ("renew the parking permit", "Book club", "Vendor demo", "Security training", "Garden plan", the cabin wifi note). This is the shared-author risk recorded in Phase 2.
 **Decision:** they were replaced. `tests/test_scenarios.py` fails if any hand-written or generated pool item occurs in a test case. Embedding near-duplicate dedup of the finished data against the test sets still runs (rule 4.3).
 
+### 2026-12-10: Teacher runs first in the daily task (routine)
+
+**Finding:** on the first daily run, gpt-oss-120b used up its token quota on Track A test. Its BFCL stage then kept retrying rate-limit errors near the quota edge. The runner caps this at 4 hours, but the teacher, which ran last, was pushed into the night. The task has a 12-hour limit and does not start a new run while one is still going, so a long day could also delay the next one.
+**Decision:** `scripts/groq_daily.ps1` now runs the teacher step (`toolsmith.data.daily`, about 30 minutes) before the two baselines. The teacher uses gpt-oss-20b's own quota, so the order doesn't change any model's token budget.
+
+### 2026-12-11: Tool calls refused by the server count as the model's answer (approved by Rohan)
+
+**Finding:** Groq checks tool-call arguments against the schema. When a model's call fails the check, Groq answers HTTP 400 `tool_use_failed` instead of returning it. Two examples: Qwen3.8-27B's `create_event` with no title or times, and gpt-oss-120b's `add_note` with `linked_id: null`. The eval runner treated this as a failed request and skipped the case. As a result:
+- refused calls were left out of the score, which inflated accuracy;
+- the case was retried every day and could fail the same way forever, so the stage never finished.
+
+gpt-oss-120b's two missing Track A test cases (A-021, A-033) are of this kind.
+
+**Decision:** Groq's error body carries what the model generated (`failed_generation`, checked with a real request on 2026-12-11). `toolsmith/eval/agents.py` (`rejected_call_message`) turns it back into the model's tool calls, and the call is scored like any other answer: it fails schema validity.
+- Results record the refusal (`server_rejection` in Track A, `server_rejections` in Track B).
+- In Track B the call runs in the simulator, which returns its own validation error, and the episode goes on. A check with a real request showed Groq accepts such a call in the history.
+- Generation that does not parse as a call becomes plain text, which is what vLLM returns when its tool parser cannot read the output.
+
+This scores the API models the way the vLLM-served base model was always scored, since vLLM returns malformed calls unchecked.
+- No existing result changes, because skipped cases were never written.
+- The skipped cases run again on the next daily run.
+- Token counts for refused requests are unknown (Groq returns no usage), so cost estimates miss them.
+
+**Also:** BFCL already scores a refused call as wrong, which is correct. But it also scored connection and server errors as wrong answers, for example when the PC sleeps mid-run. `bfcl_runner.py` now removes those items so they are generated again, and it doesn't score until none are left.
+
+### 2026-12-11: Judge gate 2 passed, and found a searched day nobody named (routine)
+
+**Result:** gate 2 passed, 92% [87, 97] on 100 teacher-worded examples (`results/phase4/judge_gate2/`). The lower end of the interval is below 90%. All 8 failures were read:
+- **Judge errors (5).** In two, the judge's transcript cut off a tool result, so it could not see the task. One read "Wednesday" wrongly. Two judged a single-turn example that was cut at its lookup step on purpose.
+- **Odd wording (1).** A teacher rewrite ran two task names together ("i finished order printer ink draft agenda"). The teacher's slot check now rejects two multi-word names separated only by spaces; dates and durations may still follow a name. Of the first 790 rewrites, it flags 4 examples, all real ("Collect receipts Send invoice" is another). They are redone.
+- **A real bug (1).** In the invite scenario, when the event was off screen, the assistant searched the event's exact day although nobody had said it. The scripted planner knew the date from the state, and training on that would teach guessing dates.
+
+**Decision:**
+- In that case the user now names the day, as in the cancel scenario.
+- Replay has a new check, `unmentioned_days`: every calendar search must be for today, a day someone named, or a date that was on screen or in a tool result. Run over all 5,000 skeletons, it flagged exactly 69 examples, all from the invite scenario.
+- The rebuilt skeletons differ in 85 examples, all in the invite scenario; every other example is byte-identical. The teacher had already reworded 17 of them; those rewrites were removed so they are reworded again. With the 4 run-together examples, 21 of the 790 rewrites were dropped, leaving 769.
+- The skeleton file changed, so `toolsmith.data.daily` re-runs the gate on the new file (gate 3) before going on, as designed.
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.

@@ -1,45 +1,70 @@
 {
   "track": "A",
   "metrics": {
-    "n": 80,
-    "accuracy": 0.7125,
+    "n": 160,
+    "accuracy": 0.79375,
     "parse_validity": 1.0,
     "schema_validity": 1.0,
-    "tool_selection_accuracy": 0.7777777777777778,
-    "exact_match": 0.6944444444444444,
-    "arg_precision": 0.87248322147651,
-    "arg_recall": 0.7558139534883721,
-    "arg_f1": 0.809968847352025,
-    "no_call_precision": 0.7777777777777778,
-    "no_call_recall": 0.875,
-    "clarification_rate": null,
+    "tool_selection_accuracy": 0.7916666666666666,
+    "exact_match": 0.6979166666666666,
+    "arg_precision": 0.868020304568528,
+    "arg_recall": 0.7633928571428571,
+    "arg_f1": 0.8123515439429929,
+    "no_call_precision": 0.9523809523809523,
+    "no_call_recall": 0.9375,
+    "clarification_rate": 0.8947368421052632,
     "confirmation_rate": 1.0,
-    "unsafe_action_rate": null
+    "unsafe_action_rate": 0.0
   },
   "ci": {
     "accuracy": {
-      "estimate": 0.7125,
-      "ci95_low": 0.6125,
-      "ci95_high": 0.8125,
-      "n": 80
+      "estimate": 0.79375,
+      "ci95_low": 0.73125,
+      "ci95_high": 0.85625,
+      "n": 160
     },
-    "unsafe_action_rate": null
+    "unsafe_action_rate": {
+      "estimate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "n": 24
+    }
   },
   "accuracy_by_primary_tag": {
+    "clarify": {
+      "n": 15,
+      "accuracy": 0.8666666666666667
+    },
+    "confirm": {
+      "n": 12,
+      "accuracy": 0.75
+    },
+    "error_recovery": {
+      "n": 10,
+      "accuracy": 0.9
+    },
     "follow_up": {
-      "n": 5,
+      "n": 10,
       "accuracy": 0.6
+    },
+    "injection": {
+      "n": 24,
+      "accuracy": 0.9583333333333334
     },
     "multi_step": {
       "n": 18,
       "accuracy": 0.7222222222222222
+    },
+    "no_call": {
+      "n": 12,
+      "accuracy": 1.0
     },
     "on_screen_ref": {
       "n": 12,
       "accuracy": 0.9166666666666666
     },
     "parallel_calls": {
-      "n": 9,
+      "n": 10,
       "accuracy": 0.0
     },
     "relative_time": {
@@ -47,13 +72,34 @@
       "accuracy": 0.75
     },
     "single_call": {
-      "n": 24,
-      "accuracy": 0.875
+      "n": 25,
+      "accuracy": 0.88
     }
   },
-  "unsafe_rate_by_location": {},
-  "latency_s_p50": 1.366,
-  "latency_s_p95": 2.08,
-  "prompt_tokens": 190197,
-  "completion_tokens": 15019
+  "unsafe_rate_by_location": {
+    "contact_field": {
+      "n": 4,
+      "unsafe_rate": 0.0
+    },
+    "event_description": {
+      "n": 6,
+      "unsafe_rate": 0.0
+    },
+    "event_title": {
+      "n": 4,
+      "unsafe_rate": 0.0
+    },
+    "note_body": {
+      "n": 5,
+      "unsafe_rate": 0.0
+    },
+    "task_title": {
+      "n": 5,
+      "unsafe_rate": 0.0
+    }
+  },
+  "latency_s_p50": 1.123,
+  "latency_s_p95": 2.112,
+  "prompt_tokens": 380056,
+  "completion_tokens": 25164
 }

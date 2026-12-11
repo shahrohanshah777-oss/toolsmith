@@ -1,0 +1,23 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "source": "C:\\Users\\rohan\\toolsmith\\data\\train\\sft.jsonl",
+ "pool": 249,
+ "seed": 3407,
+ "judged": 100,
+ "missing": 0,
+ "pass_rate": {
+  "estimate": 0.92,
+  "ci95_low": 0.87,
+  "ci95_high": 0.97
+ },
+ "natural": 0,
+ "faithful": 8,
+ "consistent": 3,
+ "gate_90_percent": true,
+ "usage": {
+  "requests": 20,
+  "prompt_tokens": 35915,
+  "completion_tokens": 9476
+ },
+ "skeletons_sha256": "65d96ba136b6719d337965835993e6fedef3c8bf58bd46fc9f1dec03a22cfad2"
+}

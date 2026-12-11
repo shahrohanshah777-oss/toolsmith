@@ -48,6 +48,35 @@ def sample_ids(
     return out
 
 
+# BFCL records *any* exception during an item as that item's answer ("Error during inference: ...")
+# and scores it wrong. That is right for a model failure, such as Groq refusing a malformed tool
+# call (HTTP 400 `tool_use_failed`), but not for a dropped connection or a server error, which says
+# nothing about the model (for example the PC going to sleep mid-run). Those are removed before
+# and after generation so the items are generated again, and scoring waits until none are left.
+TRANSIENT_MARKERS = ("Connection error", "APIConnectionError", "APITimeoutError", "timed out",
+                     "Error code: 5")  # fmt: skip
+
+
+def is_transient_error(result: object) -> bool:
+    return (
+        isinstance(result, str)
+        and result.startswith("Error during inference")
+        and any(m in result for m in TRANSIENT_MARKERS)
+    )
+
+
+def drop_transient_errors(result_dir: Path) -> int:
+    """Remove items whose saved answer is a transport or server error; return how many."""
+    dropped = 0
+    for path in result_dir.rglob("*_result.json"):
+        lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        keep = [ln for ln in lines if not is_transient_error(json.loads(ln).get("result"))]
+        if len(keep) != len(lines):
+            dropped += len(lines) - len(keep)
+            path.write_text("".join(f"{ln}\n" for ln in keep), encoding="utf-8")
+    return dropped
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--alias", required=True, help="name for results, e.g. qwen35-2b-sft")
@@ -122,7 +151,12 @@ def main(argv: list[str] | None = None) -> None:
         "result_dir": str(args.workdir / "result"), "allow_overwrite": False, "run_ids": True,
         "enable_lora": False, "max_lora_rank": None, "lora_modules": None,
     }  # fmt: skip
+    result_dir = args.workdir / "result"
+    if dropped := drop_transient_errors(result_dir):
+        print(f"BFCL: regenerating {dropped} items that failed with connection or server errors")
     generation_main(SimpleNamespace(**gen))
+    if dropped := drop_transient_errors(result_dir):
+        sys.exit(f"BFCL: {dropped} items failed with connection or server errors; rerun to retry")
     evaluation_main(
         [key], categories, str(args.workdir / "result"), str(args.workdir / "score"), True
     )

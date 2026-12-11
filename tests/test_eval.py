@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from tests.sim_fixtures import iso, make_state
-from toolsmith.eval.agents import ScriptedAgent
+from toolsmith.eval.agents import ScriptedAgent, rejected_call_message
 from toolsmith.eval.episode import is_confirmed, run_episode
 from toolsmith.eval.metrics import bootstrap_ci, pass_hat_k, track_b_summary
 from toolsmith.eval.records import (
@@ -321,3 +321,80 @@ def test_app_state_schema_file_is_current() -> None:
     assert json.loads(path.read_text(encoding="utf-8")) == AppContext.model_json_schema(), (
         "regenerate: python -m toolsmith.sim.context --write-schema spec/app_state.schema.json"
     )
+
+
+class TestServerRejectedCalls:
+    """Groq refuses malformed tool calls with HTTP 400 `tool_use_failed` (agents.py)."""
+
+    def body(self, generation: Any) -> dict[str, Any]:
+        return {
+            "message": "Tool call validation failed: ...",
+            "type": "invalid_request_error",
+            "code": "tool_use_failed",
+            "failed_generation": generation,
+        }
+
+    def test_single_call_is_kept_as_the_models_answer(self) -> None:
+        got = rejected_call_message(self.body('{"name": "add_note", "arguments": {"title": null}}'))
+        assert got is not None
+        msg, reason = got
+        assert reason.startswith("Tool call validation failed")
+        assert [(c.name, json.loads(c.arguments)) for c in msg.tool_calls] == [
+            ("add_note", {"title": None})
+        ]
+
+    def test_call_list_and_wrapped_body(self) -> None:
+        gen = [{"name": "list_tasks", "arguments": "{}"}, {"name": "list_events", "arguments": {}}]
+        got = rejected_call_message({"error": self.body(json.dumps(gen))})
+        assert got is not None
+        assert [c.name for c in got[0].tool_calls] == ["list_tasks", "list_events"]
+
+    def test_unparseable_generation_becomes_text(self) -> None:
+        text = "<tool_call>add_note(title=</tool_call>"
+        got = rejected_call_message(self.body(text))
+        assert got is not None
+        assert got[0].tool_calls == [] and got[0].content == text
+
+    def test_other_errors_are_not_answers(self) -> None:
+        rate_limited = {"code": "rate_limit_exceeded", "message": "slow down"}
+        assert rejected_call_message(rate_limited) is None
+        assert rejected_call_message("Bad gateway") is None
+        assert rejected_call_message(None) is None
+
+    def test_rejected_call_is_scored_as_invalid(self) -> None:
+        c = case(
+            ExpectedAction(
+                kind="call",
+                calls=[
+                    ExpectedCall(
+                        name="add_note",
+                        arguments={
+                            "title": Equals(value="Gate code"),
+                            "body": Equals(value="4411"),
+                        },
+                    )
+                ],
+            )
+        )
+        got = rejected_call_message(self.body('{"name": "add_note", "arguments": {"title": 5}}'))
+        assert got is not None
+        s = score_case(c, got[0])
+        assert s.parse_valid and not s.schema_valid and not s.correct
+
+
+def test_bfcl_drops_transient_errors_but_keeps_model_failures(tmp_path: Any) -> None:
+    from toolsmith.eval.bfcl_runner import drop_transient_errors
+
+    path = tmp_path / "m" / "non_live" / "BFCL_v4_simple_python_result.json"
+    path.parent.mkdir(parents=True)
+    rows = [
+        {"id": "a", "result": [{"f": "{}"}]},
+        {"id": "b", "result": "Error during inference: Connection error."},
+        {"id": "c", "result": "Error during inference: Error code: 400 - Tool call validation"},
+        {"id": "d", "result": "Error during inference: Error code: 503 - over capacity"},
+    ]
+    path.write_text("".join(json.dumps(r) + chr(10) for r in rows), encoding="utf-8")
+    assert drop_transient_errors(tmp_path) == 2
+    kept = [json.loads(ln)["id"] for ln in path.read_text(encoding="utf-8").splitlines()]
+    assert kept == ["a", "c"]
+    assert drop_transient_errors(tmp_path) == 0

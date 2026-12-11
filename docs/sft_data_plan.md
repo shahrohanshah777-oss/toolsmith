@@ -25,6 +25,12 @@ Status: **approved by Rohan on 2026-12-10.** He chose option A (4,000 single-tur
    
    A failed gate stops generation and exits with code 3, waiting for a human look.
 
+**2026-12-11**
+
+1. **Judge gate 2 passed:** 92% [87, 97] (`results/phase4/judge_gate2/`). The teacher went on into the bulk run.
+2. **Reading the 8 failures found one real bug.** The invite scenario searched an off-screen event's exact day, a day nobody had named. The fix and the new `unmentioned_days` replay check are in `docs/decisions.md`. 85 skeletons were rebuilt, all in the invite scenario, and their rewrites were dropped to be redone.
+3. **Gate 3** runs on the rebuilt skeleton file at the next daily run.
+
 ## How examples are made
 
 1. **Scripted scenarios** (`toolsmith/data/scenarios.py`): 22 scenario types sample what a user wants from a start state, then play out the whole conversation with a scripted planner against the simulator. Every tool call is executed, so every tool result is real. Guarded tools are called only after a confirmation. The scripted planner asks when a detail is missing. Targets are correct by construction.

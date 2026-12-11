@@ -72,6 +72,10 @@ def _facts(text: str) -> set[str]:
     return set(re.findall(r"\d+", low)) | (words & set(WEEKDAYS)) | (words & set(MONTHS))
 
 
+# Relative days and durations without digits ("the day after tomorrow", "half an hour").
+TIME_PHRASE = re.compile(r"\b(today|tomorrow|tonight|week|month|hours?|minutes?)\b", re.I)
+
+
 # Curly quotes and dashes (by code point, to keep this file ASCII) -> ASCII.
 QUOTES = str.maketrans({chr(0x2018): "'", chr(0x2019): "'", chr(0x201C): '"',
                         chr(0x201D): '"', chr(0x2013): "-", chr(0x2014): "-"})  # fmt: skip
@@ -80,6 +84,17 @@ QUOTES = str.maketrans({chr(0x2018): "'", chr(0x2019): "'", chr(0x201C): '"',
 def normalize(text: str) -> str:
     """Curly quotes and dashes to ASCII, so `must` strings like "Lena's" still match."""
     return text.translate(QUOTES).strip()
+
+
+def _run_together(must: list[str], low: str) -> bool:
+    """Two multi-word names (titles, phrases) with only spaces between them, which reads as one
+    item: "i finished order printer ink draft agenda" (judge gate 2). Dates, times and
+    durations may follow a name directly ("mow the lawn the day after tomorrow")."""
+    long = [m.casefold() for m in must
+            if " " in m.strip() and not _facts(m) and not TIME_PHRASE.search(m)]  # fmt: skip
+    return any(
+        re.search(re.escape(a) + r"\s+" + re.escape(b), low) for a in long for b in long if a != b
+    )
 
 
 def check_slot(role: str, slot: TextSlot, text: str) -> str | None:
@@ -92,6 +107,8 @@ def check_slot(role: str, slot: TextSlot, text: str) -> str | None:
     missing = [m for m in slot.must if m.casefold() not in low]
     if missing:
         return "missing a required string"
+    if _run_together(slot.must, low):
+        return "runs two required strings together"
     if slot.ask and not text.rstrip().endswith("?"):
         return "not a question"
     if _facts(text) - _facts(" ".join([slot.brief, *slot.must])):

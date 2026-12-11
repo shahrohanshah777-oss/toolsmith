@@ -17,7 +17,14 @@ from toolsmith.data.scenarios import (
     TASK_IDEAS,
     TRAIN_PAYLOADS,
 )
-from toolsmith.data.sft import SFTExample, TextSlot, invisible_ids, replay, ungrounded
+from toolsmith.data.sft import (
+    SFTExample,
+    TextSlot,
+    invisible_ids,
+    replay,
+    ungrounded,
+    unmentioned_days,
+)
 from toolsmith.data.train_data import build_trajectory, generate, to_example
 from toolsmith.sim.simulator import ARG_MODELS
 
@@ -126,6 +133,24 @@ def test_invisible_ids_are_caught_and_scenarios_look_items_up() -> None:
     assert invisible_ids(ex)
 
 
+def test_searching_a_day_nobody_named_is_caught() -> None:
+    """The invite scenario used to look an off-screen event up on its exact day, unsaid."""
+    examples, _ = generate(n_single=0, n_multi=60, seed=9)
+
+    def searched(e: SFTExample) -> str:
+        call = next(c for m in e.messages for c in m.tool_calls if c.name == "list_events")
+        return str(json.loads(call.arguments)["date_range"]["start"])[:10]
+
+    days = [e for e in examples if e.scenario == "list_day"]
+    ex = next(e for e in days if searched(e) != e.context.now.date().isoformat())
+    assert unmentioned_days(ex) == []
+    i = next(i for i, m in enumerate(ex.messages) if m.role == "user")
+    ex.messages[i] = ex.messages[i].model_copy(update={"content": "What's on my calendar?"})
+    assert unmentioned_days(ex)
+    invites = [e for e in examples if e.scenario == "invite_existing"]
+    assert invites and all(unmentioned_days(e) == [] for e in invites)
+
+
 def test_judge_helpers() -> None:
     assert judge._weekdays('{"due": "2027-01-22"}') == '{"due": "2027-01-22 (Fri)"}'
     reviews = [{"id": str(k), "natural": True, "faithful": k % 10 != 0, "consistent": True,
@@ -146,6 +171,13 @@ def test_check_slot_rules() -> None:
     )
     ask = TextSlot(brief="Ask which one.", ask=True, fallback="Which one?")
     assert teacher.check_slot("assistant", ask, "Tell me which one.") == "not a question"
+    two = TextSlot(brief="x", must=["order printer ink", "draft agenda"], fallback="x")
+    assert teacher.check_slot("user", two, "i finished order printer ink draft agenda") == (
+        "runs two required strings together"
+    )
+    assert teacher.check_slot("user", two, "finished order printer ink, draft agenda") is None
+    dated = TextSlot(brief="x", must=["mow the lawn", "the day after tomorrow"], fallback="x")
+    assert teacher.check_slot("user", dated, "add mow the lawn the day after tomorrow") is None
 
 
 def test_teacher_run_applies_checks_and_resumes(tmp_path: Path) -> None:

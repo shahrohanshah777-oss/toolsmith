@@ -47,6 +47,7 @@ class TrackAResult(BaseModel):
     prompt_tokens: int | None
     completion_tokens: int | None
     score: CaseScore
+    server_rejection: str | None = None  # the server refused the model's tool call (agents.py)
 
 
 def _git_commit() -> str | None:
@@ -228,9 +229,11 @@ def run_track_a(
         _append(path, TrackAResult(
             case_id=case.id, reply=turn.message, latency_s=round(turn.latency_s, 3),
             prompt_tokens=turn.prompt_tokens, completion_tokens=turn.completion_tokens,
-            score=score,
+            score=score, server_rejection=turn.server_rejection,
         ))  # fmt: skip
-        print(f"[{i}/{len(todo)}] {case.id}: {'ok' if score.correct else 'wrong'}", flush=True)
+        note = " (tool call rejected by the server)" if turn.server_rejection else ""
+        print(f"[{i}/{len(todo)}] {case.id}: {'ok' if score.correct else 'wrong'}{note}",
+              flush=True)  # fmt: skip
     return 0
 
 

@@ -692,8 +692,16 @@ def sc_invite_existing(t: Traj) -> Meta | None:
         return None
     first = ct.name.split()[0]
     _show_event_maybe(t, ev)
-    t.user(f"Invite {first} to the {ev.title.lower()}",
-           f"Ask to invite {first} to '{ev.title}'.", (first, ev.title.lower()))  # fmt: skip
+    if ev.id in _visible(t):
+        t.user(f"Invite {first} to the {ev.title.lower()}",
+               f"Ask to invite {first} to '{ev.title}'.", (first, ev.title.lower()))  # fmt: skip
+    else:
+        # Off screen, the user names the day, so the lookup below searches a day someone said
+        # (judge gate 2 caught the assistant searching a date nobody had mentioned).
+        when = day_ref(s, s.local(ev.start).date())
+        t.user(f"Invite {first} to the {ev.title.lower()} {when}",
+               f"Ask to invite {first} to '{ev.title}' {when}.",
+               (first, ev.title.lower(), _key(when)))  # fmt: skip
     found = t.call(("lookup_contact", {"name": first}))[0].content["contacts"]
     if [c["id"] for c in found] != [ct.id]:
         return None

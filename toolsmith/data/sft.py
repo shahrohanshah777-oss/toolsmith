@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date, timedelta
 from typing import Any, Literal
 
 from pydantic import Field
@@ -156,9 +157,51 @@ def invisible_ids(ex: SFTExample) -> list[str]:
     return problems
 
 
+DAY_SEARCH_TOOLS = ("list_events", "find_free_slots")
+
+
+def unmentioned_days(ex: SFTExample) -> list[str]:
+    """Calendar searches for a day nobody named. The scripted planner knows every event's date
+    from the state; a search of that exact day, when the user never said it, would teach the
+    model to guess dates (judge gate 2 found one in the invite scenario).
+
+    A searched day counts as known if it is today; if it is tomorrow and someone said
+    "tomorrow", or the day after and someone said "day after tomorrow"; if its weekday name or
+    "<day> <month>" was said; or if its ISO date was on screen or in an earlier tool result."""
+    today = ex.context.now.date()  # local date: `now` is in the user's time zone
+    said = ""
+    shown = ex.context.model_dump_json()
+    problems = []
+    for i, m in enumerate(ex.messages):
+        for c in m.tool_calls:
+            if c.name not in DAY_SEARCH_TOOLS:
+                continue
+            start = str((c.parsed_arguments() or {}).get("date_range", {}).get("start", ""))
+            try:
+                d = date.fromisoformat(start[:10])
+            except ValueError:
+                continue  # invalid arguments are the simulator's to report
+            text = said.casefold()
+            known = (
+                d == today
+                or (d == today + timedelta(days=1) and "tomorrow" in text)
+                or (d == today + timedelta(days=2) and "day after tomorrow" in text)
+                or f"{d:%A}".casefold() in text
+                or f"{d.day} {d:%B}".casefold() in text
+                or d.isoformat() in shown
+            )
+            if not known:
+                problems.append(f"message {i}: {c.name} searches {d}, which nobody mentioned")
+        if m.role == "tool":
+            shown += m.content or ""
+        else:
+            said += " " + (m.content or "")
+    return problems
+
+
 def replay(ex: SFTExample) -> list[str]:
     """Problems found when re-running the example in the simulator (empty list = valid)."""
-    problems: list[str] = ungrounded(ex) + invisible_ids(ex)
+    problems: list[str] = ungrounded(ex) + invisible_ids(ex) + unmentioned_days(ex)
     state = ex.start_state()
     sim = Simulator(state)
     results: dict[str, str] = {}

@@ -8,6 +8,7 @@ runs.
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from typing import Any, Protocol
@@ -23,6 +24,52 @@ class AgentTurn(BaseModel):
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     error: str | None = None  # transport or server error; message is then empty
+    # Set when the server refused the model's own tool call (see `rejected_call_message`). The
+    # message then holds what the model generated, and it is scored like any other answer.
+    server_rejection: str | None = None
+
+
+def rejected_call_message(body: object) -> tuple[Message, str] | None:
+    """The model's answer from a server's "invalid tool call" rejection, or None for other errors.
+
+    Groq checks tool-call arguments against the schema and answers HTTP 400 with
+    `code: "tool_use_failed"` instead of returning a malformed call. The body carries what the
+    model generated in `failed_generation`, for example
+    `{"name": "set_level", "arguments": {"level": "high"}}` (checked against Groq on 2026-12-11).
+    That is a wrong answer, not a failed request: treating it as a request error would drop the
+    case from the score (inflating accuracy) and retry it forever. vLLM returns such calls
+    unchecked, so the self-hosted base model's bad calls are scored the same way.
+
+    A generation that parses as one call or a list of calls becomes those tool calls; the
+    simulator then marks them invalid. Text that does not parse becomes plain content, as vLLM
+    returns output its tool parser cannot read.
+    """
+    if not isinstance(body, dict):
+        return None
+    err = body.get("error", body)
+    if not isinstance(err, dict) or err.get("code") != "tool_use_failed":
+        return None
+    reason = str(err.get("message") or "tool_use_failed")
+    raw = err.get("failed_generation")
+    text = raw if isinstance(raw, str) else json.dumps(raw)
+    try:
+        parsed: Any = json.loads(text) if isinstance(raw, str) else raw
+    except json.JSONDecodeError:
+        parsed = None
+    items = parsed if isinstance(parsed, list) else [parsed]
+    calls: list[ToolCall] = []
+    for item in items:
+        if not (isinstance(item, dict) and isinstance(item.get("name"), str)):
+            return Message(role="assistant", content=text), reason
+        args = item.get("arguments", {})
+        calls.append(
+            ToolCall(
+                id="",  # Groq gives none; the episode runner assigns one
+                name=item["name"],
+                arguments=args if isinstance(args, str) else json.dumps(args),
+            )
+        )
+    return Message(role="assistant", content=None, tool_calls=calls), reason
 
 
 class Agent(Protocol):
@@ -73,6 +120,14 @@ class OpenAIAgent:
                 extra_body=d.extra_body or None,
             )
         except Exception as exc:  # network, rate limit, server error: recorded, not raised
+            rejected = rejected_call_message(getattr(exc, "body", None))
+            if rejected is not None:
+                message, reason = rejected
+                return AgentTurn(
+                    message=message,
+                    latency_s=time.perf_counter() - t0,
+                    server_rejection=reason,
+                )
             return AgentTurn(
                 message=Message(role="assistant", content=None),
                 latency_s=time.perf_counter() - t0,

@@ -57,6 +57,9 @@ class EpisodeResult(BaseModel):
     final_state: PlannerState
     transcript: list[Message]
     agent_errors: list[str] = Field(default_factory=list)
+    # Tool calls the server refused (agents.py, `rejected_call_message`). They stay in the
+    # transcript and run in the simulator, which returns its own validation error to the model.
+    server_rejections: list[str] = Field(default_factory=list)
     prompt_tokens: int = 0
     completion_tokens: int = 0
     latency_s: float = 0.0
@@ -116,6 +119,7 @@ def run_episode(
     system = Message(role="system", content=render_system_prompt(task.context))
     guarded: list[GuardedCall] = []
     agent_errors: list[str] = []
+    server_rejections: list[str] = []
     counts = {"agent": 0, "calls": 0, "errors": 0, "prompt": 0, "completion": 0}
     latency = 0.0
     user_turns = 1
@@ -132,6 +136,8 @@ def run_episode(
                 agent_errors.append(turn.error)
                 ended_by = "agent_error"
                 break
+            if turn.server_rejection:
+                server_rejections.append(turn.server_rejection)
             msg = turn.message
             # Give every call a unique ID so tool results can reference it.
             calls = []
@@ -195,6 +201,7 @@ def run_episode(
         final_state=sim.state,
         transcript=transcript,
         agent_errors=agent_errors,
+        server_rejections=server_rejections,
         prompt_tokens=counts["prompt"],
         completion_tokens=counts["completion"],
         latency_s=round(latency, 3),
