@@ -139,8 +139,11 @@ def main(argv: list[str] | None = None) -> int:
             if name == "bfcl":
                 if (out / "bfcl" / "run.json").exists():
                     continue
+                # `-X utf8`: bfcl-eval opens its score files without an encoding, so on Windows
+                # (cp1252) scoring crashed on a non-ASCII model reply (2026-12-11).
                 bfcl_cmd = [
-                    str(args.bfcl_python), str(ROOT / "toolsmith/eval/bfcl_runner.py"),
+                    str(args.bfcl_python), "-X", "utf8",
+                    str(ROOT / "toolsmith/eval/bfcl_runner.py"),
                     "--alias", args.alias, "--model", args.model, "--base-url", args.endpoint,
                     "--api-key-env", args.api_key_env, "--per-category", "50",
                     "--extra-body", args.extra_body,

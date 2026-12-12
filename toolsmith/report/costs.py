@@ -56,6 +56,20 @@ def run_cost(
     return (usd_in + tokens_out * float(price["output_per_m"])) / 1e6
 
 
+def priced_records(
+    records: list[dict[str, Any]], alias: str, pricing: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """The records a cost can be computed for. Self-hosted runs are priced by time, so all of
+    them. API runs need token counts, which a provider does not return for a request it refused
+    (e.g. Groq's `tool_use_failed` on an invalid tool call); those are left out and counted."""
+    if pricing.get("self_hosted", {}).get(alias):
+        return records
+    return [
+        r for r in records
+        if r.get("prompt_tokens") is not None and r.get("completion_tokens") is not None
+    ]  # fmt: skip
+
+
 def _usd(x: float | None) -> str:
     if x is None:
         return "n/a"
@@ -72,7 +86,9 @@ def build(root: Path, pricing: dict[str, Any]) -> str:
         f"{pricing['checked']}). **All figures are estimates from published prices; nothing was "
         "paid.** Self-hosted figures charge the GPU's on-demand hourly price for the agent's "
         "measured request time at one request at a time, an upper bound (batched serving is "
-        "measured in Phase 8). Only the agent's requests count, not the simulated user's.",
+        "measured in Phase 8). Only the agent's requests count, not the simulated user's. "
+        '"Unpriced" requests were refused by the provider, which then reports no token counts; '
+        "they are left out of the run's cost and of the per-1,000 figure.",
         "",
         "| Model | Pricing | Split | Requests | Estimated cost of run | Per 1,000 requests "
         "| Episodes | Successes | Per successful task |",
@@ -87,16 +103,20 @@ def build(root: Path, pricing: dict[str, Any]) -> str:
             model = cfg.get("args", {}).get("model", "")
             gpu = pricing.get("self_hosted", {}).get(m.name)
             basis = f"{gpu} at ${pricing['gpu'][gpu]['usd_per_hour']}/h" if gpu else "API tokens"
-            cost = run_cost(records, model, m.name, pricing)
+            priced = priced_records(records, m.name, pricing)
+            cost = run_cost(priced, model, m.name, pricing) if priced else None
+            unpriced = len(records) - len(priced)
             if run.startswith("trackA"):
                 requests = len(records)
+                n_priced = len(priced)
                 episodes = successes = per_task = "-"
             else:
                 requests = sum(int(r["agent_messages"]) for r in records)
-                n_ok = sum(1 for r in records if r["success"])
+                n_priced = sum(int(r["agent_messages"]) for r in priced)
+                n_ok = sum(1 for r in priced if r["success"])
                 episodes, successes = str(len(records)), str(n_ok)
                 per_task = _usd(cost / n_ok) if cost is not None and n_ok else "n/a"
-            per_k = _usd(cost / requests * 1000) if cost is not None and requests else "n/a"
+            per_k = _usd(cost / n_priced * 1000) if cost is not None and n_priced else "n/a"
             expected = _expected(run, cfg)
             label = _name(m) + (
                 f" (partial: {len(records)}/{expected})"
@@ -104,7 +124,9 @@ def build(root: Path, pricing: dict[str, Any]) -> str:
                 else ""
             )
             out.append(
-                f"| {label} | {basis} | {run.split('_')[1]} ({run[5]}) | {requests} "
+                f"| {label} | {basis} | {run.split('_')[1]} ({run[5]}) | {requests}"
+                + (f" ({unpriced} unpriced)" if unpriced else "")
+                + " "
                 f"| {_usd(cost)} | {per_k} | {episodes} | {successes} | {per_task} |"
             )
     out += ["", "Sources:", ""]

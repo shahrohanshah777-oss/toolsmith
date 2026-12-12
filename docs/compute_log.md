@@ -30,3 +30,6 @@ Weekly totals:
 | 2026-12-11 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 2 on 100 (passed, 92%; `results/phase4/judge_gate2/`) | 20 | 35,915 | 9,476 | 0 |
 | 2026-12-11 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 790 examples (`data/train/teacher_usage.jsonl`) | 53 | 101,683 | 64,300 | 0 |
 | 2026-12-11 | Groq (free) | gpt-oss-20b | two checks of Groq's tool-call rejection (error body; invalid call in history) | 2 | ~200 | ~250 | 0 |
+| 2026-12-11 | Groq (free) | gpt-oss-120b | Phase 3 baseline: Track A test, 2 cases rerun (both refused by Groq, so no usage reported); BFCL, the remaining 121 of 250 items (BFCL does not report tokens) | 2 + BFCL | 0 + BFCL | 0 + BFCL | 0 |
+| 2026-12-11 | Groq (free) | qwen3.8-27b | Phase 3 baseline: Track A test, 1 case scored (refused by Groq, no usage); 4 requests refused by the per-minute limit | 5 | 0 | 0 | 0 |
+| 2026-12-12 | Groq (free) | qwen3.8-27b | two test requests to check the per-minute limit (`max_tokens` 16 and 1,024) | 2 | 30 | 21 | 0 |

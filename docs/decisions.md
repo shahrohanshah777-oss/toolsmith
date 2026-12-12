@@ -517,6 +517,22 @@ This scores the API models the way the vLLM-served base model was always scored,
 - The rebuilt skeletons differ in 85 examples, all in the invite scenario; every other example is byte-identical. The teacher had already reworded 17 of them; those rewrites were removed so they are reworded again. With the 4 run-together examples, 21 of the 790 rewrites were dropped, leaving 769.
 - The skeleton file changed, so `toolsmith.data.daily` re-runs the gate on the new file (gate 3) before going on, as designed.
 
+### 2026-12-12: Two fixes after the 2026-12-11 daily run (routine)
+
+**What happened:**
+- **gpt-oss-120b BFCL.** All 250 items were generated, but scoring crashed. bfcl-eval opens its score files without an encoding, so on Windows (cp1252) it failed on a non-ASCII byte in a model reply.
+- **Qwen3.8-27B Track A.** Groq refused 4 requests in a row with a 429 on its output-tokens-per-minute (OTPM) limit. That counted as "too many consecutive errors", so the day's run stopped. The same requests (`max_tokens` 1,024) had worked on 2026-12-10. On 2026-12-12 a test request with `max_tokens` 1,024 went through.
+
+**Decision:**
+- The BFCL runner is started with `python -X utf8`.
+- A 429 on a per-minute limit is retried after 65 s, up to twice. Daily limits ("tokens per day") still stop the run so it resumes the next day.
+
+No scores change: the BFCL items are scored from answers already saved, and the refused Qwen cases were never written.
+
+**Also:**
+- **Costs.** The cost table now prices only the requests that have token counts. Before, one request without them (a call Groq refused) blanked the whole row. The refused requests are shown as "unpriced", so the estimate is slightly low.
+- **BFCL parallel scores.** gpt-oss-120b scores 0 on BFCL's `parallel` and `parallel_multiple` categories, for the same reason as Track A: Groq returns at most one call per reply for this model. The model's note in the tables says so.
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.

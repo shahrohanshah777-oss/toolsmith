@@ -119,16 +119,34 @@ class RateLimiter:
             self.window.append((self.clock(), tokens))
 
 
+def is_minute_limit(error: str | None) -> bool:
+    """True for a provider's per-minute rate limit (e.g. Groq's 429 "output tokens per minute
+    (OTPM)"), which clears within a minute. Daily limits ("tokens per day") do not match: the run
+    should stop on those and resume the next day."""
+    return bool(error) and "per minute" in str(error)
+
+
 class _Limited:
-    """Wraps an agent so every request respects the rate limits."""
+    """Wraps an agent so every request respects the rate limits. A request refused by a
+    per-minute limit is retried after a pause instead of counting as a failed request: on
+    2026-12-11 Groq refused four Qwen3.8-27B requests in a row on its output-tokens-per-minute
+    limit, which stopped that day's run although the same request size worked the day before."""
+
+    retries = 2
+    pause_s = 65.0
 
     def __init__(self, agent: Agent, limiter: RateLimiter) -> None:
         self.agent, self.limiter = agent, limiter
 
     def respond(self, messages: list[Message], tools: list[dict[str, Any]]) -> AgentTurn:
-        self.limiter.wait()
-        turn = self.agent.respond(messages, tools)
-        self.limiter.record((turn.prompt_tokens or 0) + (turn.completion_tokens or 0))
+        for attempt in range(self.retries + 1):
+            self.limiter.wait()
+            turn = self.agent.respond(messages, tools)
+            self.limiter.record((turn.prompt_tokens or 0) + (turn.completion_tokens or 0))
+            if attempt == self.retries or not is_minute_limit(turn.error):
+                break
+            print(f"per-minute rate limit; retrying in {self.pause_s:.0f} s", flush=True)
+            self.limiter.sleep(self.pause_s)
         return turn
 
 

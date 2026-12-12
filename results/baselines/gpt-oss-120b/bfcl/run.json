@@ -1,0 +1,24 @@
+{
+  "alias": "gpt-oss-120b",
+  "model": "openai/gpt-oss-120b",
+  "base_url": "https://api.groq.com/openai/v1",
+  "bfcl_eval_version": "2026.3.23",
+  "categories": [
+    "simple_python",
+    "multiple",
+    "parallel",
+    "parallel_multiple",
+    "irrelevance"
+  ],
+  "per_category": 50,
+  "seed": 3407,
+  "temperature": 0.001,
+  "extra_body": {},
+  "n_ids": {
+    "simple_python": 50,
+    "multiple": 50,
+    "parallel": 50,
+    "parallel_multiple": 50,
+    "irrelevance": 50
+  }
+}

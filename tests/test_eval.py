@@ -398,3 +398,45 @@ def test_bfcl_drops_transient_errors_but_keeps_model_failures(tmp_path: Any) -> 
     kept = [json.loads(ln)["id"] for ln in path.read_text(encoding="utf-8").splitlines()]
     assert kept == ["a", "c"]
     assert drop_transient_errors(tmp_path) == 0
+
+
+class TestMinuteLimitRetry:
+    """A per-minute rate limit is waited out; a daily limit is passed on so the run stops."""
+
+    class _Flaky:
+        def __init__(self, errors: list[str | None]) -> None:
+            self.errors, self.calls = errors, 0
+
+        def respond(self, messages: Any, tools: Any) -> Any:
+            from toolsmith.eval.agents import AgentTurn
+            from toolsmith.eval.records import Message
+
+            err = self.errors[min(self.calls, len(self.errors) - 1)]
+            self.calls += 1
+            return AgentTurn(message=Message(role="assistant", content="hi"), latency_s=0.0,
+                             error=err)  # fmt: skip
+
+    def _wrap(self, errors: list[str | None]) -> tuple[Any, Any, list[float]]:
+        from toolsmith.eval.cli import RateLimiter, _Limited
+
+        limiter = RateLimiter(None)
+        slept: list[float] = []
+        limiter.sleep = slept.append
+        agent = self._Flaky(errors)
+        return agent, _Limited(agent, limiter), slept
+
+    def test_minute_limit_is_retried(self) -> None:
+        otpm = "RateLimitError: Error code: 429 - on output tokens per minute (OTPM): Limit 1000"
+        agent, wrapped, slept = self._wrap([otpm, None])
+        turn = wrapped.respond([], [])
+        assert turn.error is None and agent.calls == 2 and slept == [65.0]
+
+    def test_daily_limit_is_not_retried(self) -> None:
+        tpd = "RateLimitError: Error code: 429 - on tokens per day (TPD): Limit 200000"
+        agent, wrapped, slept = self._wrap([tpd])
+        assert wrapped.respond([], []).error == tpd and agent.calls == 1 and slept == []
+
+    def test_retries_are_capped(self) -> None:
+        otpm = "429 - output tokens per minute (OTPM)"
+        agent, wrapped, _ = self._wrap([otpm])
+        assert wrapped.respond([], []).error == otpm and agent.calls == 3
