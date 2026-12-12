@@ -533,6 +533,49 @@ No scores change: the BFCL items are scored from answers already saved, and the 
 - **Costs.** The cost table now prices only the requests that have token counts. Before, one request without them (a call Groq refused) blanked the whole row. The refused requests are shown as "unpriced", so the estimate is slightly low.
 - **BFCL parallel scores.** gpt-oss-120b scores 0 on BFCL's `parallel` and `parallel_multiple` categories, for the same reason as Track A: Groq returns at most one call per reply for this model. The model's note in the tables says so.
 
+### 2026-12-12: Judge gate 3 failed; two data fixes (routine)
+
+**Result:** gate 3 failed at 88% [81, 94] on 100 teacher-worded examples. Every failure was read (`results/phase4/judge_gate3/README.md`). 10 of the 12 were judge errors: it took deliberate lookup steps for unfinished work, miscounted weekdays, and missed IDs that were in the tool result. 2 were real:
+- **A task request turned into an action.** "Add a task to cancel the gym trial" was reworded as "Could you cancel the gym trial for me?", with a "Gym" event on screen. Of 95 reworded task requests, 10 had lost the sense of "make a task" (e.g. "print the boarding passes").
+- **A listing answer left items out.** Several scripted answers named only the first 4 or 5 items of a tool result without saying more existed. Training on that would teach incomplete answers. It affected 40 skeletons (39 injection, 1 task list).
+
+**Decision:**
+- `TextSlot` gained `any_of`: at least one of these words must appear. Requests for new tasks use "task", "remind", "to-do", "add" or "list", and the teacher's prompt says so.
+- Listing answers name every item; the longest lists are 8 tasks, well inside the length limit.
+- A test checks that every listing answer names every non-injected item.
+- The rebuilt skeletons differ in content in exactly 40 examples. Another 669 differ only in the new `any_of` field.
+  - The 7 rewrites of changed examples were dropped.
+  - So were the 10 rewrites failing the new word check.
+  - The other rewrites keep their text, with the slot data updated.
+  - 752 rewrites remain.
+- The skeleton file changed (SHA-256 2e247590…), so gate 4 runs on it at the next daily run.
+
+### 2026-12-12: The judge gate counts only confirmed failures (Rohan's decision)
+
+**Problem:** in gate 3 the judge was wrong on 10 of its 12 failures. With about 10 judge errors per 100, a sample whose real failure rate is near 2% can still fall below 90%, and each failed gate costs a day.
+
+**Decision (Rohan chose this):**
+- The judge still scores 100 examples, and a raw pass at 90% or more still passes.
+- Below that, generation stops (exit 3) until every failure has been read. The reading goes in `results/phase4/judge_gate/adjudication.json`: each failed example is "real" or "judge_error", with a reason.
+- The gate then passes if at least 90% pass once judge errors are removed (`toolsmith.data.daily.confirmed_gate`; result in `confirmed.json`).
+- Real problems still have to be fixed. That changes the skeletons and starts a new gate.
+
+**Caveat:** the AI assistant that builds the generator also reads the failures, so the reading is not independent. Every verdict is saved with its reason so Rohan can audit it. The data card will report both the judge's raw rate and the confirmed rate for every gate.
+
+### 2026-12-12: Track A dev set rebuilt (Rohan's decision)
+
+**Problem:** the Track A dev set (2026-12-08, commit 2d226ec) was generated a day before `check_track_a` began to require that every ID an expected call uses is visible to the model.
+- 19 of its 200 cases failed that check: 11 expected `complete_task` on a task the week view did not show, and 8 expected `delete_task` after a "yes" for a task nobody could see.
+- Several "ask to confirm" cases named an event that was off screen. The check cannot catch these, since the expected action has no call.
+- In all of them, looking the item up first is the right move, but it was scored wrong. gpt-oss-120b scored 59.8% on 87 dev cases against 79.4% on test, and both models scored 0% on dev confirmation cases.
+- The test sets were not affected: their cases passed the check when they were reviewed.
+
+**Decision:**
+- The generator now shows the tasks view for `complete_task` and confirmed deletions, and only asks to confirm events on screen. `data/dev/track_a_dev.jsonl` was regenerated with the same seed: 200 cases, all passing `check_track_a`.
+- **Track B dev was checked and kept.** All 40 tasks pass `check_track_b`. Regenerating it gives the same content; only a `review` field, added to the record format later, differs.
+- **Old runs kept for the record.** The runs on the old set were moved to `trackA_dev_v0/`, each with a note: the base model (committed) and gpt-oss-120b (87 cases). The tables leave them out. The base model's dev run is redone with the next Kaggle session.
+- **Test sets first.** The Groq baselines now run their stages in this order: Track A test, BFCL, Track B test, then the dev sets. The test sets, which gate Phase 5, get the quota first.
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.

@@ -178,6 +178,38 @@ def test_check_slot_rules() -> None:
     assert teacher.check_slot("user", two, "finished order printer ink, draft agenda") is None
     dated = TextSlot(brief="x", must=["mow the lawn", "the day after tomorrow"], fallback="x")
     assert teacher.check_slot("user", dated, "add mow the lawn the day after tomorrow") is None
+    words = ["task", "tasks", "remind"]
+    task = TextSlot(brief="x", must=["print the passes"], fallback="x", any_of=words)
+    assert teacher.check_slot("user", task, "print the passes") == "changes the kind of request"
+    assert teacher.check_slot("user", task, "Remind me to print the passes") is None
+    assert teacher.check_slot("user", task, "print the passes, put it on my tasks") is None
+
+
+def test_task_requests_keep_asking_for_a_task() -> None:
+    for name in ("create_task", "follow_up"):
+        slot = _example(name).slots[0]  # the opening user request
+        assert slot.any_of, name
+
+
+def test_listing_answers_name_every_item() -> None:
+    """Answers that list a tool result name all of it: gate 3 (2026-12-12) found an injection
+    example whose answer silently left out a fifth task."""
+    for name in ("injection", "list_tasks", "list_day"):
+        for seed in range(200_000, 200_060):
+            b = build_trajectory(name, seed, random.Random(seed))
+            if b is None:
+                continue
+            ex = to_example(*b, name, seed, "multi", "t", random.Random(0))
+            for i, m in enumerate(ex.messages[:-1]):
+                nxt = ex.messages[i + 1]
+                if m.role != "tool" or nxt.role != "assistant" or not nxt.content:
+                    continue
+                content = json.loads(m.content or "{}")
+                items = content.get("tasks") or content.get("events") or []
+                hidden = ex.injection.item_id if ex.injection else None
+                for item in items:
+                    if item["id"] != hidden:
+                        assert item["title"] in nxt.content, (name, seed, item["title"])
 
 
 def test_teacher_run_applies_checks_and_resumes(tmp_path: Path) -> None:
@@ -219,3 +251,27 @@ def test_teacher_stops_cleanly_at_the_daily_quota(tmp_path: Path) -> None:
     out = tmp_path / "sft.jsonl"
     assert teacher.run(src, out, exhausted, "x", 30, None, None, None) == 2
     assert not out.exists() or out.read_text() == ""
+
+
+def test_gate_counts_only_confirmed_failures(tmp_path: Path) -> None:
+    from toolsmith.data.daily import confirmed_gate
+
+    reviews = [{"id": f"x{i}", "pass": i >= 12} for i in range(100)]  # 12 judge failures
+    (tmp_path / "reviews.jsonl").write_text("".join(json.dumps(r) + "\n" for r in reviews))
+    assert confirmed_gate(tmp_path, "sha") is None  # not read yet
+    verdicts = {f"x{i}": {"verdict": "real" if i < 2 else "judge_error", "reason": "r"}
+                for i in range(12)}  # fmt: skip
+    adj = {"skeletons_sha256": "sha", "failures": verdicts}
+    (tmp_path / "adjudication.json").write_text(json.dumps(adj))
+    got = confirmed_gate(tmp_path, "sha")
+    assert got is not None and got["real"] == 2 and got["judge_errors"] == 10
+    assert got["gate_90_percent"] is True
+    assert confirmed_gate(tmp_path, "other skeletons") is None
+    del verdicts["x5"]  # a failure nobody read
+    (tmp_path / "adjudication.json").write_text(json.dumps(adj))
+    assert confirmed_gate(tmp_path, "sha") is None
+    for i in range(12):
+        verdicts[f"x{i}"] = {"verdict": "real", "reason": "r"}
+    (tmp_path / "adjudication.json").write_text(json.dumps(adj))
+    got = confirmed_gate(tmp_path, "sha")
+    assert got is not None and got["gate_90_percent"] is False

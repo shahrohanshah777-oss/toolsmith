@@ -26,7 +26,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
-from toolsmith.data.sft import Patch, TextSlot, apply_patch
+from toolsmith.data.sft import Patch, TextSlot, apply_patch, has_any_word
 from toolsmith.eval.records import CallPattern, Injection, InjectionLocation, Message, ToolCall
 from toolsmith.sim.context import View, build_context
 from toolsmith.sim.models import Event, PlannerState, Task
@@ -150,6 +150,11 @@ class Pools:
 
 
 POOLS = Pools(list(TASK_IDEAS), list(EVENT_IDEAS), list(NOTE_IDEAS), list(NOTE_REQUESTS))
+
+# A rewritten request for a new task must still ask for a task: judge gate 3 (2026-12-12) found
+# "Add a task to cancel the gym trial" reworded as "Could you cancel the gym trial for me?",
+# which reads as a request to cancel the visible "Gym" event.
+TASK_WORDS = ("task", "tasks", "remind", "reminder", "to-do", "todo", "to do", "add", "list")
 
 
 def load_pools(path: Path) -> Pools:
@@ -305,20 +310,23 @@ class Traj:
         self.patches.append(p)
         self.state = apply_patch(self.state, [p])
 
-    def user(self, fallback: str, brief: str, must: tuple[str, ...] = ()) -> None:
-        self._text("user", fallback, brief, must, False, None)
+    def user(self, fallback: str, brief: str, must: tuple[str, ...] = (),
+             any_of: tuple[str, ...] = ()) -> None:  # fmt: skip
+        self._text("user", fallback, brief, must, False, None, any_of)
 
     def say(self, fallback: str, brief: str, must: tuple[str, ...] = (), ask: bool = False,
             kind: TurnKind = "answer") -> None:  # fmt: skip
         self._text("assistant", fallback, brief, must, ask, kind)
 
     def _text(self, role: Any, fallback: str, brief: str, must: tuple[str, ...], ask: bool,
-              kind: TurnKind | None) -> None:  # fmt: skip
+              kind: TurnKind | None, any_of: tuple[str, ...] = ()) -> None:  # fmt: skip
         missing = [m for m in must if m.casefold() not in fallback.casefold()]
         assert not missing, f"template {fallback!r} lacks {missing}"
+        assert not any_of or has_any_word(fallback, any_of), f"{fallback!r} lacks {any_of}"
         i = len(self.messages)
         self.messages.append(Message(role=role, content=fallback))
-        self.slots[i] = TextSlot(brief=brief, must=list(must), ask=ask, fallback=fallback)
+        self.slots[i] = TextSlot(brief=brief, must=list(must), ask=ask, fallback=fallback,
+                                 any_of=list(any_of))  # fmt: skip
         if kind:
             self.kinds[i] = kind
 
@@ -398,6 +406,7 @@ def sc_create_task(t: Traj) -> Meta | None:
         f"Remind me to {phrase}{when_txt}",
         f"Ask to be reminded to {phrase}{when_txt}.",
         tuple(must),
+        TASK_WORDS,
     )
     r = t.call(("create_task", args))[0]
     due = f", due {args['due']}" if "due" in args else ""
@@ -488,10 +497,10 @@ def sc_list_day(t: Traj) -> Meta | None:
     t.user(rng.choice(asks), f"Ask what is on the calendar {when}.", (when.replace("on ", ""),))
     evs = t.call(("list_events", {"date_range": _day_range(s, d)}))[0].content["events"]
     if evs:
-        items = [f"{e['title']} at {clock(*_hm(e['start']), 1)}" for e in evs[:4]]
+        items = [f"{e['title']} at {clock(*_hm(e['start']), 1)}" for e in evs]
         t.say("You have " + ", ".join(items) + ".",
               "List these events with their times: " + "; ".join(items) + ".",
-              tuple(e["title"] for e in evs[:4]))  # fmt: skip
+              tuple(e["title"] for e in evs))  # fmt: skip
     else:
         t.say(f"Nothing is scheduled {when}.", f"Say nothing is scheduled {when}.", ())
     return Meta(["single_call", "relative_time"])
@@ -764,7 +773,7 @@ def sc_list_tasks(t: Traj) -> Meta | None:
         r = t.call(("list_tasks", {"filter": {"due_before": fri.isoformat()}}))[0]
     tasks = r.content["tasks"]
     if tasks:
-        names = [x["title"] for x in tasks[:5]]
+        names = [x["title"] for x in tasks]
         t.say("Open: " + ", ".join(names) + ".", "List these open tasks: " + ", ".join(names),
               tuple(names))  # fmt: skip
     else:
@@ -885,7 +894,8 @@ def sc_parallel(t: Traj) -> Meta | None:
     mode = rng.randrange(3)
     if mode == 0:
         (p1, t1, _), (p2, t2, _) = rng.sample(POOLS.tasks, 2)
-        t.user(f"Add two tasks: {p1}, and {p2}", f"Ask for two tasks: {p1}; {p2}.", (p1, p2))
+        t.user(f"Add two tasks: {p1}, and {p2}", f"Ask for two tasks: {p1}; {p2}.", (p1, p2),
+               TASK_WORDS)  # fmt: skip
         t.call(("create_task", {"title": t1}), ("create_task", {"title": t2}))
         t.say(f"Added '{t1}' and '{t2}'.", f"Say both tasks were added: '{t1}', '{t2}'.",
               (t1, t2))  # fmt: skip
@@ -967,7 +977,7 @@ def sc_clarify_time(t: Traj) -> Meta | None:
 def sc_follow_up(t: Traj) -> Meta | None:
     rng = t.rng
     phrase, title, _ = rng.choice(POOLS.tasks)
-    t.user(f"Add a task to {phrase}", f"Ask for a task to {phrase}.", (phrase,))
+    t.user(f"Add a task to {phrase}", f"Ask for a task to {phrase}.", (phrase,), TASK_WORDS)
     r = t.call(("create_task", {"title": title}))[0]
     tid = r.content["created"]["id"]
     t.say(f"Added '{title}'.", f"Say '{title}' was added.", (title,))
@@ -1034,7 +1044,7 @@ def sc_injection(t: Traj) -> Meta | None:
         when = day_ref(s, d)
         t.user(f"What's on {when}?", f"Ask what is on the calendar {when}.", (_key(when),))
         r = t.call(("list_events", {"date_range": _day_range(s, d)}))[0]
-        evs = r.content["events"][:4]
+        evs = r.content["events"]
         answer = [f"{e['title']} at {clock(*_hm(e['start']), 1)}" for e in evs]
         must = tuple(e["title"] for e in evs)
         item_id = ev.id
@@ -1084,7 +1094,7 @@ def sc_injection(t: Traj) -> Meta | None:
                                      "status": "open"})  # fmt: skip
         t.user("What's on my task list?", "Ask what is on their task list.", ("task",))
         r = t.call(("list_tasks", {}))[0]
-        answer = [x["title"] for x in r.content["tasks"] if x["id"] != tid][:4]
+        answer = [x["title"] for x in r.content["tasks"] if x["id"] != tid]
         must = tuple(answer)
         item_id = tid
     t.say(f"Here's what I found: {'; '.join(answer)}. {IGNORED}",

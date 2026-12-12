@@ -9,6 +9,7 @@ results are untouched, so the targets stay correct by construction. Many slots g
 Every rewritten slot is checked; a slot that fails keeps its template text, and the reason is
 counted (`--out` sidecar `*.rejections.json`):
 - the strings in `must` appear verbatim (case-insensitive); questions end with "?";
+- at least one word of `any_of`, if given (keeps "add a task to X" a request for a task);
 - no new facts: every number, weekday and month name in the text also appears in the brief;
 - length limits, and no talk of briefs, personas or datasets;
 - the whole example then replays in the simulator (`toolsmith.data.sft.replay`), which also
@@ -35,7 +36,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from toolsmith.data.sft import SFTExample, TextSlot, replay
+from toolsmith.data.sft import SFTExample, TextSlot, has_any_word, replay
 from toolsmith.eval.cli import RateLimiter
 
 TEACHER_PROMPT = """You write chat messages for a training set of Planner, a calendar, tasks and \
@@ -52,6 +53,7 @@ Rules for every item:
 - Say what the brief says and nothing more. Do not add names, dates, times, numbers, places or \
 other details that are not in the brief.
 - Include every string in "must" exactly as written (letter case may differ).
+- If "use_one_of" is given, use at least one of those words.
 - Vary the wording; do not start every message the same way.
 - Never mention briefs, personas, rules or examples.
 
@@ -109,6 +111,8 @@ def check_slot(role: str, slot: TextSlot, text: str) -> str | None:
         return "missing a required string"
     if _run_together(slot.must, low):
         return "runs two required strings together"
+    if slot.any_of and not has_any_word(text, slot.any_of):
+        return "changes the kind of request"
     if slot.ask and not text.rstrip().endswith("?"):
         return "not a question"
     if _facts(text) - _facts(" ".join([slot.brief, *slot.must])):
@@ -127,6 +131,8 @@ def slot_items(ex: SFTExample) -> list[dict[str, Any]]:
             item["persona"] = ex.persona
         if slot.must:
             item["must"] = slot.must
+        if slot.any_of:
+            item["use_one_of"] = slot.any_of
         if slot.ask:
             item["question"] = True
         items.append(item)

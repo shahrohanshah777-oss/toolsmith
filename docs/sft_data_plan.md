@@ -31,6 +31,18 @@ Status: **approved by Rohan on 2026-12-10.** He chose option A (4,000 single-tur
 2. **Reading the 8 failures found one real bug.** The invite scenario searched an off-screen event's exact day, a day nobody had named. The fix and the new `unmentioned_days` replay check are in `docs/decisions.md`. 85 skeletons were rebuilt, all in the invite scenario, and their rewrites were dropped to be redone.
 3. **Gate 3** runs on the rebuilt skeleton file at the next daily run.
 
+**2026-12-12**
+
+1. **Judge gate 3 failed:** 88% [81, 94] (`results/phase4/judge_gate3/`, with a reading of every failure). 10 of the 12 failures were judge errors and 2 were real:
+   - a request for a new task, reworded into a direct request to cancel;
+   - a listing answer that silently left out an item.
+2. **Fixes** (`docs/decisions.md`, 2026-12-12):
+   - Slots can require at least one of a set of words; task requests must keep one ("task", "remind", "add"...).
+   - Listing answers name every item.
+   - 40 skeletons changed (39 injection, 1 task list). 17 rewrites were dropped to be redone, leaving 752 of 5,000.
+3. **Gate 4** runs on the rebuilt skeleton file at the next daily run.
+4. **Gate rule changed** (Rohan's decision): below 90% raw, every failure is read and recorded in `adjudication.json`. The gate then passes if 90% pass once judge errors are removed. Gate 3 would have passed at 98% [95, 100] (`results/phase4/judge_gate3/confirmed.json`). It still needed fixes for its 2 real problems.
+
 ## How examples are made
 
 1. **Scripted scenarios** (`toolsmith/data/scenarios.py`): 22 scenario types sample what a user wants from a start state, then play out the whole conversation with a scripted planner against the simulator. Every tool call is executed, so every tool result is real. Guarded tools are called only after a confirmation. The scripted planner asks when a detail is missing. Targets are correct by construction.

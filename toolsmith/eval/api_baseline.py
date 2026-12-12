@@ -116,12 +116,14 @@ def main(argv: list[str] | None = None) -> int:
     user = ["--user", "llm", "--user-endpoint", f"http://127.0.0.1:{USER_PORT}/v1",
             "--user-model", USER_MODEL, "--user-temperature", "1.0"]  # fmt: skip
     data = ROOT / "data"
+    # Test sets first: Phase 5 waits for both Groq baselines on the test sets (Rohan,
+    # 2026-12-10), so the dev runs come after them (Rohan, 2026-12-12).
     stages: list[tuple[str, list[str]]] = [
         ("trackA_test", ["--track", "A", "--data", str(data / "bench/track_a_test.jsonl")]),
         ("bfcl", []),
-        ("trackA_dev", ["--track", "A", "--data", str(data / "dev/track_a_dev.jsonl")]),
         ("trackB_test", ["--track", "B", "--data", str(data / "bench/track_b_test.jsonl"),
                          *user, "--trials", "4"]),
+        ("trackA_dev", ["--track", "A", "--data", str(data / "dev/track_a_dev.jsonl")]),
         ("trackB_dev", ["--track", "B", "--data", str(data / "dev/track_b_dev.jsonl"),
                         *user, "--trials", "1"]),
         ("trackB_dev_scripted", ["--track", "B", "--data", str(data / "dev/track_b_dev.jsonl"),

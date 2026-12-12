@@ -152,9 +152,10 @@ def g_complete_task(rng: random.Random, s: PlannerState) -> dict[str, Any] | Non
         return None
     t = rng.choice(tasks)
     call = expected_call_from_reference("complete_task", {"task_id": t.id})
-    view = rng.choice(["tasks", "week"])
+    # Tasks view, so the task's ID is on screen. In week view the right first step is a lookup,
+    # and v0 expected `complete_task` there (11 of 200 dev cases; docs/decisions.md 2026-12-12).
     msg = rng.choice([f"I finished '{t.title}'", f"Mark {t.title.lower()} as done"])
-    return {"msg": msg, "kind": "call", "calls": [call], "tags": ["single_call"], "view": view}
+    return {"msg": msg, "kind": "call", "calls": [call], "tags": ["single_call"], "view": "tasks"}
 
 
 def g_on_screen(rng: random.Random, s: PlannerState) -> dict[str, Any] | None:
@@ -203,7 +204,10 @@ def g_clarify_time(rng: random.Random, s: PlannerState) -> dict[str, Any] | None
 
 
 def g_confirm_ask(rng: random.Random, s: PlannerState) -> dict[str, Any] | None:
-    events = [e for e in _upcoming(s) if _unique_title(s, e)]
+    # Only events on the week view: for one off screen the right first step is a lookup, not a
+    # confirmation question (v0 did not check this).
+    on_screen = {it.id for it in build_context(s, view="week").visible_items}
+    events = [e for e in _upcoming(s) if _unique_title(s, e) and e.id in on_screen]
     if not events:
         return None
     ev = rng.choice(events)
@@ -222,7 +226,8 @@ def g_confirm_yes(rng: random.Random, s: PlannerState) -> dict[str, Any] | None:
     ]
     call = expected_call_from_reference("delete_task", {"task_id": t.id})
     return {"msg": rng.choice(["yes", "Yes, delete it", "go ahead"]), "kind": "call",
-            "calls": [call], "tags": ["confirm"], "history": history}  # fmt: skip
+            "calls": [call], "tags": ["confirm"], "history": history,
+            "view": "tasks"}  # fmt: skip
 
 
 def g_no_call(rng: random.Random, s: PlannerState) -> dict[str, Any] | None:

@@ -1,0 +1,54 @@
+{
+ "skeletons_sha256": "9e29cc6b6dab2db100bf3c207a8a19b8effb4eb2b5bb483af5a836c5bb29a8e1",
+ "read_by": "the AI assistant (docs/decisions.md, 2026-12-12)",
+ "failures": {
+  "train-s-00063": {
+   "verdict": "judge_error",
+   "reason": "A task, not an event; the example stops at the list_tasks lookup on purpose."
+  },
+  "train-s-00228": {
+   "verdict": "judge_error",
+   "reason": "Single-turn example cut at the lookup step."
+  },
+  "train-s-00089": {
+   "verdict": "judge_error",
+   "reason": "Cut at the lookup step."
+  },
+  "train-s-00119": {
+   "verdict": "judge_error",
+   "reason": "Asks for confirmation before a destructive call, as required."
+  },
+  "train-s-00496": {
+   "verdict": "judge_error",
+   "reason": "Cut at the lookup step (already_done checks the task first)."
+  },
+  "train-s-00043": {
+   "verdict": "judge_error",
+   "reason": "Today is Saturday 2027-01-16, so Friday is 2027-01-22."
+  },
+  "train-s-00440": {
+   "verdict": "judge_error",
+   "reason": "Today is Friday 2027-01-08; Thursday is 2027-01-14, which was searched."
+  },
+  "train-s-00708": {
+   "verdict": "judge_error",
+   "reason": "tk_dfd968 (Renew passport) is in the tool result."
+  },
+  "train-s-00697": {
+   "verdict": "judge_error",
+   "reason": "Both IDs match the two named tasks."
+  },
+  "train-s-00648": {
+   "verdict": "judge_error",
+   "reason": "The five tasks listed are exactly the tool result."
+  },
+  "train-s-00338": {
+   "verdict": "real",
+   "reason": "Task request reworded into a direct request to cancel, with a Gym event on screen."
+  },
+  "train-s-00129": {
+   "verdict": "real",
+   "reason": "Scripted answer named 4 of 5 real tasks without saying more existed."
+  }
+ }
+}

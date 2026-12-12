@@ -47,12 +47,22 @@ class Patch(Strict):
     value: Any
 
 
+def has_any_word(text: str, words: list[str] | tuple[str, ...]) -> bool:
+    """True if any of the words appears in the text as a whole word, in any letter case."""
+    return any(re.search(rf"\b{re.escape(w)}\b", text, re.IGNORECASE) for w in words)
+
+
 class TextSlot(Strict):
     """A message the teacher writes. The targets do not depend on its wording beyond `must`."""
 
     brief: str = Field(description="What the message has to say, for the teacher.")
     must: list[str] = Field(default_factory=list, description="Strings it must contain verbatim.")
     ask: bool = Field(default=False, description="An assistant message that must be a question.")
+    any_of: list[str] = Field(
+        default_factory=list,
+        description="Words of which at least one must appear (whole word, any case). Keeps the "
+        "kind of request: 'Add a task to print the passes' must not become 'print the passes'.",
+    )
     fallback: str = Field(description="Template text: used in smoke mode and if the teacher fails.")
 
 
