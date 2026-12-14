@@ -36,3 +36,5 @@ Weekly totals:
 | 2026-12-12 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 3 on 100 (failed, 88%; `results/phase4/judge_gate3/`) | 20 | 36,705 | 9,334 | 0 |
 | 2026-12-12 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track A dev 87/200 cases until the daily cap (`api_usage.jsonl`) | 87 | 204,849 | 13,186 | 0 |
 | 2026-12-12 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track A test 40 more cases (10 refused by Groq, no usage); 2 per-minute retries | 40 | 148,768 | 3,280 | 0 |
+| 2026-12-13 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 4: crashed on a DNS failure after the PC woke from sleep, before writing any result (usage not recorded) | unknown, at most 20 | unknown | unknown | 0 |
+| 2026-12-13 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 1 episode (`trackB_test/results.jsonl`); the task then stopped, so `api_usage.jsonl` has no row | 6 | 17,248 | 940 | 0 |

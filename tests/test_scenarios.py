@@ -275,3 +275,37 @@ def test_gate_counts_only_confirmed_failures(tmp_path: Path) -> None:
     (tmp_path / "adjudication.json").write_text(json.dumps(adj))
     got = confirmed_gate(tmp_path, "sha")
     assert got is not None and got["gate_90_percent"] is False
+
+
+def test_teacher_waits_for_the_network(monkeypatch: Any) -> None:
+    """A dropped connection (e.g. DNS failing just after the PC wakes) is retried, not fatal."""
+    import io
+    import urllib.error
+    import urllib.request
+
+    import pytest
+
+    reply = {"choices": [{"message": {"content": '{"a": "b"}'}}], "usage": {"total_tokens": 3}}
+    calls: list[int] = []
+
+    def fake_urlopen(req: Any, timeout: float) -> io.BytesIO:
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.URLError("getaddrinfo failed")
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(teacher, "NETWORK_RETRY_S", 0.0)
+    chat = teacher.json_chat("m", "k", "http://x", {})
+    assert chat("s", "u") == ({"a": "b"}, {"total_tokens": 3})
+    assert len(calls) == 3
+
+    def always_down(req: Any, timeout: float) -> io.BytesIO:
+        calls.append(1)
+        raise urllib.error.URLError("getaddrinfo failed")
+
+    calls.clear()
+    monkeypatch.setattr(urllib.request, "urlopen", always_down)
+    with pytest.raises(urllib.error.URLError):
+        chat("s", "u")
+    assert len(calls) == 6

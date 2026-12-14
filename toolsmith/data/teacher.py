@@ -171,6 +171,7 @@ Complete = Callable[[list[dict[str, Any]]], tuple[dict[str, str], dict[str, Any]
 
 # Sends (system prompt, user message) in JSON mode; returns (parsed JSON object, usage record).
 JsonChat = Callable[[str, str], tuple[dict[str, Any], dict[str, Any]]]
+NETWORK_RETRY_S = 30.0  # wait between attempts when there is no connection (5 retries)
 
 
 def json_chat(model: str, api_key: str, endpoint: str, extra: dict[str, Any]) -> JsonChat:
@@ -205,6 +206,13 @@ def json_chat(model: str, api_key: str, endpoint: str, extra: dict[str, Any]) ->
                     return {}, {}  # the model broke JSON mode: the caller keeps its fallback
                 if e.code in (429, 500, 502, 503) and attempt < 5:
                     time.sleep(float(e.headers.get("retry-after") or 2**attempt))
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                # No connection: on 2026-12-13 the PC woke from sleep mid-run and the next
+                # request failed its DNS lookup before Wi-Fi was back. Wait for the network.
+                if attempt < 5:
+                    time.sleep(NETWORK_RETRY_S)
                     continue
                 raise
         try:
