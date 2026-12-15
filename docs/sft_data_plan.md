@@ -43,6 +43,24 @@ Status: **approved by Rohan on 2026-12-10.** He chose option A (4,000 single-tur
 3. **Gate 4** runs on the rebuilt skeleton file at the next daily run.
 4. **Gate rule changed** (Rohan's decision): below 90% raw, every failure is read and recorded in `adjudication.json`. The gate then passes if 90% pass once judge errors are removed. Gate 3 would have passed at 98% [95, 100] (`results/phase4/judge_gate3/confirmed.json`). It still needed fixes for its 2 real problems.
 
+**2026-12-13 and 2026-12-14**
+
+1. **13 December:** the PC slept through the run, and the judge crashed on waking (no network). Requests now retry.
+2. **Judge gate 4 failed:** 88% [81, 94] (`results/phase4/judge_gate4/`, with a reading of every failure). 9 of the 12 failures were judge errors; 97% [93, 100] pass once they are removed.
+3. **The 3 real failures share one cause.** Replies about ignored injected instructions said "which you did not follow", blaming the user.
+   - The brief was fixed, and a `none_of` check now rejects such wording.
+   - 17 rewrites were dropped to be redone, leaving 735 of 5,000.
+4. **The judge sees whole tool results**, the coming week's dates, and a marker where single-turn examples are cut.
+5. **Gate 5** runs on the rebuilt skeleton file at the next daily run.
+
+**2026-12-15**
+
+1. **Judge gate 5 passed: 98% [95, 100]** on 100 (`results/phase4/judge_gate5/`).
+   - The daily run judged 84, which passed at 97.6%; the 16 left out were judged afterwards.
+   - Both failures were judge errors.
+2. **The teacher went on into the bulk run:** 749 more examples until the daily token limit, so 1,484 of 5,000 are done.
+3. **Groq's free tier is now 100 requests a day per model.** The teacher uses about 70, so it stays token-bound.
+
 ## How examples are made
 
 1. **Scripted scenarios** (`toolsmith/data/scenarios.py`): 22 scenario types sample what a user wants from a start state, then play out the whole conversation with a scripted planner against the simulator. Every tool call is executed, so every tool result is real. Guarded tools are called only after a confirmation. The scripted planner asks when a detail is missing. Targets are correct by construction.

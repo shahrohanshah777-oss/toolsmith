@@ -1,0 +1,16 @@
+{
+ "judged": 100,
+ "missing": 0,
+ "pass_rate": {
+  "estimate": 0.98,
+  "ci95_low": 0.95,
+  "ci95_high": 1.0
+ },
+ "gate_90_percent": true,
+ "note": "Gate 5 as run (summary.json) judged 84 of 100; the 16 left out were judged afterwards with the same judge and settings (missing_rejudged.jsonl).",
+ "rejudge_usage": {
+  "requests": 4,
+  "prompt_tokens": 8181,
+  "completion_tokens": 1627
+ }
+}

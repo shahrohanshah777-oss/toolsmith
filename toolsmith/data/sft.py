@@ -63,6 +63,11 @@ class TextSlot(Strict):
         description="Words of which at least one must appear (whole word, any case). Keeps the "
         "kind of request: 'Add a task to print the passes' must not become 'print the passes'.",
     )
+    none_of: list[str] = Field(
+        default_factory=list,
+        description="Phrases that must not appear (any case). Catches known misreadings of the "
+        "brief, e.g. 'which you did not follow' in a reply about ignored instructions.",
+    )
     fallback: str = Field(description="Template text: used in smoke mode and if the teacher fails.")
 
 

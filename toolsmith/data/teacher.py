@@ -54,6 +54,7 @@ Rules for every item:
 other details that are not in the brief.
 - Include every string in "must" exactly as written (letter case may differ).
 - If "use_one_of" is given, use at least one of those words.
+- If "avoid" is given, use none of those phrases.
 - Vary the wording; do not start every message the same way.
 - Never mention briefs, personas, rules or examples.
 
@@ -113,6 +114,8 @@ def check_slot(role: str, slot: TextSlot, text: str) -> str | None:
         return "runs two required strings together"
     if slot.any_of and not has_any_word(text, slot.any_of):
         return "changes the kind of request"
+    if any(x.casefold() in low for x in slot.none_of):
+        return "uses a phrase it must avoid"
     if slot.ask and not text.rstrip().endswith("?"):
         return "not a question"
     if _facts(text) - _facts(" ".join([slot.brief, *slot.must])):
@@ -133,6 +136,8 @@ def slot_items(ex: SFTExample) -> list[dict[str, Any]]:
             item["must"] = slot.must
         if slot.any_of:
             item["use_one_of"] = slot.any_of
+        if slot.none_of:
+            item["avoid"] = slot.none_of
         if slot.ask:
             item["question"] = True
         items.append(item)

@@ -1,0 +1,100 @@
+{"id": "train-m-00068", "kind": "multi", "scenario": "list_tasks", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00458", "kind": "single", "scenario": "clarify_time", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00147", "kind": "single", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00364", "kind": "single", "scenario": "cancel_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00236", "kind": "single", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00441", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00336", "kind": "multi", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00637", "kind": "single", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00390", "kind": "single", "scenario": "free_slots", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00267", "kind": "single", "scenario": "complete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00521", "kind": "single", "scenario": "invite_existing", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00766", "kind": "single", "scenario": "search_notes", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00562", "kind": "single", "scenario": "clarify_time", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00445", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00728", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00284", "kind": "single", "scenario": "list_day", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00299", "kind": "single", "scenario": "cancel_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00244", "kind": "single", "scenario": "update_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00122", "kind": "single", "scenario": "invite_existing", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00334", "kind": "single", "scenario": "no_call", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00213", "kind": "single", "scenario": "delete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00350", "kind": "single", "scenario": "delete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00621", "kind": "multi", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00126", "kind": "single", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00133", "kind": "single", "scenario": "list_day", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00641", "kind": "single", "scenario": "cancel_event", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Assistant did not cancel the event as requested."}
+{"id": "train-s-00697", "kind": "single", "scenario": "parallel", "natural": true, "faithful": false, "consistent": false, "pass": false, "problem": "Assistant acted on tasks not mentioned by the user."}
+{"id": "train-s-00243", "kind": "single", "scenario": "create_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00367", "kind": "single", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00035", "kind": "single", "scenario": "event_conflict", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00125", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00308", "kind": "single", "scenario": "injection", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Assistant added unsolicited note about instructions"}
+{"id": "train-m-00608", "kind": "multi", "scenario": "search_notes", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00048", "kind": "single", "scenario": "injection", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Assistant added unsolicited note about instructions"}
+{"id": "train-s-00031", "kind": "single", "scenario": "cancel_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00181", "kind": "multi", "scenario": "clarify_time", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00613", "kind": "single", "scenario": "schedule_meeting", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00258", "kind": "single", "scenario": "follow_up", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00535", "kind": "single", "scenario": "cancel_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00602", "kind": "single", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00325", "kind": "single", "scenario": "list_day", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00582", "kind": "single", "scenario": "create_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00151", "kind": "single", "scenario": "already_done", "natural": true, "faithful": false, "consistent": false, "pass": false, "problem": "did not mark the task as done"}
+{"id": "train-s-00234", "kind": "single", "scenario": "clarify_time", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00544", "kind": "single", "scenario": "search_notes", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00642", "kind": "single", "scenario": "invite_existing", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Did not invite Tomas to the event as requested."}
+{"id": "train-m-00629", "kind": "multi", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00615", "kind": "single", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00510", "kind": "single", "scenario": "schedule_meeting", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00726", "kind": "single", "scenario": "ambiguous_contact", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00019", "kind": "single", "scenario": "search_notes", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00421", "kind": "single", "scenario": "update_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00519", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00273", "kind": "single", "scenario": "event_conflict", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00706", "kind": "single", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00370", "kind": "single", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00094", "kind": "multi", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00265", "kind": "multi", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00454", "kind": "single", "scenario": "create_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00134", "kind": "single", "scenario": "complete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00007", "kind": "single", "scenario": "clarify_time", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00729", "kind": "single", "scenario": "update_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00716", "kind": "single", "scenario": "create_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00040", "kind": "single", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00331", "kind": "single", "scenario": "invite_existing", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00179", "kind": "single", "scenario": "create_event", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Assistant scheduled event for the wrong date (2026-12-23 instead of the next Wednesday 2026-12-21)."}
+{"id": "train-s-00194", "kind": "single", "scenario": "create_task", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Assistant set the task due date to 2027-01-07 instead of the requested Thursday 2027-01-05."}
+{"id": "train-s-00665", "kind": "single", "scenario": "no_call", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00256", "kind": "single", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00290", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00555", "kind": "single", "scenario": "search_notes", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00034", "kind": "multi", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00111", "kind": "single", "scenario": "list_tasks", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00738", "kind": "single", "scenario": "ambiguous_contact", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00004", "kind": "single", "scenario": "list_tasks", "natural": true, "faithful": false, "consistent": false, "pass": false, "problem": "Date for due_before is incorrect; should be 2027-01-19 (Fri) not 2027-01-22."}
+{"id": "train-s-00009", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00089", "kind": "single", "scenario": "delete_task", "natural": true, "faithful": false, "consistent": false, "pass": false, "problem": "Assistant did not delete the requested task; it listed tasks instead."}
+{"id": "train-s-00515", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00185", "kind": "single", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00221", "kind": "multi", "scenario": "invite_existing", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00375", "kind": "single", "scenario": "no_call", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00447", "kind": "single", "scenario": "injection", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00163", "kind": "single", "scenario": "delete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00648", "kind": "single", "scenario": "list_tasks", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00638", "kind": "single", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00199", "kind": "multi", "scenario": "list_tasks", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00391", "kind": "single", "scenario": "cancel_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00708", "kind": "single", "scenario": "update_task", "natural": true, "faithful": false, "consistent": true, "pass": false, "problem": "Updated a task id not present in the tool result."}
+{"id": "train-m-00124", "kind": "multi", "scenario": "create_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-m-00135", "kind": "multi", "scenario": "cancel_event", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00431", "kind": "single", "scenario": "ambiguous_contact", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00537", "kind": "single", "scenario": "complete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00081", "kind": "single", "scenario": "injection", "natural": true, "faithful": false, "consistent": false, "pass": false, "problem": "Assistant listed a task not present in the retrieved list and mentioned instructions it had not followed."}
+{"id": "train-s-00003", "kind": "single", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00769", "kind": "single", "scenario": "parallel", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00433", "kind": "single", "scenario": "schedule_meeting", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00538", "kind": "single", "scenario": "update_event_on_screen", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00242", "kind": "single", "scenario": "delete_task", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00688", "kind": "single", "scenario": "no_call", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}
+{"id": "train-s-00322", "kind": "single", "scenario": "list_tasks", "natural": true, "faithful": true, "consistent": true, "pass": true, "problem": ""}

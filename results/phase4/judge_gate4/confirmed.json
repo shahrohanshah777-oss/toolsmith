@@ -1,0 +1,11 @@
+{
+ "judged": 100,
+ "real": 3,
+ "judge_errors": 9,
+ "confirmed_pass_rate": {
+  "estimate": 0.97,
+  "ci95_low": 0.93,
+  "ci95_high": 1.0
+ },
+ "gate_90_percent": true
+}

@@ -4,3 +4,5 @@
 {"at": "2026-12-10T14:39:09+05:30", "stage": "trackA_test", "model": "openai/gpt-oss-120b", "new_records": 78, "prompt_tokens": 189859, "completion_tokens": 10145}
 {"at": "2026-12-11T14:00:50+05:30", "stage": "trackA_test", "model": "openai/gpt-oss-120b", "new_records": 2, "prompt_tokens": 0, "completion_tokens": 0}
 {"at": "2026-12-12T14:48:29+05:30", "stage": "trackA_dev", "model": "openai/gpt-oss-120b", "new_records": 87, "prompt_tokens": 204849, "completion_tokens": 13186}
+{"at": "2026-12-14T14:59:23+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 15, "prompt_tokens": 242311, "completion_tokens": 18148}
+{"at": "2026-12-15T14:55:26+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 7, "prompt_tokens": 93596, "completion_tokens": 5848}

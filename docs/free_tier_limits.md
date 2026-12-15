@@ -59,6 +59,16 @@ Notes:
 | `openai/gpt-oss-20b` | 1,000 | 8,000 | not in headers | same |
 | `qwen/qwen3.8-27b` | 1,000 | 8,000 | not in headers | same; measured again 2026-12-10 (headers on a test request) |
 
+**The cut to 100 requests/day happened.** On 2026-12-15 gpt-oss-120b stopped with "requests per day (RPD): Limit 100". One test request per model (16:40 IST) then returned these headers:
+
+| Model | `x-ratelimit-limit-requests` | remaining | `x-ratelimit-reset-requests` | `x-ratelimit-limit-tokens` |
+|---|---|---|---|---|
+| `openai/gpt-oss-120b` | **100** | 5 | 22h48m | 8,000 |
+| `openai/gpt-oss-20b` | **100** | 38 | 14h53m | 8,000 |
+| `qwen/qwen3.8-27b` | **100** | 62 | 9h07m | 8,000 |
+
+The reset times fit a budget that refills continuously, one request about every 14.4 minutes (24 h / 100): for example, 95 used × 14.4 min ≈ 22.8 h. That is an inference from three readings, not a documented rule. The token limits (8,000/min, 200,000/day) are unchanged.
+
 The reported cut to 100 requests/day had not happened as of 2026-12-09. **No prompt caching was visible.** On three Track A requests, the per-minute budget fell by the full prompt each time (about 2,300 tokens) and the responses reported no cached tokens. So every agent request pays for the whole system prompt and tool schemas.
 
 Terms (Groq Services Agreement, last modified 2026-06-22, https://console.groq.com/docs/legal/services-agreement):

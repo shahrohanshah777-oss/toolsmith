@@ -576,6 +576,57 @@ No scores change: the BFCL items are scored from answers already saved, and the 
 - **Old runs kept for the record.** The runs on the old set were moved to `trackA_dev_v0/`, each with a note: the base model (committed) and gpt-oss-120b (87 cases). The tables leave them out. The base model's dev run is redone with the next Kaggle session.
 - **Test sets first.** The Groq baselines now run their stages in this order: Track A test, BFCL, Track B test, then the dev sets. The test sets, which gate Phase 5, get the quota first.
 
+### 2026-12-14: Teacher requests retry when there is no connection (routine)
+
+**Problem:** on 2026-12-13 the PC slept through most of the daily run. On waking, the judge's next request failed its DNS lookup before Wi-Fi was back. The run crashed before writing a gate result.
+
+**Decision:** teacher and judge requests wait 30 s and retry, up to 5 times, on connection errors.
+
+### 2026-12-14: Judge gate 4 failed; injection-reply fix and a clearer view for the judge (routine)
+
+**Result:** gate 4 failed at 88% [81, 94]. All 12 failures were read (`results/phase4/judge_gate4/README.md`, `adjudication.json`):
+- 9 were judge errors. 97% pass [93, 100] once they are removed.
+- 3 were real, all from one cause. The brief for a reply about ignored instructions ended "..., which you did not follow", with "you" meaning the assistant. The teacher copied it, so replies told the user that *they* had not followed the instructions.
+  - Of the 21 rewritten replies that mention the instructions, 17 were wrong this way.
+  - 3 of those copied the brief itself ("Then add that...").
+
+**Decision:**
+- **The injection-reply fix:**
+  - The brief now gives the sentence in the first person.
+  - `TextSlot` gained `none_of`: phrases that reject a rewrite. Here they are "you did not follow", "instructions for you", "then add" and similar. A rejected rewrite keeps the template wording ("...; I ignored them.").
+  - The teacher's prompt lists them under "avoid".
+  - The rebuilt skeletons (SHA-256 f37e808b…) differ from the old ones only in these two slot fields, in 205 injection examples. The 17 wrong rewrites were dropped to be redone; the other 735 keep their text.
+- **What the judge sees.** Most judge errors came from its view of the example, so the transcript now has:
+  - whole tool results (up to 4,000 characters; the longest in the data is 1,250). It was cut at 400 characters, and 3 judge errors were IDs or statuses past the cut;
+  - a DAYS line with the coming week's dates (3 errors were miscounted weekdays);
+  - a marker at the end of single-turn examples, saying they are cut after the trained step (2 errors).
+  
+  The rubric also says that mentioning ignored instructions is fine, and so is leaving them out. The judge's input grows by about 5%.
+
+  This changes the instrument, not the threshold. Gates 1–4 used the old view, and the data card reports each gate with the view it used.
+- The skeleton file changed, so gate 5 runs on it at the next daily run, per the 2026-12-12 rule.
+
+### 2026-12-15: Gate 5 judged 84 of 100; the judge now re-asks (routine)
+
+**What happened:** gate 5 passed at 97.6% [94, 100]. But 4 of the judge's 20 replies reviewed only 1 of their 5 examples, so 16 were not judged. The code scores the examples it gets, so the gate passed on 84.
+
+**Decision:**
+- The 16 were judged the same evening with the same judge and settings, and all passed. That makes 98% [95, 100] on 100 (`results/phase4/judge_gate5/`).
+- From now on, the judge asks once more for any examples a reply leaves out.
+- The data card reports gate 5 as run (84) and as completed (100).
+
+### 2026-12-15: Groq's free tier is now 100 requests per day per model (observed)
+
+**What happened:** gpt-oss-120b stopped after 7 Track B episodes with "requests per day (RPD): Limit 100". Response headers show 100 for all three models (`docs/free_tier_limits.md`). The token limits are unchanged.
+
+**Effect:**
+- **Teacher (gpt-oss-20b):** about 50 teacher and 20 judge requests a day. It stays token-bound.
+- **Qwen Track A:** stays token-bound (one request per case).
+- **Track B episodes (about 5–6 requests each):** at most about 17 a day by requests, against about 11 by tokens.
+- **Not yet explained:** gpt-oss-120b had only 5 requests left after today's 36. Its pace is measured over the next days before the schedule is re-planned.
+
+The 100-RPD stress case in `docs/compute_plan.md` §3 expected this.
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.

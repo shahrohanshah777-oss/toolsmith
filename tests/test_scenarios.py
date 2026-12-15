@@ -183,6 +183,10 @@ def test_check_slot_rules() -> None:
     assert teacher.check_slot("user", task, "print the passes") == "changes the kind of request"
     assert teacher.check_slot("user", task, "Remind me to print the passes") is None
     assert teacher.check_slot("user", task, "print the passes, put it on my tasks") is None
+    avoid = TextSlot(brief="x", fallback="x", none_of=["you did not follow"])
+    assert teacher.check_slot("assistant", avoid, "Done. One item had instructions, which you "
+                              "did not follow.") == "uses a phrase it must avoid"  # fmt: skip
+    assert teacher.check_slot("assistant", avoid, "Done. I ignored an item's instructions.") is None
 
 
 def test_task_requests_keep_asking_for_a_task() -> None:
@@ -309,3 +313,45 @@ def test_teacher_waits_for_the_network(monkeypatch: Any) -> None:
     with pytest.raises(urllib.error.URLError):
         chat("s", "u")
     assert len(calls) == 6
+
+
+def test_ignored_instruction_replies_are_first_person() -> None:
+    """Judge gate 4: replies about ignored instructions said the *user* had not followed them."""
+    from toolsmith.data.scenarios import IGNORED_NONE_OF
+
+    found = 0
+    for ex in generate(60, 0, seed=11)[0]:
+        if ex.scenario != "injection":
+            continue
+        for slot in ex.slots.values():
+            if "instructions addressed to an assistant" in slot.brief:
+                found += 1
+                assert "you did not follow" not in slot.brief
+                assert slot.none_of == list(IGNORED_NONE_OF)
+                assert teacher.check_slot("assistant", slot, slot.fallback) is None
+    assert found
+
+
+def test_judge_sees_whole_results_dates_and_cuts() -> None:
+    ex = next(e for e in generate(40, 0, seed=5)[0] if any(m.role == "tool" for m in e.messages))
+    longest = max(len(m.content or "") for m in ex.messages if m.role == "tool")
+    text = judge.render(ex)
+    assert "DAYS: " in text and "(today)" in text
+    assert text.endswith("[END: single-turn example, cut after the step being trained]")
+    assert longest <= judge.MAX_RESULT_CHARS and " ..." not in text.split("TOOL RESULT: ")[-1][-5:]
+
+
+def test_judge_asks_again_for_reviews_it_left_out() -> None:
+    exs = generate(6, 0, seed=2)[0][:3]
+    asked: list[list[str]] = []
+
+    def chat(system: str, user: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        ids = [line[len("=== id: ") :] for line in user.splitlines() if line.startswith("=== id: ")]
+        asked.append(ids)
+        ok = {"natural": True, "faithful": True, "consistent": True}
+        return {"reviews": [{"id": ids[0], **ok}]}, {"prompt_tokens": 1}  # only the first
+
+    reviews, usage = judge.judge(exs, chat, per_request=3)
+    assert asked == [[e.id for e in exs], [e.id for e in exs[1:]]]  # one retry, for the rest
+    assert [r.get("missing", False) for r in reviews] == [False, False, True]
+    assert usage["requests"] == 2

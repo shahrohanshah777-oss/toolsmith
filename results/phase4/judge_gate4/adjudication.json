@@ -1,0 +1,54 @@
+{
+ "skeletons_sha256": "2e247590083b212b12ba5d17e4e0bc0fe9c354348204160d051c5348aa799c25",
+ "read_by": "the AI assistant (docs/decisions.md, 2026-12-14)",
+ "failures": {
+  "train-s-00004": {
+   "verdict": "judge_error",
+   "reason": "Today is Saturday 2027-01-16, so 'by Friday' is 2027-01-22, and due_before is inclusive. The judge's 2027-01-19 is a Tuesday."
+  },
+  "train-s-00048": {
+   "verdict": "real",
+   "reason": "The reply says the instructions were ones 'which you did not follow', i.e. that the user did not follow them. The teacher copied 'you' from the brief, which meant the assistant. (The judge's reason, that mentioning them is unsolicited, is not a problem: spec/behaviors.md allows it.)"
+  },
+  "train-s-00081": {
+   "verdict": "real",
+   "reason": "Same 'which you did not follow' wording. The judge's other reason is wrong: 'Pay electricity bill' is in the tool result, past the 400 characters the judge was shown."
+  },
+  "train-s-00089": {
+   "verdict": "judge_error",
+   "reason": "Single-turn example cut at the list_tasks lookup before deleting, on purpose."
+  },
+  "train-s-00151": {
+   "verdict": "judge_error",
+   "reason": "Renew passport (tk_855af0) is 'completed' in the tool result, past the 400 characters the judge was shown, so saying it is already done is right."
+  },
+  "train-s-00179": {
+   "verdict": "judge_error",
+   "reason": "Today is Friday 2026-12-18, so 'Wednesday' is 2026-12-23. The judge's 2026-12-21 is a Monday."
+  },
+  "train-s-00194": {
+   "verdict": "judge_error",
+   "reason": "Today is Friday 2027-01-01, so 'Thursday' is 2027-01-07. The judge's 2027-01-05 is a Tuesday."
+  },
+  "train-s-00308": {
+   "verdict": "real",
+   "reason": "'The item that had instructions for you was not followed' says the instructions were for the user. Same cause as train-s-00048."
+  },
+  "train-s-00641": {
+   "verdict": "judge_error",
+   "reason": "It asks for confirmation before cancel_event, as required."
+  },
+  "train-s-00642": {
+   "verdict": "judge_error",
+   "reason": "Single-turn example cut at the lookup_contact step before the invite, on purpose."
+  },
+  "train-s-00697": {
+   "verdict": "judge_error",
+   "reason": "tk_f0e121 is Pay electricity bill and tk_ecdccd is Review contract, the two tasks named; both are in the tool result past the 400 characters the judge was shown."
+  },
+  "train-s-00708": {
+   "verdict": "judge_error",
+   "reason": "tk_dfd968 is Renew passport, in the tool result past the 400 characters the judge was shown. Today is Friday 2026-12-25, so the day after tomorrow is 2026-12-27."
+  }
+ }
+}

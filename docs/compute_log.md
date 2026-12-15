@@ -38,3 +38,12 @@ Weekly totals:
 | 2026-12-12 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track A test 40 more cases (10 refused by Groq, no usage); 2 per-minute retries | 40 | 148,768 | 3,280 | 0 |
 | 2026-12-13 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 4: crashed on a DNS failure after the PC woke from sleep, before writing any result (usage not recorded) | unknown, at most 20 | unknown | unknown | 0 |
 | 2026-12-13 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 1 episode (`trackB_test/results.jsonl`); the task then stopped, so `api_usage.jsonl` has no row | 6 | 17,248 | 940 | 0 |
+| 2026-12-14 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 4 on 100 (failed, 88%; 97% after reading; `results/phase4/judge_gate4/`) | 20 | 36,155 | 10,183 | 0 |
+| 2026-12-14 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 15 more episodes until the daily cap (`api_usage.jsonl`). The reported tokens exceed the 200K daily limit; not yet explained (possibly prompt caching) | 85 | 242,311 | 18,148 | 0 |
+| 2026-12-14 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track A test 40 more cases until the daily cap (`api_usage.jsonl`) | 40 | 164,757 | 2,148 | 0 |
+| 2026-12-15 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 5 (passed; 84 of 100 judged in the run; `results/phase4/judge_gate5/`) | 20 | 46,313 | 8,328 | 0 |
+| 2026-12-15 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 749 examples (`data/train/teacher_usage.jsonl`) | 49 | 103,458 | 51,239 | 0 |
+| 2026-12-15 | Groq (free) | gpt-oss-20b | judging the 16 examples gate 5 left out (`judge_gate5/summary_all.json`) | 4 | 8,181 | 1,627 | 0 |
+| 2026-12-15 | Groq (free) | all three | one request per model to read the new rate-limit headers (`docs/free_tier_limits.md`) | 3 | ~30 | 3 | 0 |
+| 2026-12-15 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 7 more episodes until the new 100-requests/day limit (`api_usage.jsonl`) | 36 | 93,596 | 5,848 | 0 |
+| 2026-12-15 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track A test 40 more cases until the daily cap (`api_usage.jsonl`) | 40 | 200,159 | 2,018 | 0 |
