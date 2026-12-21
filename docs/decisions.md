@@ -659,6 +659,15 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 **Effect:** at the current pace (about 15 Track B episodes a day for Qwen), training can start around 2 January 2027 (estimate; `docs/compute_log.md`).
 
+### 2026-12-21: Phase 4 closed (Rohan's approval)
+
+**Decision:** Rohan approved Phase 4. The SFT data is `data/train/sft_dedup.jsonl`: 5,020 examples after dedup, validated, with `data/DATA_CARD.md` (commits 9ff8eff and 0035cdf).
+
+**Carried into Phase 5:**
+- Training starts only after both Groq baselines have finished the test sets (entry above).
+- The xLAM mix-in ablation needs a Hugging Face account.
+- The base model's Track A dev run must be redone on Kaggle, because the dev set was rebuilt on 2026-12-12.
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.
