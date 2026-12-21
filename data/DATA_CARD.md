@@ -28,7 +28,9 @@ Each record is an `SFTExample` (`toolsmith/data/sft.py`): a state seed plus patc
   - Groq's terms don't forbid training on outputs (`docs/free_tier_limits.md`; Rohan's reading is recorded in `docs/decisions.md`).
 - **Content pools:** a few dozen hand-written items, expanded by the same teacher. Pool items that occur in a test case are rejected (`tests/test_scenarios.py`).
 - **No closed models** produced any of this data, and **no test-set content** was used to make it.
-- **Not included:** xLAM-60k (CC BY 4.0, gated). The Phase 5 mix-in ablation needs it and is waiting for a Hugging Face account.
+- **Not in this set: xLAM.** The Phase 5 mix-in ablation adds a separate sample of `Salesforce/xlam-function-calling-60k` (CC BY 4.0; Liu et al., 2024, "APIGen: Automated Pipeline for Generating Verifiable and Diverse Function-Calling Datasets", arXiv:2406.18518).
+  - It is converted to OpenAI tool schemas by `toolsmith.data.xlam`, and checked against the test sets with the same dedup checks.
+  - It is gated, so only its IDs and hash are committed (`results/phase5/xlam/`).
 - License of this dataset: Apache 2.0, the repository's license.
 
 ## How it was made and checked

@@ -46,3 +46,5 @@ Thumbs.db
 # Track B simulated user (llama.cpp) env and model files
 .venv-user/
 models/
+# xLAM is gated: its text is rebuilt from results/phase5/xlam/ids.json, not committed.
+data/train/xlam_sample.jsonl

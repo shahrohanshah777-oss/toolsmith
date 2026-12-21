@@ -1,0 +1,35 @@
+# Phase 5 reference SFT run: all Planner data, no xLAM, rank 16. Each ablation config changes one
+# field (docs/sft_plan.md).
+run_id: sft-main
+seed: 3407
+model:
+  name: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc   # Hugging Face main on 2026-12-21
+  text_only: true
+data:
+  planner: data/train/sft_dedup.jsonl
+  planner_fraction: 1.0
+  multi_fraction: 1.0
+  xlam: data/train/xlam_sample.jsonl
+  xlam_share: 0.0
+lora:
+  rank: 16
+  alpha: 16
+  dropout: 0.0
+train:
+  epochs: 1                 # proposal: every run 1 epoch first (docs/sft_plan.md)
+  learning_rate: 2.0e-4
+  lr_scheduler: cosine
+  warmup: 0.03
+  batch_size: 1
+  grad_accum: 8
+  max_length: 4864          # longest row is 4,764 tokens (2026-12-21)
+  optim: adamw_torch
+  precision: fp16
+  save_steps: 50
+  save_total_limit: 2
+  logging_steps: 5
+smoke:
+  planner_examples: 4
+  xlam_examples: 2
+  max_steps: 2

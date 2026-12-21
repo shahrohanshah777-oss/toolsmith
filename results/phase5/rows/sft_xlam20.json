@@ -1,0 +1,14 @@
+{
+ "run_id": "sft-xlam20",
+ "planner_examples": 5020,
+ "planner_multi": 969,
+ "xlam_examples": 1255,
+ "rows": 6687,
+ "tokens": 20463891,
+ "trained_tokens": 353747,
+ "max_row_tokens": 4764,
+ "files": {
+  "data/train/sft_dedup.jsonl": "0b452a977165015c35a8319129f97cc8dbf0492b112b16d54c264e250a60fe45",
+  "data\\train\\xlam_sample.jsonl": "77dd4948c615d390f58a3a72e702bfd47889c52993e32e61545109e0ddb2a66c"
+ }
+}

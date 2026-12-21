@@ -1,0 +1,27 @@
+{
+ "dataset": "Salesforce/xlam-function-calling-60k",
+ "revision": "26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+ "license": "CC BY 4.0",
+ "seed": 3407,
+ "sampled": 3000,
+ "skipped": {
+  "unsupported type: Callable": 28
+ },
+ "removed_test_overlap": 0,
+ "removed_ids": [],
+ "kept": 3000,
+ "calls_per_answer": {
+  "1": 1435,
+  "2": 1265,
+  "3": 232,
+  "4": 50,
+  "5": 8,
+  "6": 3,
+  "7": 1,
+  "8": 3,
+  "9": 1,
+  "10": 2
+ },
+ "file_sha256": "77dd4948c615d390f58a3a72e702bfd47889c52993e32e61545109e0ddb2a66c",
+ "smoke": false
+}

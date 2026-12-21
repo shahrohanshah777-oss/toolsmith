@@ -1,0 +1,13 @@
+{
+ "run_id": "sft-nomulti",
+ "planner_examples": 4051,
+ "planner_multi": 0,
+ "xlam_examples": 0,
+ "rows": 4051,
+ "tokens": 14500107,
+ "trained_tokens": 163993,
+ "max_row_tokens": 4738,
+ "files": {
+  "data/train/sft_dedup.jsonl": "0b452a977165015c35a8319129f97cc8dbf0492b112b16d54c264e250a60fe45"
+ }
+}

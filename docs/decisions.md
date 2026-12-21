@@ -668,6 +668,25 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 - The xLAM mix-in ablation needs a Hugging Face account.
 - The base model's Track A dev run must be redone on Kaggle, because the dev set was rebuilt on 2026-12-12.
 
+### 2026-12-21: Phase 5 preparation (routine)
+
+**Rows match inference exactly.** Evaluation renders every prompt with Qwen3.5's chat template, the Planner tools and `enable_thinking=False`, so each reply follows an empty `<think></think>` block. In a rendered conversation, though, the template keeps that block only on assistant turns after the last user message. Training a multi-turn conversation as one row would teach 247 of its 841 trained turns (29%, measured on the first 300 multi-turn examples) in a context never seen at inference.
+- **Decision:** `toolsmith.train.rows` cuts each multi-turn conversation into one row per user message. Each row runs to the last trained turn before the next user message, and every trained turn is checked to start exactly where the inference prompt ends.
+- All 5,020 examples give 5,432 rows with no mismatch: 19.6M tokens per epoch, longest row 4,764 tokens, 266,797 tokens with loss. That is about 9% more tokens than one row per conversation; one row per trained turn would be about 35% more.
+- Loss runs from a turn's first token through `<|im_end|>`. Tool-call arguments are passed to the template as objects, as vLLM does.
+- Rows are built with the Hugging Face tokenizer at the pinned revision, not the one Unsloth returns, because Unsloth may patch templates. The run checks that the two tokenize alike, and that the trainer kept every row and its loss mask.
+
+**Pinned versions, verified in the installed or pinned sources.**
+- `Qwen/Qwen3.5-2B` at revision `15852e8c…` (Hub `main` on 2026-12-21; never pinned before). Unsloth gets `use_exact_model_name=True`, because otherwise it may swap in its own mirror and drop the revision (unsloth 2026.12.4, `models/loader.py`).
+- Pre-tokenized rows with a `labels` column are used as given by TRL 1.15 (the GPU pin) and 1.19 (CPU). Unsloth switches to a label-padding collator for them.
+- `warmup_ratio` no longer exists in transformers 5.17 or 5.27; a float `warmup_steps` below 1 is a ratio. The default optimizer differs between the two, so the config names one (`adamw_torch`).
+
+**xLAM sample.** `toolsmith.data.xlam` converts a seeded sample of 3,000 records (revision `26d14ebf…`) to OpenAI tool schemas. 28 were skipped because a tool takes a Python callable. None overlapped the test sets.
+- The dataset is gated, so its text is not committed: `results/phase5/xlam/ids.json` and the file's SHA-256 let the notebook rebuild it exactly with the `HF_TOKEN` secret. Rebuilding locally from the IDs reproduced the hash.
+- xLAM rows have no Planner system prompt; they teach general tool calling.
+
+**Runs span sessions.** The run saves a checkpoint and stops after `--session-minutes`, and resumes from the latest checkpoint. The CPU smoke test checks that a run stopped after one step and resumed reaches the same loss as an uninterrupted run. Each session's cost goes to `results/runs/<run_id>/sessions.jsonl`.
+
 ## Open questions for Rohan
 
 - ~~**Hugging Face account** for the gated xLAM dataset.~~ Done 2026-12-21: read token in `.env`, dataset access granted.
