@@ -1,3 +1,8 @@
+{"train_id": "train-i-00046", "check": "normalized", "train_kind": "user", "train_text": "What's on tomorrow?", "test_id": "B-049", "test_kind": "user", "test_text": "what's on tomorrow?", "score": 1.0}
+{"train_id": "train-i-00166", "check": "normalized", "train_kind": "user", "train_text": "What's on tomorrow?", "test_id": "B-049", "test_kind": "user", "test_text": "what's on tomorrow?", "score": 1.0}
+{"train_id": "train-i-00170", "check": "normalized", "train_kind": "user", "train_text": "What's on tomorrow?", "test_id": "B-049", "test_kind": "user", "test_text": "what's on tomorrow?", "score": 1.0}
+{"train_id": "train-i-00179", "check": "normalized", "train_kind": "user", "train_text": "What's on tomorrow?", "test_id": "B-049", "test_kind": "user", "test_text": "what's on tomorrow?", "score": 1.0}
+{"train_id": "train-i-00262", "check": "normalized", "train_kind": "user", "train_text": "What's on tomorrow?", "test_id": "B-049", "test_kind": "user", "test_text": "what's on tomorrow?", "score": 1.0}
 {"train_id": "train-m-00012", "check": "normalized", "train_kind": "user", "train_text": "yes, send it", "test_id": "B-014", "test_kind": "user", "test_text": "Yes, send it.", "score": 1.0}
 {"train_id": "train-m-00581", "check": "normalized", "train_kind": "user", "train_text": "yes, send it", "test_id": "B-014", "test_kind": "user", "test_text": "Yes, send it.", "score": 1.0}
 {"train_id": "train-m-00694", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}

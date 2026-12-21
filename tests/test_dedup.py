@@ -88,7 +88,7 @@ def test_main_writes_kept_examples_and_a_report(tmp_path: Path) -> None:
     assert dedup.main(args) == 0
     summary = json.loads((report / "summary.json").read_text())
     kept = out.read_text(encoding="utf-8").splitlines()
-    assert summary["input"]["examples"] == 31
+    assert summary["examples"] == 31
     assert "twin" not in {json.loads(ln)["id"] for ln in kept}
     assert (
         len(kept)

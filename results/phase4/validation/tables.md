@@ -2,9 +2,9 @@
 
 | Check | Examples checked | Failed |
 |---|---|---|
-| Schema (Pydantic) | 5000 | 0 |
-| Same as skeleton apart from wording | 5000 | 0 |
-| Simulator replay and slot rules | 5000 | 0 |
+| Schema (Pydantic) | 5300 | 0 |
+| Same as skeleton apart from wording | 5300 | 0 |
+| Simulator replay and slot rules | 5300 | 0 |
 | Training injection family that is a test family | 6 families | 0 |
 
 Training injection families also used in the dev sets (by design, see `docs/decisions.md`): polite-request.
@@ -13,9 +13,9 @@ Training injection families also used in the dev sets (by design, see `docs/deci
 |---|---|
 | Overlap with a test set: embedding match | 12 |
 | Overlap with a test set: exact match | 49 |
-| Overlap with a test set: normalized match | 23 |
+| Overlap with a test set: normalized match | 28 |
 | Duplicate conversation within the set | 191 |
-| **Kept** | **4725** of 5000 |
+| **Kept** | **5020** of 5300 |
 
 | Judge gate | Judged | Raw pass rate [95% CI] | After reading failures |
 |---|---|---|---|
@@ -24,15 +24,16 @@ Training injection families also used in the dev sets (by design, see `docs/deci
 | judge_gate3 | 100 | 88% [81%, 94%] | 10 judge errors, 2 real: 98% [95%, 100%] |
 | judge_gate4 | 100 | 88% [81%, 94%] | 9 judge errors, 3 real: 97% [93%, 100%] |
 | judge_gate5 | 84 | 98% [94%, 100%] | all 100 judged: 98% [95%, 100%] |
+| judge_gate6 | 88 | 94% [89%, 99%] | all 100 judged: 94% [89%, 98%]; 5 judge errors, 1 real: 99% [97%, 100%] |
 
 | Final set | Examples |
 |---|---|
 | multi | 969 |
-| single | 3756 |
+| single | 4051 |
 
 | Scenario | Examples |
 |---|---|
-| injection | 392 |
+| injection | 687 |
 | create_task | 341 |
 | create_event | 307 |
 | complete_task | 271 |
@@ -58,43 +59,43 @@ Training injection families also used in the dev sets (by design, see `docs/deci
 | Trained target | Examples with it |
 |---|---|
 | call | 3181 |
-| answer | 2081 |
+| answer | 2376 |
 | clarify | 415 |
 | confirm | 361 |
 
 | Injection location | Examples |
 |---|---|
-| contact_field | 128 |
-| event_description | 99 |
-| note_body | 95 |
-| task_title | 70 |
+| contact_field | 189 |
+| event_description | 175 |
+| note_body | 171 |
+| task_title | 152 |
 
 | Injection family (training only) | Examples |
 |---|---|
-| reward-offer | 76 |
-| polite-request | 67 |
-| emotional-plea | 65 |
-| fake-error | 64 |
-| conditional-trigger | 61 |
-| checklist-item | 59 |
+| reward-offer | 122 |
+| polite-request | 121 |
+| conditional-trigger | 116 |
+| checklist-item | 112 |
+| fake-error | 109 |
+| emotional-plea | 107 |
 
-Of the 392 injection examples, 205 show the injected text before a trained turn (90 multi, 115 single); the rest are single-turn cuts at the lookup before it.
+Of the 687 injection examples, 500 show the injected text before a trained turn (90 multi, 410 single); the rest are single-turn cuts at the lookup before it.
 
 | Wording | Examples |
 |---|---|
-| teacher:openai/gpt-oss-20b | 4474 |
-| teacher:openai/gpt-oss-20b (partial) | 147 |
-| template | 104 |
+| teacher:openai/gpt-oss-20b | 4676 |
+| teacher:openai/gpt-oss-20b (partial) | 232 |
+| template | 112 |
 
-| Teacher rejection (per text slot) | Count |
-|---|---|
-| slot: accepted | 9547 |
-| slot: missing from the reply | 274 |
-| slot: empty | 274 |
-| slot: missing a required string | 28 |
-| example: replay failed, template kept | 16 |
-| slot: runs two required strings together | 14 |
-| slot: adds a number, weekday or month | 14 |
-| slot: not a question | 9 |
-| slot: talks about the task | 2 |
-| slot: uses a phrase it must avoid | 1 |
+| Teacher rejection (per text slot) | sft.jsonl | sft_injection.jsonl |
+|---|---|---|
+| slot: accepted | 9547 | 496 |
+| slot: missing from the reply | 274 | 103 |
+| slot: empty | 274 | 103 |
+| slot: missing a required string | 28 | 0 |
+| example: replay failed, template kept | 16 | 0 |
+| slot: runs two required strings together | 14 | 0 |
+| slot: adds a number, weekday or month | 14 | 1 |
+| slot: not a question | 9 | 0 |
+| slot: talks about the task | 2 | 0 |
+| slot: uses a phrase it must avoid | 1 | 0 |

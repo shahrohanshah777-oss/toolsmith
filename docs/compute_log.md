@@ -61,3 +61,6 @@ Weekly totals:
 | 2026-12-19 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 6 more episodes until the daily request cap (`api_usage.jsonl`) | 29 | 144,331 | 1,960 | 0 |
 | 2026-12-20 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 23 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 92 | 242,791 | 10,395 | 0 |
 | 2026-12-20 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 15 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 61 | 307,629 | 4,200 | 0 |
+| 2026-12-21 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 300 extra injection examples (`data/train/teacher_usage.jsonl`) | 21 | 58,773 | 20,633 | 0 |
+| 2026-12-21 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 6 on the extra examples (passed, 88 of 100 judged; `results/phase4/judge_gate6/summary.json`) | 32 | 87,603 | 7,461 | 0 |
+| 2026-12-21 | Groq (free) | gpt-oss-20b | judging the 12 examples gate 6 left out (`judge_gate6/summary_all.json`) | 3 | 7,547 | 1,132 | 0 |

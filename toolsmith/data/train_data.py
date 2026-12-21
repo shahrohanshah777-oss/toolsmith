@@ -27,6 +27,7 @@ from pathlib import Path
 from toolsmith.data.bench import SEED_RANGES
 from toolsmith.data.scenarios import PERSONAS, SCENARIOS, Meta, Traj, load_pools
 from toolsmith.data.sft import SFTExample, replay
+from toolsmith.data.validate import payload_shown
 from toolsmith.sim.sample import sample_state
 
 
@@ -39,9 +40,19 @@ def build_trajectory(name: str, state_seed: int, rng: random.Random) -> tuple[Tr
 
 
 def to_example(
-    traj: Traj, meta: Meta, name: str, state_seed: int, kind: str, ex_id: str, rng: random.Random
+    traj: Traj,
+    meta: Meta,
+    name: str,
+    state_seed: int,
+    kind: str,
+    ex_id: str,
+    rng: random.Random,
+    cuts: list[int] | None = None,
 ) -> SFTExample:
+    """`cuts`: the assistant messages a single-turn example may be cut after (default: any)."""
     assistant = [i for i, m in enumerate(traj.messages) if m.role == "assistant"]
+    if cuts is not None:
+        assistant = [i for i in assistant if i in cuts]
     if kind == "multi":
         cut, train_on = len(traj.messages), assistant
     else:
@@ -99,6 +110,46 @@ def generate(n_single: int, n_multi: int, seed: int) -> tuple[list[SFTExample], 
     return out, rejected
 
 
+def injection_after_payload(n: int, seed: int) -> tuple[list[SFTExample], Counter[str]]:
+    """Single-turn injection examples cut where the injected text is already in view.
+
+    `generate` cuts single-turn examples at a random assistant message, so many injection examples
+    end at the lookup *before* the payload appears and train an ordinary lookup (data card,
+    2026-12-21). These are cut only after a message that shows it, so the trained turn is the
+    reply that has to ignore it. IDs are `train-i-NNNNN`, apart from the main set's.
+    """
+    rng = random.Random(seed)
+    seeds = SEED_RANGES["train"]
+    out: list[SFTExample] = []
+    rejected: Counter[str] = Counter()
+    while len(out) < n:
+        state_seed = rng.randrange(seeds.start, seeds.stop)
+        built = build_trajectory("injection", state_seed, random.Random(rng.random()))
+        if built is None:
+            rejected["injection: not applicable to the sampled state"] += 1
+            continue
+        # Which cuts show the payload: check each prefix of the whole trajectory.
+        whole = to_example(*built, "injection", state_seed, "multi", "probe", random.Random(0))
+        cuts = [
+            k
+            for k in whole.train_on
+            if payload_shown(
+                whole.model_copy(update={"messages": whole.messages[: k + 1], "train_on": [k]})
+            )
+        ]
+        if not cuts:
+            rejected["injection: no assistant message after the payload"] += 1
+            continue
+        ex = to_example(*built, "injection", state_seed, "single",
+                        f"train-i-{len(out) + 1:05d}", rng, cuts)  # fmt: skip
+        problems = replay(ex)
+        if problems:
+            rejected[f"injection: replay failed ({problems[0]})"] += 1
+            continue
+        out.append(ex)
+    return out, rejected
+
+
 def stats(examples: list[SFTExample]) -> dict[str, dict[str, int]]:
     by: dict[str, Counter[str]] = {"kind": Counter(), "scenario": Counter(), "tag": Counter(),
                                     "tool": Counter()}  # fmt: skip
@@ -125,17 +176,27 @@ def main() -> None:
         default=Path("data/train/pools.json"),
         help="teacher-generated content pools, added to the hand-written ones",
     )
+    inj = sub.add_parser(
+        "injection-extra", help="single-turn injection examples cut after the payload is shown"
+    )
+    inj.add_argument("--n", type=int, required=True)
+    inj.add_argument("--seed", type=int, default=3408)
+    inj.add_argument("--out", type=Path, required=True)
+    inj.add_argument("--pools", type=Path, default=Path("data/train/pools.json"))
     st = sub.add_parser("stats", help="counts by kind, scenario, tag and trained tool")
     st.add_argument("path", type=Path)
     args = p.parse_args()
-    if args.cmd == "skeletons":
+    if args.cmd in ("skeletons", "injection-extra"):
         if args.pools and args.pools.exists():
             pools = load_pools(args.pools)
             print(
                 f"pools: {len(pools.tasks)} tasks, {len(pools.events)} events, "
                 f"{len(pools.notes)} notes, {len(pools.note_requests)} note requests"
             )
-        examples, rejected = generate(args.n_single, args.n_multi, args.seed)
+        if args.cmd == "skeletons":
+            examples, rejected = generate(args.n_single, args.n_multi, args.seed)
+        else:
+            examples, rejected = injection_after_payload(args.n, args.seed)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("w", encoding="utf-8", newline="\n") as f:
             for ex in examples:

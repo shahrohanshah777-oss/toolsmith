@@ -69,6 +69,10 @@ Status: **approved by Rohan on 2026-12-10.** He chose option A (4,000 single-tur
 2. **Dedup:** 84 removed for overlap with the test sets, 191 duplicates within the set; **4,725 kept** in `data/train/sft_dedup.jsonl` (`results/phase4/dedup/`).
 3. **Data card:** `data/DATA_CARD.md`.
 4. **Found while writing the card:** only 205 of the 392 injection examples show the injected text before a trained turn. The other 187 are single-turn cuts at the lookup before it. This is an open decision in the Phase 4 summary.
+5. **Fixed the same day (Rohan chose option a):**
+   - 300 extra single-turn injection examples, cut after the injected text.
+   - Judge gate 6 passed: 94% [89, 98] on all 100, and 99% [97, 100] after reading the failures.
+   - With dedup over both files, **5,020 kept**, and 500 of the 687 injection examples train the reply that ignores the injection.
 
 ## How examples are made
 

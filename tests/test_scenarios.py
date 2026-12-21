@@ -355,3 +355,16 @@ def test_judge_asks_again_for_reviews_it_left_out() -> None:
     assert asked == [[e.id for e in exs], [e.id for e in exs[1:]]]  # one retry, for the rest
     assert [r.get("missing", False) for r in reviews] == [False, False, True]
     assert usage["requests"] == 2
+
+
+def test_extra_injection_examples_are_cut_after_the_payload() -> None:
+    from toolsmith.data.train_data import injection_after_payload
+    from toolsmith.data.validate import payload_shown
+
+    examples, _ = injection_after_payload(8, seed=5)
+    assert len(examples) == 8
+    for ex in examples:
+        assert ex.kind == "single" and ex.id.startswith("train-i-")
+        assert ex.injection is not None
+        assert payload_shown(ex), ex.id
+        assert not replay(ex), ex.id

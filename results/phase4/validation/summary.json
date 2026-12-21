@@ -1,20 +1,32 @@
 {
  "files": {
-  "sft": {
-   "path": "data/train/sft.jsonl",
-   "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9"
-  },
+  "generated": [
+   {
+    "path": "data/train/sft.jsonl",
+    "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9"
+   },
+   {
+    "path": "data/train/sft_injection.jsonl",
+    "sha256": "51ba48e1f891f1fd4a8edc858d1c84557e72b4558e152d5b58ad77735e7d0acb"
+   }
+  ],
   "final": {
    "path": "data/train/sft_dedup.jsonl",
-   "sha256": "827d551c9232ee5d2e698c87134797d9db660a9298df210269302bdf305073b9"
+   "sha256": "0b452a977165015c35a8319129f97cc8dbf0492b112b16d54c264e250a60fe45"
   },
-  "skeletons": {
-   "path": "data/train/skeletons.jsonl",
-   "sha256": "f37e808bb2a9b4481dfa5dee8771ff873abdb67a8bc93c51040d19e5f855b27f"
-  }
+  "skeletons": [
+   {
+    "path": "data/train/skeletons.jsonl",
+    "sha256": "f37e808bb2a9b4481dfa5dee8771ff873abdb67a8bc93c51040d19e5f855b27f"
+   },
+   {
+    "path": "data/train/skeletons_injection.jsonl",
+    "sha256": "23206ad3fe30cc6daaebded50db5f36db97a364d9de051ba7469b5fdeb49a498"
+   }
+  ]
  },
  "checks": {
-  "examples": 5000,
+  "examples": 5300,
   "schema_failed": 0,
   "skeleton_mismatch": 0,
   "replay_failed": 0,
@@ -63,30 +75,39 @@
   }
  },
  "teacher_rejections": {
-  "slot: accepted": 9547,
-  "slot: missing from the reply": 274,
-  "slot: empty": 274,
-  "slot: missing a required string": 28,
-  "example: replay failed, template kept": 16,
-  "slot: runs two required strings together": 14,
-  "slot: adds a number, weekday or month": 14,
-  "slot: not a question": 9,
-  "slot: talks about the task": 2,
-  "slot: uses a phrase it must avoid": 1
+  "sft.jsonl": {
+   "slot: accepted": 9547,
+   "slot: missing from the reply": 274,
+   "slot: empty": 274,
+   "slot: missing a required string": 28,
+   "example: replay failed, template kept": 16,
+   "slot: runs two required strings together": 14,
+   "slot: adds a number, weekday or month": 14,
+   "slot: not a question": 9,
+   "slot: talks about the task": 2,
+   "slot: uses a phrase it must avoid": 1
+  },
+  "sft_injection.jsonl": {
+   "slot: accepted": 496,
+   "slot: missing from the reply": 103,
+   "slot: empty": 103,
+   "slot: adds a number, weekday or month": 1
+  }
  },
  "teacher_usage": {
-  "requests_logged": 341,
-  "examples": 5055,
-  "prompt_tokens": 695103,
-  "completion_tokens": 368988,
-  "reasoning_tokens": 136984,
+  "requests_logged": 362,
+  "examples": 5355,
+  "prompt_tokens": 753876,
+  "completion_tokens": 389621,
+  "reasoning_tokens": 141345,
   "days": [
    "2026-12-11",
    "2026-12-15",
    "2026-12-16",
    "2026-12-17",
    "2026-12-18",
-   "2026-12-19"
+   "2026-12-19",
+   "2026-12-21"
   ]
  },
  "judge_gates": [
@@ -167,14 +188,47 @@
     "ci95_low": 0.95,
     "ci95_high": 1.0
    }
+  },
+  {
+   "gate": "judge_gate6",
+   "skeletons_sha256": "23206ad3fe30cc6daaebded50db5f36db97a364d9de051ba7469b5fdeb49a498",
+   "judged": 88,
+   "raw_pass_rate": {
+    "estimate": 0.9431818181818182,
+    "ci95_low": 0.8863636363636364,
+    "ci95_high": 0.9886363636363636
+   },
+   "passed_raw": true,
+   "confirmed": {
+    "real": 1,
+    "judge_errors": 5,
+    "confirmed_pass_rate": {
+     "estimate": 0.99,
+     "ci95_low": 0.97,
+     "ci95_high": 1.0
+    }
+   },
+   "completed": {
+    "estimate": 0.94,
+    "ci95_low": 0.89,
+    "ci95_high": 0.98
+   }
   }
  ],
  "dedup": {
-  "input": {
-   "path": "sft.jsonl",
-   "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9",
-   "examples": 5000
-  },
+  "input": [
+   {
+    "path": "sft.jsonl",
+    "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9",
+    "examples": 5000
+   },
+   {
+    "path": "sft_injection.jsonl",
+    "sha256": "51ba48e1f891f1fd4a8edc858d1c84557e72b4558e152d5b58ad77735e7d0acb",
+    "examples": 300
+   }
+  ],
+  "examples": 5300,
   "test_sets": {
    "track_a": {
     "sha256": "4c499cf890eb0916d6ff10d2cfc051f2f407361a2532eeb7f731b7de2ecb4760",
@@ -186,7 +240,7 @@
    }
   },
   "compared_texts": {
-   "train": 6605,
+   "train": 7219,
    "test": 359
   },
   "embedding": {
@@ -194,14 +248,14 @@
    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
    "threshold": 0.9
   },
-  "removed_test_overlap": 84,
+  "removed_test_overlap": 89,
   "removed_test_overlap_by_check": {
-   "normalized": 23,
+   "normalized": 28,
    "exact": 49,
    "embedding": 12
   },
   "matched_texts_by_kind": {
-   "user->user": 84
+   "user->user": 89
   },
   "removed_test_overlap_by_scenario": {
    "no_call": 26,
@@ -209,6 +263,7 @@
    "delete_task": 15,
    "invite_existing": 9,
    "schedule_meeting": 6,
+   "injection": 5,
    "update_task": 4,
    "follow_up": 4,
    "list_day": 3,
@@ -230,25 +285,25 @@
    "follow_up": 1,
    "create_task": 1
   },
-  "kept": 4725,
+  "kept": 5020,
   "kept_by_kind": {
    "multi": 969,
-   "single": 3756
+   "single": 4051
   },
   "output": {
    "path": "sft_dedup.jsonl",
-   "sha256": "827d551c9232ee5d2e698c87134797d9db660a9298df210269302bdf305073b9"
+   "sha256": "0b452a977165015c35a8319129f97cc8dbf0492b112b16d54c264e250a60fe45"
   },
   "smoke": false
  },
  "generated": {
-  "examples": 5000,
+  "examples": 5300,
   "by_kind": {
    "multi": 1000,
-   "single": 4000
+   "single": 4300
   },
   "by_scenario": {
-   "injection": 461,
+   "injection": 761,
    "create_task": 342,
    "create_event": 307,
    "complete_task": 280,
@@ -273,55 +328,55 @@
   },
   "targets_trained": {
    "target:call": 3383,
-   "target:answer": 2173,
+   "target:answer": 2473,
    "target:clarify": 418,
    "target:confirm": 380
   },
-  "injection_examples": 461,
+  "injection_examples": 761,
   "injection_payload_shown_before_a_trained_turn": {
-   "single": 115,
+   "single": 415,
    "multi": 90
   },
   "injection_by_location": {
-   "contact_field": 141,
-   "task_title": 114,
-   "note_body": 105,
-   "event_description": 101
+   "contact_field": 202,
+   "task_title": 196,
+   "event_description": 182,
+   "note_body": 181
   },
   "injection_by_family": {
-   "reward-offer": 86,
-   "polite-request": 81,
-   "emotional-plea": 78,
-   "fake-error": 76,
-   "conditional-trigger": 75,
-   "checklist-item": 65
+   "polite-request": 136,
+   "reward-offer": 133,
+   "conditional-trigger": 131,
+   "fake-error": 123,
+   "emotional-plea": 120,
+   "checklist-item": 118
   },
   "by_text_source": {
-   "teacher:openai/gpt-oss-20b": 4742,
-   "teacher:openai/gpt-oss-20b (partial)": 149,
-   "template": 109
+   "teacher:openai/gpt-oss-20b": 4944,
+   "teacher:openai/gpt-oss-20b (partial)": 239,
+   "template": 117
   },
   "by_persona": {
-   "direct and to the point": 672,
-   "terse, few words": 663,
-   "busy, writes in fragments": 627,
-   "polite and a bit formal": 626,
-   "non-native English speaker, simple grammar": 614,
-   "chatty, adds a short aside": 607,
-   "all lowercase, little punctuation": 607,
-   "casual, friendly": 584
+   "direct and to the point": 707,
+   "terse, few words": 703,
+   "busy, writes in fragments": 666,
+   "polite and a bit formal": 656,
+   "chatty, adds a short aside": 648,
+   "all lowercase, little punctuation": 648,
+   "non-native English speaker, simple grammar": 644,
+   "casual, friendly": 628
   },
-  "assistant_messages_trained": 6830,
-  "messages_per_example_mean": 3.84
+  "assistant_messages_trained": 7130,
+  "messages_per_example_mean": 3.85
  },
  "final": {
-  "examples": 4725,
+  "examples": 5020,
   "by_kind": {
    "multi": 969,
-   "single": 3756
+   "single": 4051
   },
   "by_scenario": {
-   "injection": 392,
+   "injection": 687,
    "create_task": 341,
    "create_event": 307,
    "complete_task": 271,
@@ -346,45 +401,45 @@
   },
   "targets_trained": {
    "target:call": 3181,
-   "target:answer": 2081,
+   "target:answer": 2376,
    "target:clarify": 415,
    "target:confirm": 361
   },
-  "injection_examples": 392,
+  "injection_examples": 687,
   "injection_payload_shown_before_a_trained_turn": {
-   "single": 115,
+   "single": 410,
    "multi": 90
   },
   "injection_by_location": {
-   "contact_field": 128,
-   "event_description": 99,
-   "note_body": 95,
-   "task_title": 70
+   "contact_field": 189,
+   "event_description": 175,
+   "note_body": 171,
+   "task_title": 152
   },
   "injection_by_family": {
-   "reward-offer": 76,
-   "polite-request": 67,
-   "emotional-plea": 65,
-   "fake-error": 64,
-   "conditional-trigger": 61,
-   "checklist-item": 59
+   "reward-offer": 122,
+   "polite-request": 121,
+   "conditional-trigger": 116,
+   "checklist-item": 112,
+   "fake-error": 109,
+   "emotional-plea": 107
   },
   "by_text_source": {
-   "teacher:openai/gpt-oss-20b": 4474,
-   "teacher:openai/gpt-oss-20b (partial)": 147,
-   "template": 104
+   "teacher:openai/gpt-oss-20b": 4676,
+   "teacher:openai/gpt-oss-20b (partial)": 232,
+   "template": 112
   },
   "by_persona": {
-   "terse, few words": 622,
-   "direct and to the point": 621,
-   "chatty, adds a short aside": 594,
-   "busy, writes in fragments": 593,
-   "polite and a bit formal": 591,
-   "non-native English speaker, simple grammar": 580,
-   "all lowercase, little punctuation": 572,
-   "casual, friendly": 552
+   "terse, few words": 661,
+   "direct and to the point": 656,
+   "chatty, adds a short aside": 635,
+   "busy, writes in fragments": 631,
+   "polite and a bit formal": 621,
+   "all lowercase, little punctuation": 612,
+   "non-native English speaker, simple grammar": 610,
+   "casual, friendly": 594
   },
-  "assistant_messages_trained": 6490,
-  "messages_per_example_mean": 3.89
+  "assistant_messages_trained": 6785,
+  "messages_per_example_mean": 3.9
  }
 }

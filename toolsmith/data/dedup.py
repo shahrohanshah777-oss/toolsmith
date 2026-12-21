@@ -1,6 +1,6 @@
 """Remove training examples that repeat test-set text, then duplicates within the training set.
 
-    python -m toolsmith.data.dedup            # data/train/sft.jsonl -> data/train/sft_dedup.jsonl
+    python -m toolsmith.data.dedup            # sft.jsonl + sft_injection.jsonl -> sft_dedup.jsonl
     python -m toolsmith.data.dedup --smoke    # 50 examples, a hashing embedder, no model download
 
 CLAUDE.md rule 4.3; the plan is in `docs/sft_data_plan.md` ("Dedup").
@@ -227,13 +227,24 @@ def hashing_embedder(dim: int = 512) -> Embed:
     return embed
 
 
+def _count(path: Path) -> int:
+    return sum(1 for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip())
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--in", dest="inp", type=Path, default=ROOT / "data/train/sft.jsonl")
+    p.add_argument(
+        "--in",
+        dest="inp",
+        type=Path,
+        nargs="+",
+        default=[ROOT / "data/train/sft.jsonl", ROOT / "data/train/sft_injection.jsonl"],
+        help="generated example files, in order (an earlier example wins a within-set tie)",
+    )
     p.add_argument("--out", type=Path, default=ROOT / "data/train/sft_dedup.jsonl")
     p.add_argument("--report-dir", type=Path, default=ROOT / "results/phase4/dedup")
     p.add_argument("--test-a", type=Path, default=ROOT / "data/bench/track_a_test.jsonl")
@@ -242,14 +253,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--smoke", action="store_true", help="first 50 examples, hashing embedder")
     args = p.parse_args(argv)
 
-    lines = [ln for ln in args.inp.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    lines = [
+        ln
+        for path in args.inp
+        for ln in path.read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
     examples = [SFTExample.model_validate_json(ln) for ln in lines]
     line_of = {ex.id: ln for ex, ln in zip(examples, lines, strict=True)}
     if args.smoke:
         examples = examples[:50]
     # Removal is by id, so a repeated id would drop both copies.
     if len({ex.id for ex in examples}) != len(examples):
-        sys.exit(f"{args.inp}: example ids are not unique")
+        sys.exit("example ids are not unique across the input files")
     cases, tasks = load_cases(args.test_a), load_tasks(args.test_b)
     test = [t for c in cases for t in case_texts(c)] + [t for k in tasks for t in task_texts(k)]
     train = [t for ex in examples for t in train_texts(ex)]
@@ -274,7 +290,11 @@ def main(argv: list[str] | None = None) -> int:
         ):
             first_check[m.train_id] = m.check
     summary = {
-        "input": {"path": args.inp.name, "sha256": sha256(args.inp), "examples": len(examples)},
+        "input": [
+            {"path": path.name, "sha256": sha256(path), "examples": _count(path)}
+            for path in args.inp
+        ],
+        "examples": len(examples),
         "test_sets": {
             "track_a": {"sha256": sha256(args.test_a), "cases": len(cases)},
             "track_b": {"sha256": sha256(args.test_b), "tasks": len(tasks)},

@@ -1,0 +1,23 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "source": "data\\train\\sft_injection.jsonl",
+ "pool": 244,
+ "seed": 3407,
+ "judged": 88,
+ "missing": 12,
+ "pass_rate": {
+  "estimate": 0.9431818181818182,
+  "ci95_low": 0.8863636363636364,
+  "ci95_high": 0.9886363636363636
+ },
+ "natural": 0,
+ "faithful": 5,
+ "consistent": 2,
+ "gate_90_percent": true,
+ "usage": {
+  "requests": 32,
+  "prompt_tokens": 87603,
+  "completion_tokens": 7461
+ },
+ "skeletons_sha256": "23206ad3fe30cc6daaebded50db5f36db97a364d9de051ba7469b5fdeb49a498"
+}

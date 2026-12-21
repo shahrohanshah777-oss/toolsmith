@@ -38,6 +38,10 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _file(path: Path) -> dict[str, str]:
+    return {"path": path.resolve().relative_to(ROOT).as_posix(), "sha256": sha256(path)}
+
+
 def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -158,7 +162,7 @@ def tables(summary: dict[str, Any]) -> str:
         lines.append(f"| Overlap with a test set: {check} match | {n} |")
     lines += [
         f"| Duplicate conversation within the set | {d['removed_within_set']} |",
-        f"| **Kept** | **{d['kept']}** of {d['input']['examples']} |",
+        f"| **Kept** | **{d['kept']}** of {d['examples']} |",
         "",
         "| Judge gate | Judged | Raw pass rate [95% CI] | After reading failures |",
         "|---|---|---|---|",
@@ -175,9 +179,10 @@ def tables(summary: dict[str, Any]) -> str:
             )
         if "completed" in g:
             p = g["completed"]
-            after = (
+            done = (
                 f"all 100 judged: {p['estimate']:.0%} [{p['ci95_low']:.0%}, {p['ci95_high']:.0%}]"
             )
+            after = f"{done}; {after}" if after else done
         lines.append(
             f"| {g['gate']} | {g['judged']} | {r['estimate']:.0%} "
             f"[{r['ci95_low']:.0%}, {r['ci95_high']:.0%}] | {after} |"
@@ -202,27 +207,37 @@ def tables(summary: dict[str, Any]) -> str:
     ]
     lines += ["", "| Wording | Examples |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in final["by_text_source"].items()]
-    lines += ["", "| Teacher rejection (per text slot) | Count |", "|---|---|"]
-    lines += [f"| {k} | {v} |" for k, v in summary["teacher_rejections"].items()]
+    rej = summary["teacher_rejections"]
+    names = list(rej)
+    lines += ["", "| Teacher rejection (per text slot) | " + " | ".join(names) + " |",
+              "|---|" + "---|" * len(names)]  # fmt: skip
+    reasons = list(dict.fromkeys(k for counts in rej.values() for k in counts))
+    lines += [
+        f"| {k} | " + " | ".join(str(rej[n].get(k, 0)) for n in names) + " |" for k in reasons
+    ]
     return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--sft", type=Path, default=TRAIN / "sft.jsonl")
+    generated = [TRAIN / "sft.jsonl", TRAIN / "sft_injection.jsonl"]
+    skeletons_files = [TRAIN / "skeletons.jsonl", TRAIN / "skeletons_injection.jsonl"]
+    p.add_argument("--sft", type=Path, nargs="+", default=generated)
     p.add_argument("--final", type=Path, default=TRAIN / "sft_dedup.jsonl")
-    p.add_argument("--skeletons", type=Path, default=TRAIN / "skeletons.jsonl")
+    p.add_argument("--skeletons", type=Path, nargs="+", default=skeletons_files)
     p.add_argument("--out-dir", type=Path, default=PHASE4 / "validation")
     args = p.parse_args(argv)
 
     skeletons = {
-        s.id: s for s in (SFTExample.model_validate(r) for r in read_jsonl(args.skeletons))
+        s.id: s
+        for path in args.skeletons
+        for s in (SFTExample.model_validate(r) for r in read_jsonl(path))
     }
     examples: list[SFTExample] = []
     schema_failed: list[str] = []
     mismatched: list[str] = []
     replay_failed: list[str] = []
-    for rec in read_jsonl(args.sft):
+    for rec in (r for path in args.sft for r in read_jsonl(path)):
         try:
             ex = SFTExample.model_validate(rec)
         except ValueError:
@@ -244,9 +259,9 @@ def main(argv: list[str] | None = None) -> int:
     final = [SFTExample.model_validate(r) for r in read_jsonl(args.final)]
     summary = {
         "files": {
-            "sft": {"path": "data/train/sft.jsonl", "sha256": sha256(args.sft)},
-            "final": {"path": "data/train/sft_dedup.jsonl", "sha256": sha256(args.final)},
-            "skeletons": {"path": "data/train/skeletons.jsonl", "sha256": sha256(args.skeletons)},
+            "generated": [_file(path) for path in args.sft],
+            "final": _file(args.final),
+            "skeletons": [_file(path) for path in args.skeletons],
         },
         "checks": {
             "examples": len(examples) + len(schema_failed),
@@ -261,7 +276,9 @@ def main(argv: list[str] | None = None) -> int:
             "families_shared_with_dev": sorted(set(train_families) & dev_families),
         },
         "skeleton_builder_rejections": read_json(PHASE4 / "skeleton_rejections_final.json"),
-        "teacher_rejections": read_json(TRAIN / "sft.rejections.json"),
+        "teacher_rejections": {
+            path.name: read_json(path.with_suffix(".rejections.json")) for path in args.sft
+        },
         "teacher_usage": teacher_usage(TRAIN / "teacher_usage.jsonl"),
         "judge_gates": judge_gates(),
         "dedup": read_json(PHASE4 / "dedup" / "summary.json"),

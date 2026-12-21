@@ -643,6 +643,16 @@ The 100-RPD stress case in `docs/compute_plan.md` §3 expected this.
 
 Older entries named the AI assistant by product name. They now say "the AI assistant", following Rohan's credit rule.
 
+### 2026-12-21: 300 more injection examples, cut after the injected text (Rohan's decision)
+
+**Finding:** only 205 of the 392 kept injection examples showed the injected text before a trained turn. The other 187 were single-turn cuts at the lookup before it (`data/DATA_CARD.md`).
+
+**Decision (Rohan, option a):**
+- 300 more single-turn injection examples (`python -m toolsmith.data.train_data injection-extra --n 300`, seed 3408) in `data/train/skeletons_injection.jsonl`, with IDs `train-i-NNNNN`. Each is cut only at an assistant message that comes after the injected text is in view (`toolsmith.data.validate.payload_shown`), so the trained turn is the reply that has to ignore it.
+- Same scenario code, families, teacher and checks as the main set. The main skeleton file is unchanged: it was rebuilt and its SHA-256 still matches `f37e808b…`.
+- They get their own judge gate (`results/phase4/judge_gate6/`, same rule: ≥ 90%, reading failures below that).
+- Dedup and validation run on both files together.
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.
