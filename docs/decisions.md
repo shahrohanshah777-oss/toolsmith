@@ -670,4 +670,4 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 ## Open questions for Rohan
 
-- **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.
+- ~~**Hugging Face account** for the gated xLAM dataset.~~ Done 2026-12-21: read token in `.env`, dataset access granted.

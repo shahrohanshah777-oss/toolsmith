@@ -88,7 +88,7 @@ Terms (Groq Services Agreement, last modified 2026-06-22, https://console.groq.c
 | Spaces CPU Basic | 2 vCPU, 16 GB RAM, free; 50 GB non-persistent disk; sleeps when unused | confirmed | https://huggingface.co/docs/hub/spaces-overview, https://huggingface.co/pricing |
 | Gradio/Docker Spaces on free accounts | one fetched summary said they need a paid plan except up to 2 Gradio Spaces on ZeroGPU; this contradicts the free CPU Basic row | **unconfirmed** | re-check before Phase 8 |
 
-Rohan does not have a Hugging Face account set up yet. It is needed by Phase 5 to save checkpoints across Kaggle sessions.
+Rohan set up a Hugging Face account on 2026-12-21. A read token is in `.env` (`HF_TOKEN`, gitignored), and access to the gated `Salesforce/xlam-function-calling-60k` was granted (checked with the token on 2026-12-21).
 
 ## GitHub Actions (CI)
 
