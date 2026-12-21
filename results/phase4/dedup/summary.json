@@ -1,0 +1,72 @@
+{
+ "input": {
+  "path": "sft.jsonl",
+  "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9",
+  "examples": 5000
+ },
+ "test_sets": {
+  "track_a": {
+   "sha256": "4c499cf890eb0916d6ff10d2cfc051f2f407361a2532eeb7f731b7de2ecb4760",
+   "cases": 160
+  },
+  "track_b": {
+   "sha256": "cac815d3bc1f7fa7cdc82f743e96e2a960ae6fea7a835057c5719d914ce5b3af",
+   "tasks": 50
+  }
+ },
+ "compared_texts": {
+  "train": 6605,
+  "test": 359
+ },
+ "embedding": {
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "threshold": 0.9
+ },
+ "removed_test_overlap": 84,
+ "removed_test_overlap_by_check": {
+  "normalized": 23,
+  "exact": 49,
+  "embedding": 12
+ },
+ "matched_texts_by_kind": {
+  "user->user": 84
+ },
+ "removed_test_overlap_by_scenario": {
+  "no_call": 26,
+  "cancel_event": 16,
+  "delete_task": 15,
+  "invite_existing": 9,
+  "schedule_meeting": 6,
+  "update_task": 4,
+  "follow_up": 4,
+  "list_day": 3,
+  "ambiguous_contact": 1
+ },
+ "removed_within_set": 191,
+ "removed_within_set_by_scenario": {
+  "injection": 69,
+  "list_tasks": 44,
+  "no_call": 28,
+  "already_done": 11,
+  "ambiguous_contact": 9,
+  "complete_task": 9,
+  "search_notes": 7,
+  "list_day": 5,
+  "delete_task": 3,
+  "add_note": 2,
+  "free_slots": 2,
+  "follow_up": 1,
+  "create_task": 1
+ },
+ "kept": 4725,
+ "kept_by_kind": {
+  "multi": 969,
+  "single": 3756
+ },
+ "output": {
+  "path": "sft_dedup.jsonl",
+  "sha256": "827d551c9232ee5d2e698c87134797d9db660a9298df210269302bdf305073b9"
+ },
+ "smoke": false
+}

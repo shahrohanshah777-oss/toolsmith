@@ -3,3 +3,7 @@
 {"at": "2026-12-12T15:25:47+05:30", "stage": "trackA_test", "model": "qwen/qwen3.8-27b", "new_records": 40, "prompt_tokens": 148768, "completion_tokens": 3280}
 {"at": "2026-12-14T15:36:15+05:30", "stage": "trackA_test", "model": "qwen/qwen3.8-27b", "new_records": 40, "prompt_tokens": 164757, "completion_tokens": 2148}
 {"at": "2026-12-15T15:37:08+05:30", "stage": "trackA_test", "model": "qwen/qwen3.8-27b", "new_records": 40, "prompt_tokens": 200159, "completion_tokens": 2018}
+{"at": "2026-12-16T15:24:15+05:30", "stage": "trackA_test", "model": "qwen/qwen3.8-27b", "new_records": 16, "prompt_tokens": 64250, "completion_tokens": 543}
+{"at": "2026-12-18T18:06:24+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 5, "prompt_tokens": 144657, "completion_tokens": 1966}
+{"at": "2026-12-19T16:02:38+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 6, "prompt_tokens": 144331, "completion_tokens": 1960}
+{"at": "2026-12-20T16:47:12+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 15, "prompt_tokens": 307629, "completion_tokens": 4200}

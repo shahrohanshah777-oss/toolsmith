@@ -12,3 +12,5 @@ trl==1.19.0
 peft==0.22.0
 datasets==5.2.0
 accelerate==1.16.0
+# Embedding near-duplicate check of training data against the test sets (toolsmith.data.dedup).
+sentence-transformers==6.3.0

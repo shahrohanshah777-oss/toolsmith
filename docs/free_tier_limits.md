@@ -69,6 +69,8 @@ Notes:
 
 The reset times fit a budget that refills continuously, one request about every 14.4 minutes (24 h / 100): for example, 95 used × 14.4 min ≈ 22.8 h. That is an inference from three readings, not a documented rule. The token limits (8,000/min, 200,000/day) are unchanged.
 
+**Token totals above the daily limit (unexplained).** On some days a model's reported usage went past 200,000 tokens without a daily-token 429: gpt-oss-120b on 2026-12-14 (260,459), 2026-12-19 (249,975) and 2026-12-20 (253,186), and qwen3.8-27b on 2026-12-20 (311,829) (`docs/compute_log.md`). Possible reasons: tokens the limiter doesn't count (such as cached prompts), or a rolling window. Neither is confirmed. In practice, the 100 requests a day are what cap Track B.
+
 The reported cut to 100 requests/day had not happened as of 2026-12-09. **No prompt caching was visible.** On three Track A requests, the per-minute budget fell by the full prompt each time (about 2,300 tokens) and the responses reported no cached tokens. So every agent request pays for the whole system prompt and tool schemas.
 
 Terms (Groq Services Agreement, last modified 2026-06-22, https://console.groq.com/docs/legal/services-agreement):

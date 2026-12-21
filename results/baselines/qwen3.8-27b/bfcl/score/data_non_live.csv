@@ -1,0 +1,2 @@
+Rank,Model,Non-Live Overall Acc,AST Summary,Simple AST,Python Simple AST,Java Simple AST,JavaScript Simple AST,Multiple AST,Parallel AST,Parallel Multiple AST,Irrelevance Detection
+1,qwen3.8-27b (FC, via https://api.groq.com/openai/v1),55.17%,N/A,N/A,86.00%,N/A,N/A,70.00%,54.00%,68.00%,84.00%

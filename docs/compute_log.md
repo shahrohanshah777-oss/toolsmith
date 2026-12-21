@@ -47,3 +47,17 @@ Weekly totals:
 | 2026-12-15 | Groq (free) | all three | one request per model to read the new rate-limit headers (`docs/free_tier_limits.md`) | 3 | ~30 | 3 | 0 |
 | 2026-12-15 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 7 more episodes until the new 100-requests/day limit (`api_usage.jsonl`) | 36 | 93,596 | 5,848 | 0 |
 | 2026-12-15 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track A test 40 more cases until the daily cap (`api_usage.jsonl`) | 40 | 200,159 | 2,018 | 0 |
+| 2026-12-16 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 934 examples, until the daily token cap (`data/train/teacher_usage.jsonl`) | 63 | 129,747 | 68,225 | 0 |
+| 2026-12-16 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 10 more episodes until the daily request cap (`api_usage.jsonl`; requests = agent messages in `trackB_test/results.jsonl`) | 60 | 159,650 | 9,178 | 0 |
+| 2026-12-16 | Groq (free) | qwen3.8-27b | Phase 3 baseline: Track A test, the last 16 cases (`api_usage.jsonl`); then BFCL until the request cap, continuing slowly into the night (BFCL does not report tokens) | 16 + BFCL | 64,250 + BFCL | 543 + BFCL | 0 |
+| 2026-12-17 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 990 examples, until the daily token cap (`data/train/teacher_usage.jsonl`) | 67 | 138,988 | 69,710 | 0 |
+| 2026-12-17 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 8 more episodes until the daily request cap (`api_usage.jsonl`) | 30 | 75,725 | 5,697 | 0 |
+| 2026-12-17 | Groq (free) | qwen3.8-27b | Phase 3 baseline, BFCL (194 of 250 items saved by the end of the 4-hour cap; 3 connection-error items from the night before redone; BFCL does not report tokens) | BFCL | BFCL | BFCL | 0 |
+| 2026-12-18 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 1,041 examples, until the daily token cap (`data/train/teacher_usage.jsonl`) | 69 | 142,541 | 71,399 | 0 |
+| 2026-12-18 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 13 more episodes until the daily request cap (`api_usage.jsonl`) | 55 | 137,599 | 7,397 | 0 |
+| 2026-12-18 | Groq (free) | qwen3.8-27b | Phase 3 baseline: BFCL, the last 56 items (BFCL does not report tokens); then Track B test, 5 episodes until the daily request cap (`api_usage.jsonl`) | BFCL + 29 | BFCL + 144,657 | BFCL + 1,966 | 0 |
+| 2026-12-19 | Groq (free) | gpt-oss-20b | Phase 4 teacher, the last 551 examples; 5,000 of 5,000 done (`data/train/teacher_usage.jsonl`) | 40 | 78,686 | 44,115 | 0 |
+| 2026-12-19 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 17 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens again exceed the 200K daily limit; not explained | 87 | 234,991 | 14,984 | 0 |
+| 2026-12-19 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 6 more episodes until the daily request cap (`api_usage.jsonl`) | 29 | 144,331 | 1,960 | 0 |
+| 2026-12-20 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 23 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 92 | 242,791 | 10,395 | 0 |
+| 2026-12-20 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 15 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 61 | 307,629 | 4,200 | 0 |

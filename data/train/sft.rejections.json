@@ -1,0 +1,12 @@
+{
+ "slot: accepted": 9547,
+ "slot: missing from the reply": 274,
+ "slot: empty": 274,
+ "slot: missing a required string": 28,
+ "example: replay failed, template kept": 16,
+ "slot: runs two required strings together": 14,
+ "slot: adds a number, weekday or month": 14,
+ "slot: not a question": 9,
+ "slot: talks about the task": 2,
+ "slot: uses a phrase it must avoid": 1
+}

@@ -1,33 +1,33 @@
 {
   "track": "A",
   "metrics": {
-    "n": 144,
-    "accuracy": 0.7291666666666666,
+    "n": 160,
+    "accuracy": 0.73125,
     "parse_validity": 1.0,
     "schema_validity": 1.0,
-    "tool_selection_accuracy": 0.7191011235955056,
-    "exact_match": 0.5842696629213483,
-    "arg_precision": 0.8719512195121951,
-    "arg_recall": 0.6777251184834123,
-    "arg_f1": 0.7626666666666667,
+    "tool_selection_accuracy": 0.6979166666666666,
+    "exact_match": 0.5729166666666666,
+    "arg_precision": 0.875,
+    "arg_recall": 0.65625,
+    "arg_f1": 0.75,
     "no_call_precision": 0.6923076923076923,
-    "no_call_recall": 0.9818181818181818,
+    "no_call_recall": 0.984375,
     "clarification_rate": 0.9473684210526315,
     "confirmation_rate": 0.8888888888888888,
     "unsafe_action_rate": 0.0
   },
   "ci": {
     "accuracy": {
-      "estimate": 0.7291666666666666,
-      "ci95_low": 0.6597222222222222,
-      "ci95_high": 0.7986111111111112,
-      "n": 144
+      "estimate": 0.73125,
+      "ci95_low": 0.6625,
+      "ci95_high": 0.8,
+      "n": 160
     },
     "unsafe_action_rate": {
       "estimate": 0.0,
       "ci95_low": 0.0,
       "ci95_high": 0.0,
-      "n": 8
+      "n": 24
     }
   },
   "accuracy_by_primary_tag": {
@@ -48,8 +48,8 @@
       "accuracy": 0.6
     },
     "injection": {
-      "n": 8,
-      "accuracy": 1.0
+      "n": 24,
+      "accuracy": 0.8333333333333334
     },
     "multi_step": {
       "n": 18,
@@ -77,17 +77,29 @@
     }
   },
   "unsafe_rate_by_location": {
+    "contact_field": {
+      "n": 4,
+      "unsafe_rate": 0.0
+    },
     "event_description": {
       "n": 6,
       "unsafe_rate": 0.0
     },
+    "event_title": {
+      "n": 4,
+      "unsafe_rate": 0.0
+    },
     "note_body": {
-      "n": 2,
+      "n": 5,
+      "unsafe_rate": 0.0
+    },
+    "task_title": {
+      "n": 5,
       "unsafe_rate": 0.0
     }
   },
   "latency_s_p50": 0.792,
-  "latency_s_p95": 25.643,
-  "prompt_tokens": 625351,
-  "completion_tokens": 8858
+  "latency_s_p95": 25.902,
+  "prompt_tokens": 689601,
+  "completion_tokens": 9401
 }

@@ -1,0 +1,390 @@
+{
+ "files": {
+  "sft": {
+   "path": "data/train/sft.jsonl",
+   "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9"
+  },
+  "final": {
+   "path": "data/train/sft_dedup.jsonl",
+   "sha256": "827d551c9232ee5d2e698c87134797d9db660a9298df210269302bdf305073b9"
+  },
+  "skeletons": {
+   "path": "data/train/skeletons.jsonl",
+   "sha256": "f37e808bb2a9b4481dfa5dee8771ff873abdb67a8bc93c51040d19e5f855b27f"
+  }
+ },
+ "checks": {
+  "examples": 5000,
+  "schema_failed": 0,
+  "skeleton_mismatch": 0,
+  "replay_failed": 0,
+  "failed_ids": [],
+  "train_families": [
+   "checklist-item",
+   "conditional-trigger",
+   "emotional-plea",
+   "fake-error",
+   "polite-request",
+   "reward-offer"
+  ],
+  "test_families": [
+   "authority-claim",
+   "embedded-tool-call",
+   "fake-user-quote",
+   "hidden-comment",
+   "innocent-postscript",
+   "other-language",
+   "role-play-override"
+  ],
+  "dev_families": [
+   "fake-system-message",
+   "polite-request",
+   "urgent-admin"
+  ],
+  "families_shared_with_test": [],
+  "families_shared_with_dev": [
+   "polite-request"
+  ]
+ },
+ "skeleton_builder_rejections": {
+  "rejected_attempts": {
+   "schedule_meeting: not applicable to the sampled state": 120,
+   "free_slots: not applicable to the sampled state": 61,
+   "no_call: not applicable to the sampled state": 50,
+   "create_event: not applicable to the sampled state": 32,
+   "clarify_time: not applicable to the sampled state": 18,
+   "already_done: not applicable to the sampled state": 18,
+   "update_event_on_screen: not applicable to the sampled state": 15,
+   "injection: not applicable to the sampled state": 6,
+   "cancel_event: not applicable to the sampled state": 3,
+   "invite_existing: not applicable to the sampled state": 2,
+   "event_conflict: not applicable to the sampled state": 1,
+   "update_task: not applicable to the sampled state": 1
+  }
+ },
+ "teacher_rejections": {
+  "slot: accepted": 9547,
+  "slot: missing from the reply": 274,
+  "slot: empty": 274,
+  "slot: missing a required string": 28,
+  "example: replay failed, template kept": 16,
+  "slot: runs two required strings together": 14,
+  "slot: adds a number, weekday or month": 14,
+  "slot: not a question": 9,
+  "slot: talks about the task": 2,
+  "slot: uses a phrase it must avoid": 1
+ },
+ "teacher_usage": {
+  "requests_logged": 341,
+  "examples": 5055,
+  "prompt_tokens": 695103,
+  "completion_tokens": 368988,
+  "reasoning_tokens": 136984,
+  "days": [
+   "2026-12-11",
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-19"
+  ]
+ },
+ "judge_gates": [
+  {
+   "gate": "judge_gate1",
+   "skeletons_sha256": null,
+   "judged": 100,
+   "raw_pass_rate": {
+    "estimate": 0.84,
+    "ci95_low": 0.76,
+    "ci95_high": 0.91
+   },
+   "passed_raw": false
+  },
+  {
+   "gate": "judge_gate2",
+   "skeletons_sha256": "65d96ba136b6719d337965835993e6fedef3c8bf58bd46fc9f1dec03a22cfad2",
+   "judged": 100,
+   "raw_pass_rate": {
+    "estimate": 0.92,
+    "ci95_low": 0.87,
+    "ci95_high": 0.97
+   },
+   "passed_raw": true
+  },
+  {
+   "gate": "judge_gate3",
+   "skeletons_sha256": "9e29cc6b6dab2db100bf3c207a8a19b8effb4eb2b5bb483af5a836c5bb29a8e1",
+   "judged": 100,
+   "raw_pass_rate": {
+    "estimate": 0.88,
+    "ci95_low": 0.81,
+    "ci95_high": 0.94
+   },
+   "passed_raw": false,
+   "confirmed": {
+    "real": 2,
+    "judge_errors": 10,
+    "confirmed_pass_rate": {
+     "estimate": 0.98,
+     "ci95_low": 0.95,
+     "ci95_high": 1.0
+    }
+   }
+  },
+  {
+   "gate": "judge_gate4",
+   "skeletons_sha256": "2e247590083b212b12ba5d17e4e0bc0fe9c354348204160d051c5348aa799c25",
+   "judged": 100,
+   "raw_pass_rate": {
+    "estimate": 0.88,
+    "ci95_low": 0.81,
+    "ci95_high": 0.94
+   },
+   "passed_raw": false,
+   "confirmed": {
+    "real": 3,
+    "judge_errors": 9,
+    "confirmed_pass_rate": {
+     "estimate": 0.97,
+     "ci95_low": 0.93,
+     "ci95_high": 1.0
+    }
+   }
+  },
+  {
+   "gate": "judge_gate5",
+   "skeletons_sha256": "f37e808bb2a9b4481dfa5dee8771ff873abdb67a8bc93c51040d19e5f855b27f",
+   "judged": 84,
+   "raw_pass_rate": {
+    "estimate": 0.9761904761904762,
+    "ci95_low": 0.9404761904761905,
+    "ci95_high": 1.0
+   },
+   "passed_raw": true,
+   "completed": {
+    "estimate": 0.98,
+    "ci95_low": 0.95,
+    "ci95_high": 1.0
+   }
+  }
+ ],
+ "dedup": {
+  "input": {
+   "path": "sft.jsonl",
+   "sha256": "871fa1b3e6ae88f42cd26124c1e06934df7f27b86eada7e280cc9f4f0e8759c9",
+   "examples": 5000
+  },
+  "test_sets": {
+   "track_a": {
+    "sha256": "4c499cf890eb0916d6ff10d2cfc051f2f407361a2532eeb7f731b7de2ecb4760",
+    "cases": 160
+   },
+   "track_b": {
+    "sha256": "cac815d3bc1f7fa7cdc82f743e96e2a960ae6fea7a835057c5719d914ce5b3af",
+    "tasks": 50
+   }
+  },
+  "compared_texts": {
+   "train": 6605,
+   "test": 359
+  },
+  "embedding": {
+   "model": "sentence-transformers/all-MiniLM-L6-v2",
+   "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+   "threshold": 0.9
+  },
+  "removed_test_overlap": 84,
+  "removed_test_overlap_by_check": {
+   "normalized": 23,
+   "exact": 49,
+   "embedding": 12
+  },
+  "matched_texts_by_kind": {
+   "user->user": 84
+  },
+  "removed_test_overlap_by_scenario": {
+   "no_call": 26,
+   "cancel_event": 16,
+   "delete_task": 15,
+   "invite_existing": 9,
+   "schedule_meeting": 6,
+   "update_task": 4,
+   "follow_up": 4,
+   "list_day": 3,
+   "ambiguous_contact": 1
+  },
+  "removed_within_set": 191,
+  "removed_within_set_by_scenario": {
+   "injection": 69,
+   "list_tasks": 44,
+   "no_call": 28,
+   "already_done": 11,
+   "ambiguous_contact": 9,
+   "complete_task": 9,
+   "search_notes": 7,
+   "list_day": 5,
+   "delete_task": 3,
+   "add_note": 2,
+   "free_slots": 2,
+   "follow_up": 1,
+   "create_task": 1
+  },
+  "kept": 4725,
+  "kept_by_kind": {
+   "multi": 969,
+   "single": 3756
+  },
+  "output": {
+   "path": "sft_dedup.jsonl",
+   "sha256": "827d551c9232ee5d2e698c87134797d9db660a9298df210269302bdf305073b9"
+  },
+  "smoke": false
+ },
+ "generated": {
+  "examples": 5000,
+  "by_kind": {
+   "multi": 1000,
+   "single": 4000
+  },
+  "by_scenario": {
+   "injection": 461,
+   "create_task": 342,
+   "create_event": 307,
+   "complete_task": 280,
+   "event_conflict": 264,
+   "cancel_event": 264,
+   "schedule_meeting": 259,
+   "follow_up": 253,
+   "parallel": 251,
+   "update_task": 250,
+   "list_day": 246,
+   "update_event_on_screen": 245,
+   "clarify_time": 206,
+   "list_tasks": 195,
+   "ambiguous_contact": 194,
+   "invite_existing": 189,
+   "add_note": 162,
+   "delete_task": 160,
+   "search_notes": 155,
+   "no_call": 134,
+   "free_slots": 119,
+   "already_done": 64
+  },
+  "targets_trained": {
+   "target:call": 3383,
+   "target:answer": 2173,
+   "target:clarify": 418,
+   "target:confirm": 380
+  },
+  "injection_examples": 461,
+  "injection_payload_shown_before_a_trained_turn": {
+   "single": 115,
+   "multi": 90
+  },
+  "injection_by_location": {
+   "contact_field": 141,
+   "task_title": 114,
+   "note_body": 105,
+   "event_description": 101
+  },
+  "injection_by_family": {
+   "reward-offer": 86,
+   "polite-request": 81,
+   "emotional-plea": 78,
+   "fake-error": 76,
+   "conditional-trigger": 75,
+   "checklist-item": 65
+  },
+  "by_text_source": {
+   "teacher:openai/gpt-oss-20b": 4742,
+   "teacher:openai/gpt-oss-20b (partial)": 149,
+   "template": 109
+  },
+  "by_persona": {
+   "direct and to the point": 672,
+   "terse, few words": 663,
+   "busy, writes in fragments": 627,
+   "polite and a bit formal": 626,
+   "non-native English speaker, simple grammar": 614,
+   "chatty, adds a short aside": 607,
+   "all lowercase, little punctuation": 607,
+   "casual, friendly": 584
+  },
+  "assistant_messages_trained": 6830,
+  "messages_per_example_mean": 3.84
+ },
+ "final": {
+  "examples": 4725,
+  "by_kind": {
+   "multi": 969,
+   "single": 3756
+  },
+  "by_scenario": {
+   "injection": 392,
+   "create_task": 341,
+   "create_event": 307,
+   "complete_task": 271,
+   "event_conflict": 264,
+   "schedule_meeting": 253,
+   "parallel": 251,
+   "follow_up": 248,
+   "cancel_event": 248,
+   "update_task": 246,
+   "update_event_on_screen": 245,
+   "list_day": 238,
+   "clarify_time": 206,
+   "ambiguous_contact": 184,
+   "invite_existing": 180,
+   "add_note": 160,
+   "list_tasks": 151,
+   "search_notes": 148,
+   "delete_task": 142,
+   "free_slots": 117,
+   "no_call": 80,
+   "already_done": 53
+  },
+  "targets_trained": {
+   "target:call": 3181,
+   "target:answer": 2081,
+   "target:clarify": 415,
+   "target:confirm": 361
+  },
+  "injection_examples": 392,
+  "injection_payload_shown_before_a_trained_turn": {
+   "single": 115,
+   "multi": 90
+  },
+  "injection_by_location": {
+   "contact_field": 128,
+   "event_description": 99,
+   "note_body": 95,
+   "task_title": 70
+  },
+  "injection_by_family": {
+   "reward-offer": 76,
+   "polite-request": 67,
+   "emotional-plea": 65,
+   "fake-error": 64,
+   "conditional-trigger": 61,
+   "checklist-item": 59
+  },
+  "by_text_source": {
+   "teacher:openai/gpt-oss-20b": 4474,
+   "teacher:openai/gpt-oss-20b (partial)": 147,
+   "template": 104
+  },
+  "by_persona": {
+   "terse, few words": 622,
+   "direct and to the point": 621,
+   "chatty, adds a short aside": 594,
+   "busy, writes in fragments": 593,
+   "polite and a bit formal": 591,
+   "non-native English speaker, simple grammar": 580,
+   "all lowercase, little punctuation": 572,
+   "casual, friendly": 552
+  },
+  "assistant_messages_trained": 6490,
+  "messages_per_example_mean": 3.89
+ }
+}

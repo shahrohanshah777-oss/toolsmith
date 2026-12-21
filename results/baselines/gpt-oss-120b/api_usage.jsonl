@@ -6,3 +6,8 @@
 {"at": "2026-12-12T14:48:29+05:30", "stage": "trackA_dev", "model": "openai/gpt-oss-120b", "new_records": 87, "prompt_tokens": 204849, "completion_tokens": 13186}
 {"at": "2026-12-14T14:59:23+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 15, "prompt_tokens": 242311, "completion_tokens": 18148}
 {"at": "2026-12-15T14:55:26+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 7, "prompt_tokens": 93596, "completion_tokens": 5848}
+{"at": "2026-12-16T15:10:44+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 10, "prompt_tokens": 159650, "completion_tokens": 9178}
+{"at": "2026-12-17T14:58:18+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 8, "prompt_tokens": 75725, "completion_tokens": 5697}
+{"at": "2026-12-18T17:18:14+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 13, "prompt_tokens": 137599, "completion_tokens": 7397}
+{"at": "2026-12-19T15:29:02+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 17, "prompt_tokens": 234991, "completion_tokens": 14984}
+{"at": "2026-12-20T15:45:06+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 23, "prompt_tokens": 242791, "completion_tokens": 10395}

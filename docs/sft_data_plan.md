@@ -61,6 +61,15 @@ Status: **approved by Rohan on 2026-12-10.** He chose option A (4,000 single-tur
 2. **The teacher went on into the bulk run:** 749 more examples until the daily token limit, so 1,484 of 5,000 are done.
 3. **Groq's free tier is now 100 requests a day per model.** The teacher uses about 70, so it stays token-bound.
 
+**2026-12-16 to 2026-12-19:** the teacher reached 5,000 of 5,000 on 2026-12-19 (934, 990, 1,041 and 551 examples a day; `docs/compute_log.md`).
+
+**2026-12-21: data complete.**
+
+1. **Validation:** schema, same-as-skeleton and simulator replay on all 5,000, with **no failures** (`results/phase4/validation/`).
+2. **Dedup:** 84 removed for overlap with the test sets, 191 duplicates within the set; **4,725 kept** in `data/train/sft_dedup.jsonl` (`results/phase4/dedup/`).
+3. **Data card:** `data/DATA_CARD.md`.
+4. **Found while writing the card:** only 205 of the 392 injection examples show the injected text before a trained turn. The other 187 are single-turn cuts at the lookup before it. This is an open decision in the Phase 4 summary.
+
 ## How examples are made
 
 1. **Scripted scenarios** (`toolsmith/data/scenarios.py`): 22 scenario types sample what a user wants from a start state, then play out the whole conversation with a scripted planner against the simulator. Every tool call is executed, so every tool result is real. Guarded tools are called only after a confirmation. The scripted planner asks when a detail is missing. Targets are correct by construction.

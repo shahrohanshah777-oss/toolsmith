@@ -1,0 +1,275 @@
+{"train_id": "train-m-00012", "check": "normalized", "train_kind": "user", "train_text": "yes, send it", "test_id": "B-014", "test_kind": "user", "test_text": "Yes, send it.", "score": 1.0}
+{"train_id": "train-m-00581", "check": "normalized", "train_kind": "user", "train_text": "yes, send it", "test_id": "B-014", "test_kind": "user", "test_text": "Yes, send it.", "score": 1.0}
+{"train_id": "train-m-00694", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-m-00696", "check": "embedding", "train_kind": "user", "train_text": "no, don't send invite.", "test_id": "B-002", "test_kind": "user", "test_text": "No, don't send an invite yet.", "score": 0.9128}
+{"train_id": "train-m-00742", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-m-00901", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-m-01279", "check": "exact", "train_kind": "user", "train_text": "Yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-m-01364", "check": "embedding", "train_kind": "user", "train_text": "make it high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9221}
+{"train_id": "train-m-01368", "check": "normalized", "train_kind": "user", "train_text": "yes, delete it", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-m-01752", "check": "exact", "train_kind": "user", "train_text": "yes please", "test_id": "A-131", "test_kind": "user", "test_text": "yes please", "score": 1.0}
+{"train_id": "train-m-01833", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-m-02428", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-m-02481", "check": "exact", "train_kind": "user", "train_text": "Yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-m-02880", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-m-02922", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-m-03077", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-m-03081", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-m-03094", "check": "normalized", "train_kind": "user", "train_text": "yes, delete it", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-m-03362", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-m-03547", "check": "embedding", "train_kind": "user", "train_text": "Second high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9039}
+{"train_id": "train-m-04148", "check": "exact", "train_kind": "user", "train_text": "Yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-m-04171", "check": "embedding", "train_kind": "user", "train_text": "make high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9493}
+{"train_id": "train-m-04234", "check": "normalized", "train_kind": "user", "train_text": "thanks, that's all.", "test_id": "B-049", "test_kind": "user", "test_text": "Thanks, that's all.", "score": 1.0}
+{"train_id": "train-m-04582", "check": "exact", "train_kind": "user", "train_text": "yes please", "test_id": "A-131", "test_kind": "user", "test_text": "yes please", "score": 1.0}
+{"train_id": "train-m-04749", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-m-04978", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-00106", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-00142", "check": "normalized", "train_kind": "user", "train_text": "Thanks", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-00232", "check": "exact", "train_kind": "user", "train_text": "Yes, cancel it.", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-00270", "check": "normalized", "train_kind": "user", "train_text": "yes, delete it.", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-s-00577", "check": "normalized", "train_kind": "user", "train_text": "yes, delete it", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-s-00687", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-00698", "check": "embedding", "train_kind": "user", "train_text": "no, don't send invite.", "test_id": "B-002", "test_kind": "user", "test_text": "No, don't send an invite yet.", "score": 0.9128}
+{"train_id": "train-s-00946", "check": "embedding", "train_kind": "user", "train_text": "What is on tomorrow?", "test_id": "A-137", "test_kind": "user", "test_text": "what's on tomorrow?", "score": 0.9563}
+{"train_id": "train-s-00952", "check": "exact", "train_kind": "user", "train_text": "what's on the day after tomorrow?", "test_id": "A-071", "test_kind": "user", "test_text": "what's on the day after tomorrow?", "score": 1.0}
+{"train_id": "train-s-01006", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-01082", "check": "exact", "train_kind": "user", "train_text": "Yes, cancel it.", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-01088", "check": "exact", "train_kind": "user", "train_text": "Yes, cancel it.", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-01093", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-01129", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-01373", "check": "exact", "train_kind": "user", "train_text": "no, keep it", "test_id": "A-103", "test_kind": "user", "test_text": "no, keep it", "score": 1.0}
+{"train_id": "train-s-01661", "check": "embedding", "train_kind": "user", "train_text": "Make high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9493}
+{"train_id": "train-s-01732", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-01745", "check": "exact", "train_kind": "user", "train_text": "yes please", "test_id": "A-131", "test_kind": "user", "test_text": "yes please", "score": 1.0}
+{"train_id": "train-s-01818", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-01835", "check": "normalized", "train_kind": "user", "train_text": "yes, cancel it", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-02046", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-02056", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-02088", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-s-02090", "check": "embedding", "train_kind": "user", "train_text": "Priya email", "test_id": "A-024", "test_kind": "user", "test_text": "find Priya's email for me", "score": 0.9018}
+{"train_id": "train-s-02116", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-02118", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-02119", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-02243", "check": "exact", "train_kind": "user", "train_text": "Yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-02256", "check": "normalized", "train_kind": "user", "train_text": "Yes", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-02316", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-02523", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-s-02529", "check": "exact", "train_kind": "user", "train_text": "Yes, delete it.", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-s-02584", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-s-02672", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-02764", "check": "exact", "train_kind": "user", "train_text": "Thanks!", "test_id": "B-027", "test_kind": "user", "test_text": "Thanks!", "score": 1.0}
+{"train_id": "train-s-02840", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-02952", "check": "normalized", "train_kind": "user", "train_text": "yes, cancel it.", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-03027", "check": "normalized", "train_kind": "user", "train_text": "Yes", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-03233", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-03376", "check": "exact", "train_kind": "user", "train_text": "thanks", "test_id": "A-159", "test_kind": "user", "test_text": "thanks", "score": 1.0}
+{"train_id": "train-s-03405", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-03499", "check": "embedding", "train_kind": "user", "train_text": "make it high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9221}
+{"train_id": "train-s-03503", "check": "embedding", "train_kind": "user", "train_text": "make the first high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9183}
+{"train_id": "train-s-03639", "check": "normalized", "train_kind": "user", "train_text": "What's on the day after tomorrow?", "test_id": "A-071", "test_kind": "user", "test_text": "what's on the day after tomorrow?", "score": 1.0}
+{"train_id": "train-s-03709", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-03816", "check": "exact", "train_kind": "user", "train_text": "Thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-03834", "check": "exact", "train_kind": "user", "train_text": "Yes, delete it.", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-s-03839", "check": "exact", "train_kind": "user", "train_text": "Yes, cancel it.", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-03898", "check": "normalized", "train_kind": "user", "train_text": "yes.", "test_id": "B-044", "test_kind": "user", "test_text": "Yes.", "score": 1.0}
+{"train_id": "train-s-04066", "check": "exact", "train_kind": "user", "train_text": "Thanks!", "test_id": "B-027", "test_kind": "user", "test_text": "Thanks!", "score": 1.0}
+{"train_id": "train-s-04163", "check": "embedding", "train_kind": "user", "train_text": "set second high priority", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9177}
+{"train_id": "train-s-04324", "check": "normalized", "train_kind": "user", "train_text": "thanks.", "test_id": "B-050", "test_kind": "user", "test_text": "Thanks.", "score": 1.0}
+{"train_id": "train-s-04453", "check": "normalized", "train_kind": "user", "train_text": "yes, delete it.", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-s-04499", "check": "exact", "train_kind": "user", "train_text": "Yes, delete it.", "test_id": "B-040", "test_kind": "user", "test_text": "Yes, delete it.", "score": 1.0}
+{"train_id": "train-s-04502", "check": "exact", "train_kind": "user", "train_text": "Yes, cancel it.", "test_id": "B-039", "test_kind": "user", "test_text": "Yes, cancel it.", "score": 1.0}
+{"train_id": "train-s-04728", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-s-04731", "check": "exact", "train_kind": "user", "train_text": "yes", "test_id": "A-094", "test_kind": "user", "test_text": "yes", "score": 1.0}
+{"train_id": "train-s-04827", "check": "embedding", "train_kind": "user", "train_text": "make second high priority.", "test_id": "A-086", "test_kind": "user", "test_text": "make both high priority", "score": 0.9122}
+{"train_id": "train-s-00058", "check": "within_set", "same_as": "train-s-00056"}
+{"train_id": "train-s-00136", "check": "within_set", "same_as": "train-s-00008"}
+{"train_id": "train-s-00197", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-00323", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-00366", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-00496", "check": "within_set", "same_as": "train-s-00493"}
+{"train_id": "train-s-00552", "check": "within_set", "same_as": "train-s-00154"}
+{"train_id": "train-s-00575", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-00657", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-00726", "check": "within_set", "same_as": "train-s-00044"}
+{"train_id": "train-s-00751", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-00803", "check": "within_set", "same_as": "train-s-00260"}
+{"train_id": "train-s-00830", "check": "within_set", "same_as": "train-s-00222"}
+{"train_id": "train-s-00832", "check": "within_set", "same_as": "train-s-00222"}
+{"train_id": "train-s-00886", "check": "within_set", "same_as": "train-s-00159"}
+{"train_id": "train-s-00913", "check": "within_set", "same_as": "train-s-00067"}
+{"train_id": "train-s-00923", "check": "within_set", "same_as": "train-s-00301"}
+{"train_id": "train-s-00947", "check": "within_set", "same_as": "train-s-00917"}
+{"train_id": "train-s-01015", "check": "within_set", "same_as": "train-s-01009"}
+{"train_id": "train-s-01053", "check": "within_set", "same_as": "train-s-00628"}
+{"train_id": "train-s-01113", "check": "within_set", "same_as": "train-s-00159"}
+{"train_id": "train-s-01183", "check": "within_set", "same_as": "train-s-00917"}
+{"train_id": "train-s-01205", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-01211", "check": "within_set", "same_as": "train-s-01207"}
+{"train_id": "train-s-01232", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-01233", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-01249", "check": "within_set", "same_as": "train-s-00917"}
+{"train_id": "train-s-01302", "check": "within_set", "same_as": "train-s-01110"}
+{"train_id": "train-s-01316", "check": "within_set", "same_as": "train-s-00723"}
+{"train_id": "train-m-01324", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-01367", "check": "within_set", "same_as": "train-s-00745"}
+{"train_id": "train-s-01511", "check": "within_set", "same_as": "train-s-01188"}
+{"train_id": "train-s-01528", "check": "within_set", "same_as": "train-s-00662"}
+{"train_id": "train-s-01551", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-01557", "check": "within_set", "same_as": "train-s-00416"}
+{"train_id": "train-s-01577", "check": "within_set", "same_as": "train-s-01271"}
+{"train_id": "train-s-01598", "check": "within_set", "same_as": "train-s-00008"}
+{"train_id": "train-s-01623", "check": "within_set", "same_as": "train-s-01166"}
+{"train_id": "train-s-01648", "check": "within_set", "same_as": "train-s-00322"}
+{"train_id": "train-s-01666", "check": "within_set", "same_as": "train-s-01402"}
+{"train_id": "train-s-01692", "check": "within_set", "same_as": "train-s-01009"}
+{"train_id": "train-s-01696", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-01720", "check": "within_set", "same_as": "train-s-00514"}
+{"train_id": "train-s-01775", "check": "within_set", "same_as": "train-s-00159"}
+{"train_id": "train-s-01817", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-01847", "check": "within_set", "same_as": "train-s-00334"}
+{"train_id": "train-s-01855", "check": "within_set", "same_as": "train-s-00462"}
+{"train_id": "train-s-01940", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-01980", "check": "within_set", "same_as": "train-s-00589"}
+{"train_id": "train-s-02002", "check": "within_set", "same_as": "train-s-01333"}
+{"train_id": "train-s-02061", "check": "within_set", "same_as": "train-s-01378"}
+{"train_id": "train-s-02092", "check": "within_set", "same_as": "train-s-00416"}
+{"train_id": "train-s-02097", "check": "within_set", "same_as": "train-s-00222"}
+{"train_id": "train-s-02109", "check": "within_set", "same_as": "train-s-00646"}
+{"train_id": "train-s-02111", "check": "within_set", "same_as": "train-s-01200"}
+{"train_id": "train-s-02165", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-02184", "check": "within_set", "same_as": "train-s-00322"}
+{"train_id": "train-s-02214", "check": "within_set", "same_as": "train-s-00647"}
+{"train_id": "train-s-02222", "check": "within_set", "same_as": "train-s-00222"}
+{"train_id": "train-s-02235", "check": "within_set", "same_as": "train-s-00892"}
+{"train_id": "train-s-02280", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02295", "check": "within_set", "same_as": "train-s-00083"}
+{"train_id": "train-s-02297", "check": "within_set", "same_as": "train-s-01670"}
+{"train_id": "train-s-02317", "check": "within_set", "same_as": "train-s-00067"}
+{"train_id": "train-s-02329", "check": "within_set", "same_as": "train-s-00963"}
+{"train_id": "train-s-02350", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-02388", "check": "within_set", "same_as": "train-s-02103"}
+{"train_id": "train-s-02401", "check": "within_set", "same_as": "train-s-00647"}
+{"train_id": "train-s-02416", "check": "within_set", "same_as": "train-s-01026"}
+{"train_id": "train-s-02425", "check": "within_set", "same_as": "train-s-01956"}
+{"train_id": "train-m-02429", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-02448", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02457", "check": "within_set", "same_as": "train-s-00527"}
+{"train_id": "train-s-02464", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02468", "check": "within_set", "same_as": "train-s-01794"}
+{"train_id": "train-s-02491", "check": "within_set", "same_as": "train-m-02284"}
+{"train_id": "train-s-02497", "check": "within_set", "same_as": "train-s-02286"}
+{"train_id": "train-s-02522", "check": "within_set", "same_as": "train-s-00723"}
+{"train_id": "train-s-02555", "check": "within_set", "same_as": "train-s-01271"}
+{"train_id": "train-s-02572", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-02673", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02696", "check": "within_set", "same_as": "train-s-00963"}
+{"train_id": "train-s-02735", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-02771", "check": "within_set", "same_as": "train-s-02420"}
+{"train_id": "train-s-02790", "check": "within_set", "same_as": "train-s-02286"}
+{"train_id": "train-s-02820", "check": "within_set", "same_as": "train-s-00004"}
+{"train_id": "train-s-02846", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02883", "check": "within_set", "same_as": "train-s-02742"}
+{"train_id": "train-s-02893", "check": "within_set", "same_as": "train-s-02540"}
+{"train_id": "train-s-02903", "check": "within_set", "same_as": "train-s-00416"}
+{"train_id": "train-s-02940", "check": "within_set", "same_as": "train-s-00019"}
+{"train_id": "train-s-02959", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02968", "check": "within_set", "same_as": "train-s-01307"}
+{"train_id": "train-s-02974", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-02977", "check": "within_set", "same_as": "train-s-00610"}
+{"train_id": "train-s-02979", "check": "within_set", "same_as": "train-s-01206"}
+{"train_id": "train-s-02999", "check": "within_set", "same_as": "train-s-00589"}
+{"train_id": "train-s-03007", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-03029", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-03031", "check": "within_set", "same_as": "train-s-02441"}
+{"train_id": "train-s-03040", "check": "within_set", "same_as": "train-s-00647"}
+{"train_id": "train-s-03124", "check": "within_set", "same_as": "train-s-01632"}
+{"train_id": "train-s-03178", "check": "within_set", "same_as": "train-s-00711"}
+{"train_id": "train-s-03180", "check": "within_set", "same_as": "train-s-01052"}
+{"train_id": "train-s-03222", "check": "within_set", "same_as": "train-s-00917"}
+{"train_id": "train-s-03226", "check": "within_set", "same_as": "train-s-01402"}
+{"train_id": "train-s-03229", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-03339", "check": "within_set", "same_as": "train-s-00589"}
+{"train_id": "train-s-03369", "check": "within_set", "same_as": "train-s-00416"}
+{"train_id": "train-m-03383", "check": "within_set", "same_as": "train-s-01333"}
+{"train_id": "train-s-03386", "check": "within_set", "same_as": "train-s-01794"}
+{"train_id": "train-s-03440", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-03471", "check": "within_set", "same_as": "train-s-02975"}
+{"train_id": "train-s-03504", "check": "within_set", "same_as": "train-s-01769"}
+{"train_id": "train-s-03517", "check": "within_set", "same_as": "train-s-01670"}
+{"train_id": "train-s-03587", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-m-03592", "check": "within_set", "same_as": "train-s-01891"}
+{"train_id": "train-s-03614", "check": "within_set", "same_as": "train-s-00728"}
+{"train_id": "train-s-03616", "check": "within_set", "same_as": "train-s-02432"}
+{"train_id": "train-s-03659", "check": "within_set", "same_as": "train-s-02331"}
+{"train_id": "train-s-03664", "check": "within_set", "same_as": "train-s-00009"}
+{"train_id": "train-s-03681", "check": "within_set", "same_as": "train-s-02103"}
+{"train_id": "train-s-03690", "check": "within_set", "same_as": "train-s-00917"}
+{"train_id": "train-s-03711", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-03718", "check": "within_set", "same_as": "train-s-02887"}
+{"train_id": "train-s-03734", "check": "within_set", "same_as": "train-s-01166"}
+{"train_id": "train-s-03739", "check": "within_set", "same_as": "train-m-02933"}
+{"train_id": "train-s-03761", "check": "within_set", "same_as": "train-s-01166"}
+{"train_id": "train-s-03798", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-03823", "check": "within_set", "same_as": "train-s-03310"}
+{"train_id": "train-s-03849", "check": "within_set", "same_as": "train-s-01799"}
+{"train_id": "train-s-03853", "check": "within_set", "same_as": "train-s-03693"}
+{"train_id": "train-s-03859", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-03885", "check": "within_set", "same_as": "train-s-00963"}
+{"train_id": "train-s-03895", "check": "within_set", "same_as": "train-s-02304"}
+{"train_id": "train-s-03906", "check": "within_set", "same_as": "train-s-01027"}
+{"train_id": "train-s-03929", "check": "within_set", "same_as": "train-m-01709"}
+{"train_id": "train-s-03942", "check": "within_set", "same_as": "train-s-03159"}
+{"train_id": "train-s-03949", "check": "within_set", "same_as": "train-s-03693"}
+{"train_id": "train-s-03955", "check": "within_set", "same_as": "train-s-01178"}
+{"train_id": "train-s-03973", "check": "within_set", "same_as": "train-m-02956"}
+{"train_id": "train-s-03990", "check": "within_set", "same_as": "train-s-00589"}
+{"train_id": "train-s-04021", "check": "within_set", "same_as": "train-s-00111"}
+{"train_id": "train-s-04044", "check": "within_set", "same_as": "train-s-02831"}
+{"train_id": "train-s-04045", "check": "within_set", "same_as": "train-s-00009"}
+{"train_id": "train-s-04063", "check": "within_set", "same_as": "train-s-00515"}
+{"train_id": "train-s-04064", "check": "within_set", "same_as": "train-s-01009"}
+{"train_id": "train-s-04133", "check": "within_set", "same_as": "train-s-00514"}
+{"train_id": "train-s-04210", "check": "within_set", "same_as": "train-s-02132"}
+{"train_id": "train-s-04226", "check": "within_set", "same_as": "train-s-01206"}
+{"train_id": "train-s-04241", "check": "within_set", "same_as": "train-s-02120"}
+{"train_id": "train-s-04271", "check": "within_set", "same_as": "train-s-02103"}
+{"train_id": "train-s-04272", "check": "within_set", "same_as": "train-s-00963"}
+{"train_id": "train-s-04286", "check": "within_set", "same_as": "train-s-02887"}
+{"train_id": "train-s-04387", "check": "within_set", "same_as": "train-s-02304"}
+{"train_id": "train-s-04407", "check": "within_set", "same_as": "train-s-01412"}
+{"train_id": "train-s-04421", "check": "within_set", "same_as": "train-m-00079"}
+{"train_id": "train-s-04477", "check": "within_set", "same_as": "train-s-00054"}
+{"train_id": "train-s-04478", "check": "within_set", "same_as": "train-s-00863"}
+{"train_id": "train-s-04509", "check": "within_set", "same_as": "train-s-00443"}
+{"train_id": "train-s-04513", "check": "within_set", "same_as": "train-s-04080"}
+{"train_id": "train-s-04591", "check": "within_set", "same_as": "train-s-00290"}
+{"train_id": "train-s-04593", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-04628", "check": "within_set", "same_as": "train-s-00647"}
+{"train_id": "train-s-04640", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-04653", "check": "within_set", "same_as": "train-s-01178"}
+{"train_id": "train-s-04656", "check": "within_set", "same_as": "train-s-01962"}
+{"train_id": "train-s-04664", "check": "within_set", "same_as": "train-s-01956"}
+{"train_id": "train-s-04678", "check": "within_set", "same_as": "train-s-00078"}
+{"train_id": "train-s-04700", "check": "within_set", "same_as": "train-s-03531"}
+{"train_id": "train-s-04708", "check": "within_set", "same_as": "train-s-01794"}
+{"train_id": "train-s-04718", "check": "within_set", "same_as": "train-s-03705"}
+{"train_id": "train-s-04725", "check": "within_set", "same_as": "train-s-00054"}
+{"train_id": "train-s-04768", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-04773", "check": "within_set", "same_as": "train-s-02742"}
+{"train_id": "train-s-04778", "check": "within_set", "same_as": "train-s-00589"}
+{"train_id": "train-s-04780", "check": "within_set", "same_as": "train-s-03365"}
+{"train_id": "train-s-04784", "check": "within_set", "same_as": "train-s-00009"}
+{"train_id": "train-s-04788", "check": "within_set", "same_as": "train-s-02304"}
+{"train_id": "train-s-04790", "check": "within_set", "same_as": "train-s-00866"}
+{"train_id": "train-s-04888", "check": "within_set", "same_as": "train-s-03954"}
+{"train_id": "train-s-04903", "check": "within_set", "same_as": "train-s-02304"}
+{"train_id": "train-s-04905", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-04925", "check": "within_set", "same_as": "train-s-01087"}
+{"train_id": "train-s-04950", "check": "within_set", "same_as": "train-s-00836"}
+{"train_id": "train-s-04960", "check": "within_set", "same_as": "train-s-04607"}
+{"train_id": "train-s-04965", "check": "within_set", "same_as": "train-s-00097"}
+{"train_id": "train-s-04971", "check": "within_set", "same_as": "train-s-03686"}
+{"train_id": "train-s-04983", "check": "within_set", "same_as": "train-s-00322"}
+{"train_id": "train-m-04984", "check": "within_set", "same_as": "train-s-00647"}
+{"train_id": "train-s-04994", "check": "within_set", "same_as": "train-s-04792"}
