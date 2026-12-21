@@ -653,6 +653,12 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 - They get their own judge gate (`results/phase4/judge_gate6/`, same rule: ≥ 90%, reading failures below that).
 - Dedup and validation run on both files together.
 
+### 2026-12-21: Training waits for both Groq baselines (Rohan's decision)
+
+**Decision:** Phase 5 training starts only after both gpt-oss-120b and Qwen3.8-27B have finished the test sets, as in the Phase 3 guardrail. The alternative was to start once gpt-oss-120b finished, about a week earlier, and Rohan declined it.
+
+**Effect:** at the current pace (about 15 Track B episodes a day for Qwen), training can start around 2 January 2027 (estimate; `docs/compute_log.md`).
+
 ## Open questions for Rohan
 
 - **Hugging Face account** for the gated xLAM dataset. Needed before the Phase 5 xLAM ablation, not before.
