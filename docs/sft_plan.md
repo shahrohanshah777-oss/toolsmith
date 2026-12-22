@@ -11,17 +11,19 @@ Proposed 2026-12-21, for Rohan's review. Training starts only after both Groq ba
 
 ## Runs
 
-Every run differs from `sft-main` in one setting and trains for one epoch. Token counts are from `results/phase5/rows/<config>.json`. Hours are **estimates**: tokens divided by the Phase 0 SFT throughput, 1,093.5 tokens/s (`results/phase0/t4_probe/summary.md`). That was measured on sequences of at most 2,048 tokens, and ours average 3,600, so the speed trial replaces it before any real run.
+Every run differs from `sft-main` in one setting and trains for one epoch. Token counts are from `results/phase5/rows/<config>.json`.
+
+Hours are **estimates** from the speed trial (`results/runs/sft-main-trial20/`, Kaggle T4, 2026-12-22): 20 steps took 514.3 s, so 25.7 s per step including the first step's compile. Each step is 8 rows of about 3,617 tokens on average, so about 1,125 tokens/s. The Phase 0 probe measured 1,093.5 on shorter sequences. Hours = tokens ÷ 1,125.
 
 | Config | Change | Examples | Rows | Tokens | Est. T4 hours |
 |---|---|---|---|---|---|
-| `sft_main` | reference: all Planner data, rank 16 | 5,020 | 5,432 | 19,647,470 | 5.0 |
-| `sft_data25` | 25% of the examples (nested in 50%) | 1,255 | 1,372 | 4,972,268 | 1.3 |
-| `sft_data50` | 50% of the examples | 2,510 | 2,710 | 9,796,614 | 2.5 |
-| `sft_nomulti` | no multi-turn examples | 4,051 | 4,051 | 14,500,107 | 3.7 |
-| `sft_xlam20` | plus xLAM as 20% of examples | 5,020 + 1,255 | 6,687 | 20,463,891 | 5.2 |
-| `sft_r32` | LoRA rank and alpha 32 | 5,020 | 5,432 | 19,647,470 | 5.0 (or a bit more) |
-| | | | | **Total** | **≈ 22.7** |
+| `sft_main` | reference: all Planner data, rank 16 | 5,020 | 5,432 | 19,647,470 | 4.9 |
+| `sft_data25` | 25% of the examples (nested in 50%) | 1,255 | 1,372 | 4,972,268 | 1.2 |
+| `sft_data50` | 50% of the examples | 2,510 | 2,710 | 9,796,614 | 2.4 |
+| `sft_nomulti` | no multi-turn examples | 4,051 | 4,051 | 14,500,107 | 3.6 |
+| `sft_xlam20` | plus xLAM as 20% of examples | 5,020 + 1,255 | 6,687 | 20,463,891 | 5.1 |
+| `sft_r32` | LoRA rank and alpha 32 | 5,020 | 5,432 | 19,647,470 | 4.9 (or a bit more) |
+| | | | | **Total** | **≈ 22.0** |
 
 Plus dev evaluation of each checkpoint, and the base model's Track A dev run that has to be redone: about 25 minutes each (base-model stage times in `results/baselines/qwen3.5-2b-base/stages.json`), so ≈ 3 h. The compute plan gave Phase 5 31 h, and Kaggle gives 30 h a week.
 
@@ -33,7 +35,11 @@ Notes on reading the ablations:
 
 ## Steps
 
-1. **Speed trial** (about 30 minutes of GPU): `sft_main` with `TRIAL_STEPS = 20`. It measures seconds per step and peak memory at the real row length and checks the pinned stack on Kaggle. The hour estimates are then redone from the measured speed.
+1. **Speed trial: done 2026-12-22** (`results/runs/sft-main-trial20/`).
+   - The pinned stack ran: unsloth 2026.12.4, transformers 5.17.0, TRL 1.15.0, Python 3.13 on Kaggle.
+   - The trainer kept every row and its loss mask (the run's own check).
+   - Peak memory was 9.69 GB of the T4's 15 GB, and the loss stayed finite (0.43 at step 5, 0.28 at step 20).
+   - The full reference run is 679 steps, about 4.9 hours, which fits one Kaggle session.
 2. **Dev evaluation setup:** a notebook that serves the base model plus a LoRA adapter with vLLM and runs Track A and Track B dev. Its first job is the base model's Track A dev rerun.
 3. **Runs**, from about 2 January: the reference first, then the ablations in the table's order, each evaluated on dev.
 4. **Choose the SFT checkpoint on dev.** It is the starting point for Phase 6.

@@ -1,0 +1,94 @@
+{
+ "run_id": "sft-main-trial20",
+ "smoke": false,
+ "config": {
+  "run_id": "sft-main-trial20",
+  "seed": 3407,
+  "model": {
+   "name": "Qwen/Qwen3.5-2B",
+   "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+   "text_only": true
+  },
+  "data": {
+   "planner": "data/train/sft_dedup.jsonl",
+   "planner_fraction": 1.0,
+   "multi_fraction": 1.0,
+   "xlam": "data/train/xlam_sample.jsonl",
+   "xlam_share": 0.0
+  },
+  "lora": {
+   "rank": 16,
+   "alpha": 16,
+   "dropout": 0.0
+  },
+  "train": {
+   "epochs": 1.0,
+   "learning_rate": 0.0002,
+   "lr_scheduler": "cosine",
+   "warmup": 0.03,
+   "batch_size": 1,
+   "grad_accum": 8,
+   "max_length": 4864,
+   "weight_decay": 0.0,
+   "max_grad_norm": 1.0,
+   "optim": "adamw_torch",
+   "precision": "fp16",
+   "save_steps": 50,
+   "save_total_limit": 2,
+   "logging_steps": 5
+  },
+  "smoke": {
+   "planner_examples": 4,
+   "xlam_examples": 2,
+   "max_steps": 2
+  }
+ },
+ "git_commit": "a6fc45603d1d358e184c73c74cee74d373c3212e",
+ "started_at": "2026-12-22T06:28:16.714935+00:00",
+ "resumed_from": null,
+ "data": {
+  "planner_examples": 5020,
+  "planner_multi": 969,
+  "xlam_examples": 0,
+  "rows": 5432,
+  "tokens": 19647470,
+  "trained_tokens": 266797,
+  "max_row_tokens": 4764,
+  "files": {
+   "data/train/sft_dedup.jsonl": "0b452a977165015c35a8319129f97cc8dbf0492b112b16d54c264e250a60fe45"
+  }
+ },
+ "env": {
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4"
+  ],
+  "compute_capability": [
+   "7.5"
+  ],
+  "bf16_supported": false,
+  "packages": {
+   "torch": "2.14.1",
+   "transformers": "5.17.0",
+   "trl": "1.15.0",
+   "peft": "0.22.0",
+   "datasets": "4.8.5",
+   "accelerate": "1.16.0",
+   "unsloth": "2026.12.4",
+   "unsloth_zoo": "2026.12.3",
+   "bitsandbytes": "0.50.2",
+   "triton": "3.8.0"
+  }
+ },
+ "train_seconds_this_session": 516.4,
+ "wall_seconds_this_session": 761.2,
+ "peak_gpu_memory_gb": 9.69,
+ "global_step": 20,
+ "max_steps": 679,
+ "finished": false,
+ "final_loss": 0.2778217554092407,
+ "adapter_dir": "/kaggle/working/ckpt/sft-main-trial20/adapter"
+}

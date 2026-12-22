@@ -8,12 +8,14 @@ Actual resource use. One row per session (GPU) or per day and model (API). Total
 |---|---|---|---|---|---|---|---|
 | 2026-12-08 | Colab (free) | 1 × T4 | Phase 0 T4 probe, 3 models × (SFT, GRPO, GRPO+vLLM, serve) | 6551225 | ≥ 1.1 | not shown by Colab | 3,922.6 s of timed stages (`results/phase0/t4_probe/summary.md`); installs and downloads not timed, so the session was longer |
 | 2026-12-09 | Kaggle | 2 × T4 (agent GPU 0, simulated user GPU 1) | Phase 3 base-model baseline (Qwen3.5-2B, vLLM 0.34.0): Track A test + dev, Track B test (4 trials) + dev (LLM and scripted user), BFCL sample | 1d05121 | ≥ 1.95 | see Kaggle quota page | 7,027.1 s of timed stages incl. 120.0 s server start (`results/baselines/qwen3.5-2b-base/stages.json`). Interactive session, which also covered the failed starts while fixing FlashInfer's `-lcuda` link, so the session was longer |
+| 2026-12-22 | Kaggle | 1 × T4 (of 2) | Phase 5 SFT speed trial: `sft_main`, 20 steps (`results/runs/sft-main-trial20/`) | a6fc456 | ≥ 0.21 | see Kaggle quota page | 761.2 s in the training process (516.4 s training); installs and cloning not timed, so the session was longer |
 
 Weekly totals:
 
 | Week of | Kaggle h | Colab h | Quota (h) |
 |---|---|---|---|
 | 2026-12-07 | ≥ 1.95 | ≥ 1.1 | Kaggle: 30 GPU h/week (confirmed); Colab: unpublished |
+| 2026-12-21 | ≥ 0.21 | 0 | same |
 
 ## API tokens
 

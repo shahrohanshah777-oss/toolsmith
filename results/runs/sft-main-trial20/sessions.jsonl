@@ -1,0 +1,1 @@
+{"started_at": "2026-12-22T06:28:16.714935+00:00", "resumed_from": null, "global_step": 20, "finished": false, "train_seconds_this_session": 516.4, "wall_seconds_this_session": 761.2, "peak_gpu_memory_gb": 9.69, "git_commit": "a6fc45603d1d358e184c73c74cee74d373c3212e", "gpus": ["Tesla T4"]}
