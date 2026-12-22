@@ -67,3 +67,7 @@ Weekly totals:
 | 2026-12-21 | Groq (free) | gpt-oss-20b | Phase 4 teacher, 300 extra injection examples (`data/train/teacher_usage.jsonl`) | 21 | 58,773 | 20,633 | 0 |
 | 2026-12-21 | Groq (free) | gpt-oss-20b | Phase 4 judge gate 6 on the extra examples (passed, 88 of 100 judged; `results/phase4/judge_gate6/summary.json`) | 32 | 87,603 | 7,461 | 0 |
 | 2026-12-21 | Groq (free) | gpt-oss-20b | judging the 12 examples gate 6 left out (`judge_gate6/summary_all.json`) | 3 | 7,547 | 1,132 | 0 |
+| 2026-12-21 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 9 more episodes until the daily request cap (`api_usage.jsonl`) | 38 | 114,009 | 4,621 | 0 |
+| 2026-12-21 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 13 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 41 | 214,246 | 4,661 | 0 |
+| 2026-12-22 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 9 more episodes until the daily request cap (`api_usage.jsonl`). The 14:00 session failed at its first user turn (port 8081 held by another program, see `docs/decisions.md`) and was rerun at 14:25 | 41 | 109,898 | 4,854 | 0 |
+| 2026-12-22 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 13 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 38 | 201,372 | 2,432 | 0 |

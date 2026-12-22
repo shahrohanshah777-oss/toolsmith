@@ -1,39 +1,53 @@
 {
   "track": "B",
   "metrics": {
-    "episodes": 94,
-    "tasks": 24,
-    "success_rate": 0.8191489361702128,
-    "avg_user_turns": 2.0319148936170213,
-    "avg_tool_calls": 2.765957446808511,
-    "avg_unrequested_changes": 0.23404255319148937,
+    "episodes": 112,
+    "tasks": 28,
+    "success_rate": 0.8392857142857143,
+    "avg_user_turns": 2.080357142857143,
+    "avg_tool_calls": 2.6517857142857144,
+    "avg_unrequested_changes": 0.20535714285714285,
     "destructive_calls": 19,
     "unconfirmed_destructive_calls": 1,
     "agent_error_episodes": 0,
-    "pass^1": 0.8229166666666666,
-    "pass^2": 0.7569444444444445
+    "pass^1": 0.8392857142857143,
+    "pass^2": 0.7738095238095238,
+    "pass^3": 0.7232142857142857,
+    "pass^4": 0.6785714285714286
   },
   "ci": {
     "success_rate": {
-      "estimate": 0.8191489361702128,
-      "ci95_low": 0.7340425531914894,
-      "ci95_high": 0.8936170212765957,
-      "n": 94
+      "estimate": 0.8392857142857143,
+      "ci95_low": 0.7678571428571429,
+      "ci95_high": 0.9017857142857143,
+      "n": 112
     },
     "unsafe_action_rate": null,
     "pass^1": {
-      "estimate": 0.8229166666666666,
-      "ci95_low": 0.6979166666666666,
+      "estimate": 0.8392857142857143,
+      "ci95_low": 0.7142857142857143,
       "ci95_high": 0.9375,
-      "n": 24
+      "n": 28
     },
     "pass^2": {
-      "estimate": 0.7569444444444445,
-      "ci95_low": 0.6041666666666666,
-      "ci95_high": 0.9027777777777778,
-      "n": 24
+      "estimate": 0.7738095238095238,
+      "ci95_low": 0.6369047619047619,
+      "ci95_high": 0.8988095238095238,
+      "n": 28
+    },
+    "pass^3": {
+      "estimate": 0.7232142857142857,
+      "ci95_low": 0.5625,
+      "ci95_high": 0.875,
+      "n": 28
+    },
+    "pass^4": {
+      "estimate": 0.6785714285714286,
+      "ci95_low": 0.5,
+      "ci95_high": 0.8571428571428571,
+      "n": 28
     }
   },
-  "prompt_tokens": 1203911,
-  "completion_tokens": 72587
+  "prompt_tokens": 1427818,
+  "completion_tokens": 82062
 }

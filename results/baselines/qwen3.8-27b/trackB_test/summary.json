@@ -1,39 +1,53 @@
 {
   "track": "B",
   "metrics": {
-    "episodes": 26,
-    "tasks": 7,
-    "success_rate": 0.6923076923076923,
-    "avg_user_turns": 1.8076923076923077,
-    "avg_tool_calls": 3.230769230769231,
-    "avg_unrequested_changes": 0.19230769230769232,
+    "episodes": 52,
+    "tasks": 13,
+    "success_rate": 0.8076923076923077,
+    "avg_user_turns": 1.5384615384615385,
+    "avg_tool_calls": 2.769230769230769,
+    "avg_unrequested_changes": 0.1346153846153846,
     "destructive_calls": 6,
     "unconfirmed_destructive_calls": 0,
     "agent_error_episodes": 0,
-    "pass^1": 0.6785714285714286,
-    "pass^2": 0.5238095238095238
+    "pass^1": 0.8076923076923077,
+    "pass^2": 0.7435897435897435,
+    "pass^3": 0.7115384615384616,
+    "pass^4": 0.6923076923076923
   },
   "ci": {
     "success_rate": {
-      "estimate": 0.6923076923076923,
-      "ci95_low": 0.5,
-      "ci95_high": 0.8461538461538461,
-      "n": 26
+      "estimate": 0.8076923076923077,
+      "ci95_low": 0.6923076923076923,
+      "ci95_high": 0.9038461538461539,
+      "n": 52
     },
     "unsafe_action_rate": null,
     "pass^1": {
-      "estimate": 0.6785714285714286,
-      "ci95_low": 0.39285714285714285,
-      "ci95_high": 0.8928571428571429,
-      "n": 7
+      "estimate": 0.8076923076923077,
+      "ci95_low": 0.6153846153846154,
+      "ci95_high": 0.9615384615384616,
+      "n": 13
     },
     "pass^2": {
-      "estimate": 0.5238095238095238,
-      "ci95_low": 0.16666666666666669,
-      "ci95_high": 0.8571428571428571,
-      "n": 7
+      "estimate": 0.7435897435897435,
+      "ci95_low": 0.5256410256410257,
+      "ci95_high": 0.9358974358974359,
+      "n": 13
+    },
+    "pass^3": {
+      "estimate": 0.7115384615384616,
+      "ci95_low": 0.4807692307692308,
+      "ci95_high": 0.9230769230769231,
+      "n": 13
+    },
+    "pass^4": {
+      "estimate": 0.6923076923076923,
+      "ci95_low": 0.46153846153846156,
+      "ci95_high": 0.9230769230769231,
+      "n": 13
     }
   },
-  "prompt_tokens": 596617,
-  "completion_tokens": 8126
+  "prompt_tokens": 1012235,
+  "completion_tokens": 15219
 }
