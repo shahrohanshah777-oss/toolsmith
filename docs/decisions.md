@@ -687,6 +687,12 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 **Runs span sessions.** The run saves a checkpoint and stops after `--session-minutes`, and resumes from the latest checkpoint. The CPU smoke test checks that a run stopped after one step and resumed reaches the same loss as an uninterrupted run. Each session's cost goes to `results/runs/<run_id>/sessions.jsonl`.
 
+### 2026-12-22: One epoch per SFT run (Rohan's decision)
+
+**Decision:** every Phase 5 run, including the reference, trains for one epoch, so all comparisons share a schedule. This replaces the compute plan's 2-epoch main run. A 2-epoch reference run follows only if dev results suggest the reference is undertrained.
+
+**Also:** the speed trial measured about 4.9 h for one epoch of the reference (`docs/sft_plan.md`). Each run therefore fits one Kaggle session, and checkpoints stay in Kaggle's notebook output, with no Hugging Face write token needed.
+
 ## Open questions for Rohan
 
 - ~~**Hugging Face account** for the gated xLAM dataset.~~ Done 2026-12-21: read token in `.env`, dataset access granted.

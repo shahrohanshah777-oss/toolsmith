@@ -44,9 +44,7 @@ Notes on reading the ablations:
 3. **Runs**, from about 2 January: the reference first, then the ablations in the table's order, each evaluated on dev.
 4. **Choose the SFT checkpoint on dev.** It is the starting point for Phase 6.
 
-## Open choices for Rohan
+## Decided
 
-- One epoch per run (proposed above), or the compute plan's two for the reference.
-- Where checkpoints live between sessions:
-  - a private Hugging Face repo, which needs a token with write access, stored as the Kaggle secret `HF_TOKEN`; or
-  - Kaggle's own notebook output, added as input to the next session by hand.
+- **One epoch for every run, including the reference** (Rohan, 2026-12-22). A 2-epoch reference run follows only if dev results suggest the reference is undertrained.
+- **Checkpoints:** every one-epoch run fits one Kaggle session (the longest, `sft_xlam20`, is estimated at 5.1 h), so checkpoints stay in the notebook's Kaggle output and `HUB_REPO` stays unset. Revisit if a run needs more than one session.
