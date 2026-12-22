@@ -1,0 +1,43 @@
+{
+  "args": {
+    "endpoint": "http://localhost:8000/v1",
+    "model": "sft-main-trial20",
+    "track": "A",
+    "data": "data/dev/track_a_dev.jsonl",
+    "out": "results/runs/sft-main-trial20/dev/trackA_dev",
+    "api_key_env": null,
+    "limit": null,
+    "rpm": null,
+    "tpm": null,
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "seed": 3407,
+    "extra_body": "{\"chat_template_kwargs\": {\"enable_thinking\": false}}",
+    "max_consecutive_errors": 5,
+    "trials": 1,
+    "user": "scripted",
+    "user_endpoint": null,
+    "user_model": null,
+    "user_api_key_env": null,
+    "user_temperature": 1.0,
+    "meta": "{\"gpu\": \"Tesla T4\", \"engine\": \"vllm 0.34.0\", \"serve_cmd\": \"vllm serve Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc --tokenizer-revision 15852e8c16360a2fea060d615a32b45270f8a8fc --served-model-name qwen3.5-2b --dtype half --port 8000 --max-model-len 16384 --seed 3407 --enable-auto-tool-choice --tool-call-parser qwen3_coder --language-model-only --gpu-memory-utilization 0.85 --enable-lora --max-lora-rank 16 --max-loras 1 --lora-modules sft-main-trial20=/tmp/toolsmith/adapters/sft-main-trial20\", \"platform\": \"kaggle\", \"startup_s\": 190.0, \"adapter\": \"/kaggle/input/notebooks/rohanshah888/notebook47e8461ee2/ckpt/sft-main-trial20/checkpoint-20\", \"nvidia_driver\": \"580.178.04\", \"user_model\": \"unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned)\"}"
+  },
+  "git_commit": "c5cda30fa85338273469510e5ae33c872167436d",
+  "data_sha256": "170b28351ba07a31c7205e7689afff203e2edb5dd5ae50205d50d9bedc954a58",
+  "versions": {
+    "toolsmith": "0.0.1",
+    "openai": "3.66.0",
+    "pydantic": "2.14.4"
+  },
+  "started_at": "2026-12-22T08:25:53+0000",
+  "meta": {
+    "gpu": "Tesla T4",
+    "engine": "vllm 0.34.0",
+    "serve_cmd": "vllm serve Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc --tokenizer-revision 15852e8c16360a2fea060d615a32b45270f8a8fc --served-model-name qwen3.5-2b --dtype half --port 8000 --max-model-len 16384 --seed 3407 --enable-auto-tool-choice --tool-call-parser qwen3_coder --language-model-only --gpu-memory-utilization 0.85 --enable-lora --max-lora-rank 16 --max-loras 1 --lora-modules sft-main-trial20=/tmp/toolsmith/adapters/sft-main-trial20",
+    "platform": "kaggle",
+    "startup_s": 190.0,
+    "adapter": "/kaggle/input/notebooks/rohanshah888/notebook47e8461ee2/ckpt/sft-main-trial20/checkpoint-20",
+    "nvidia_driver": "580.178.04",
+    "user_model": "unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned)"
+  }
+}

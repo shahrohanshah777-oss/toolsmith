@@ -1,0 +1,17 @@
+{
+ "stages": {
+  "base/trackA_dev": {
+   "exit": 0,
+   "seconds": 302.1
+  },
+  "sft-main-trial20/trackA_dev": {
+   "exit": 0,
+   "seconds": 655.9
+  }
+ },
+ "commit": "c5cda30fa85338273469510e5ae33c872167436d",
+ "gpu": "Tesla T4",
+ "adapters": {
+  "sft-main-trial20": "/kaggle/input/notebooks/rohanshah888/notebook47e8461ee2/ckpt/sft-main-trial20/checkpoint-20"
+ }
+}

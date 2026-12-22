@@ -69,24 +69,46 @@ def _port_open(port: int) -> bool:
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
-def start_user_server(python: Path) -> subprocess.Popen[bytes] | None:
-    """Start the CPU simulated user unless something already serves the port."""
-    if _port_open(USER_PORT):
+def serves_user_model(port: int) -> bool:
+    """True only if the server on `port` lists the simulated user's model. Any other answer,
+    including an error status from an unrelated program, is False."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=2) as r:
+            ids = [m.get("id") for m in json.load(r).get("data", [])]
+    except (OSError, ValueError):
+        return False
+    return USER_MODEL in ids
+
+
+def pick_user_port() -> int:
+    """8081 unless another program holds it, then the first free port from 8091. On 2026-12-22 a
+    WSL service took 8081 and answered 401; the old check only asked whether the port was open,
+    so the day's Track B episodes were sent to that service and the run stopped."""
+    ports: list[int] = [USER_PORT, *range(8091, 8100)]
+    for port in ports:
+        if serves_user_model(port) or not _port_open(port):
+            return port
+    raise RuntimeError("no free port for the simulated user (8081, 8091-8099)")
+
+
+def start_user_server(python: Path, port: int) -> subprocess.Popen[bytes] | None:
+    """Start the CPU simulated user on `port`, unless it already serves the user model there."""
+    if serves_user_model(port):
         return None
+    if _port_open(port):
+        raise RuntimeError(f"port {port} is used by another program")
     log = (ROOT / "models" / "user_server.log").open("w")
     proc = subprocess.Popen(
         [str(python), str(ROOT / "toolsmith/eval/user_server.py"), "serve", "--device", "cpu",
-         "--port", str(USER_PORT), "--models-dir", str(ROOT / "models")],
+         "--port", str(port), "--models-dir", str(ROOT / "models")],
         stdout=log, stderr=subprocess.STDOUT, cwd=ROOT,
     )  # fmt: skip
     for _ in range(180):
-        try:
-            urllib.request.urlopen(f"http://127.0.0.1:{USER_PORT}/v1/models", timeout=2)
+        if serves_user_model(port):
             return proc
-        except OSError:
-            if proc.poll() is not None:
-                raise RuntimeError("user server exited; see models/user_server.log") from None
-            time.sleep(2)
+        if proc.poll() is not None:
+            raise RuntimeError("user server exited; see models/user_server.log")
+        time.sleep(2)
     raise RuntimeError("user server did not start in 6 minutes")
 
 
@@ -113,7 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     base = ["--endpoint", args.endpoint, "--model", args.model, "--api-key-env", args.api_key_env,
             "--tpm", str(args.tpm), "--extra-body", args.extra_body, "--meta", meta,
             "--max-consecutive-errors", "3"]  # fmt: skip
-    user = ["--user", "llm", "--user-endpoint", f"http://127.0.0.1:{USER_PORT}/v1",
+    user_port = pick_user_port()
+    user = ["--user", "llm", "--user-endpoint", f"http://127.0.0.1:{user_port}/v1",
             "--user-model", USER_MODEL, "--user-temperature", "1.0"]  # fmt: skip
     data = ROOT / "data"
     # Test sets first: Phase 5 waits for both Groq baselines on the test sets (Rohan,
@@ -166,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
             if before[0] >= expected[name]:
                 continue
             if "--user" in extra and "llm" in extra and user_proc is None:
-                user_proc = start_user_server(args.user_python)
+                user_proc = start_user_server(args.user_python, user_port)
             code = cli.main([*base, *extra, "--out", str(out / name)])
             after = _usage(results)
             with log.open("a", encoding="utf-8") as f:

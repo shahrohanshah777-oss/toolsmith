@@ -693,6 +693,15 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 **Also:** the speed trial measured about 4.9 h for one epoch of the reference (`docs/sft_plan.md`). Each run therefore fits one Kaggle session, and checkpoints stay in Kaggle's notebook output, with no Hugging Face write token needed.
 
+### 2026-12-22: The simulated user's port is checked, not assumed (routine; fixes a lost run)
+
+**What happened:** the 14:00 run stopped after 19 s for gpt-oss-120b and 71 s for Qwen with "401 Authentication credentials not found". The error came from the simulated user, not from Groq.
+- Since 12:03 that day, a program inside WSL (`wslrelay.exe`) had been listening on 127.0.0.1:8081, the simulated user's port, and answered 401.
+- `api_baseline` only checked whether the port was open, so it took that program for its own user server and sent Track B's user turns to it.
+- No results were lost; the day's quota was unused.
+
+**Decision:** a server counts as the simulated user only if `/v1/models` lists `qwen3-4b-instruct-2507`. If another program holds 8081, the user server starts on the first free port from 8091. Covered by `tests/test_api_baseline.py`. The day's session was rerun by hand at about 14:40.
+
 ## Open questions for Rohan
 
 - ~~**Hugging Face account** for the gated xLAM dataset.~~ Done 2026-12-21: read token in `.env`, dataset access granted.

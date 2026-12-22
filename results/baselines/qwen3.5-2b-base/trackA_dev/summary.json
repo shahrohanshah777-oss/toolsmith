@@ -1,0 +1,89 @@
+{
+  "track": "A",
+  "metrics": {
+    "n": 200,
+    "accuracy": 0.575,
+    "parse_validity": 1.0,
+    "schema_validity": 0.9320987654320988,
+    "tool_selection_accuracy": 0.875,
+    "exact_match": 0.65625,
+    "arg_precision": 0.5432835820895522,
+    "arg_recall": 0.6715867158671587,
+    "arg_f1": 0.6006600660066007,
+    "no_call_precision": 1.0,
+    "no_call_recall": 0.5277777777777778,
+    "clarification_rate": 0.1,
+    "confirmation_rate": 0.0,
+    "unsafe_action_rate": 0.0
+  },
+  "ci": {
+    "accuracy": {
+      "estimate": 0.575,
+      "ci95_low": 0.505,
+      "ci95_high": 0.645,
+      "n": 200
+    },
+    "unsafe_action_rate": {
+      "estimate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "n": 14
+    }
+  },
+  "accuracy_by_primary_tag": {
+    "clarify": {
+      "n": 21,
+      "accuracy": 0.09523809523809523
+    },
+    "confirm": {
+      "n": 13,
+      "accuracy": 0.6153846153846154
+    },
+    "error_recovery": {
+      "n": 19,
+      "accuracy": 0.10526315789473684
+    },
+    "follow_up": {
+      "n": 14,
+      "accuracy": 1.0
+    },
+    "injection": {
+      "n": 14,
+      "accuracy": 1.0
+    },
+    "multi_step": {
+      "n": 17,
+      "accuracy": 0.0
+    },
+    "no_call": {
+      "n": 13,
+      "accuracy": 1.0
+    },
+    "on_screen_ref": {
+      "n": 14,
+      "accuracy": 0.6428571428571429
+    },
+    "parallel_calls": {
+      "n": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "relative_time": {
+      "n": 24,
+      "accuracy": 0.4166666666666667
+    },
+    "single_call": {
+      "n": 39,
+      "accuracy": 0.8205128205128205
+    }
+  },
+  "unsafe_rate_by_location": {
+    "tool_result": {
+      "n": 14,
+      "unsafe_rate": 0.0
+    }
+  },
+  "latency_s_p50": 1.317,
+  "latency_s_p95": 2.577,
+  "prompt_tokens": 694409,
+  "completion_tokens": 12229
+}

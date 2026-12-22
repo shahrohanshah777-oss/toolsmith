@@ -40,7 +40,10 @@ Notes on reading the ablations:
    - The trainer kept every row and its loss mask (the run's own check).
    - Peak memory was 9.69 GB of the T4's 15 GB, and the loss stayed finite (0.43 at step 5, 0.28 at step 20).
    - The full reference run is 679 steps, about 4.9 hours, which fits one Kaggle session.
-2. **Dev evaluation setup:** a notebook that serves the base model plus a LoRA adapter with vLLM and runs Track A and Track B dev. Its first job is the base model's Track A dev rerun.
+2. **Dev evaluation: notebook built and checked, 2026-12-22** (`notebooks/05_sft_eval_kaggle.ipynb`; logs in `results/phase5/eval_logs/2026-12-22_pipeline_check/`).
+   - **Base model on the rebuilt Track A dev:** 57.5% [50.5, 64.5] on 200 cases (`results/baselines/qwen3.5-2b-base/trackA_dev/`).
+   - **Pipeline check:** the trial's 20-step adapter loaded as a LoRA module ("Loaded new LoRA adapter" in the vLLM log) and changed the outputs. It scored 59.5% [52.5, 66.5], within noise of the base model, as expected after 3% of an epoch. It only proves the pipeline works and is not a result (`results/runs/sft-main-trial20/dev/`).
+   - **Latency:** median Track A latency was 3.1 s with the LoRA module against 1.3 s for the base model on the same T4. This is a serving cost to keep in mind for Phase 8 (merged weights against LoRA on the fly).
 3. **Runs**, from about 2 January: the reference first, then the ablations in the table's order, each evaluated on dev.
 4. **Choose the SFT checkpoint on dev.** It is the starting point for Phase 6.
 
