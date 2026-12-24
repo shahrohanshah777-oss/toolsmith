@@ -16,20 +16,20 @@
     "max_consecutive_errors": 3,
     "trials": 4,
     "user": "llm",
-    "user_endpoint": "http://127.0.0.1:8091/v1",
+    "user_endpoint": "http://127.0.0.1:8081/v1",
     "user_model": "qwen3-4b-instruct-2507",
     "user_api_key_env": null,
     "user_temperature": 1.0,
     "meta": "{\"platform\": \"local PC + API\", \"endpoint\": \"https://api.groq.com/openai/v1\", \"user_model\": \"unsloth/Qwen3-4B-Instruct-2507-GGUF Q4_K_M (pinned), llama.cpp CPU\"}"
   },
-  "git_commit": "afa2eadf56057e252d61f5447d510f5233430866",
+  "git_commit": "14469466e606a6af6235e85ab6f6708291c39f78",
   "data_sha256": "cac815d3bc1f7fa7cdc82f743e96e2a960ae6fea7a835057c5719d914ce5b3af",
   "versions": {
     "toolsmith": "0.0.1",
     "openai": "3.66.0",
     "pydantic": "2.14.4"
   },
-  "started_at": "2026-12-22T14:26:17+0530",
+  "started_at": "2026-12-23T14:00:19+0530",
   "meta": {
     "platform": "local PC + API",
     "endpoint": "https://api.groq.com/openai/v1",

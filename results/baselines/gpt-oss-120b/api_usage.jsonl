@@ -13,3 +13,4 @@
 {"at": "2026-12-20T15:45:06+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 23, "prompt_tokens": 242791, "completion_tokens": 10395}
 {"at": "2026-12-21T14:26:23+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 9, "prompt_tokens": 114009, "completion_tokens": 4621}
 {"at": "2026-12-22T14:49:50+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 9, "prompt_tokens": 109898, "completion_tokens": 4854}
+{"at": "2026-12-23T15:41:10+05:30", "stage": "trackB_test", "model": "openai/gpt-oss-120b", "new_records": 6, "prompt_tokens": 91992, "completion_tokens": 8186}
