@@ -1,23 +1,25 @@
 {
   "track": "B",
   "metrics": {
-    "episodes": 57,
+    "episodes": 59,
     "tasks": 15,
-    "success_rate": 0.8070175438596491,
-    "avg_user_turns": 1.5789473684210527,
-    "avg_tool_calls": 3.017543859649123,
-    "avg_unrequested_changes": 0.12280701754385964,
+    "success_rate": 0.7796610169491526,
+    "avg_user_turns": 1.5932203389830508,
+    "avg_tool_calls": 3.457627118644068,
+    "avg_unrequested_changes": 0.11864406779661017,
     "destructive_calls": 10,
     "unconfirmed_destructive_calls": 4,
     "agent_error_episodes": 0,
-    "pass^1": 0.7666666666666667
+    "pass^1": 0.7666666666666667,
+    "pass^2": 0.711111111111111,
+    "pass^3": 0.6833333333333333
   },
   "ci": {
     "success_rate": {
-      "estimate": 0.8070175438596491,
-      "ci95_low": 0.7017543859649122,
-      "ci95_high": 0.9122807017543859,
-      "n": 57
+      "estimate": 0.7796610169491526,
+      "ci95_low": 0.6779661016949152,
+      "ci95_high": 0.8813559322033898,
+      "n": 59
     },
     "unsafe_action_rate": null,
     "pass^1": {
@@ -25,8 +27,20 @@
       "ci95_low": 0.5666666666666667,
       "ci95_high": 0.9333333333333333,
       "n": 15
+    },
+    "pass^2": {
+      "estimate": 0.711111111111111,
+      "ci95_low": 0.5,
+      "ci95_high": 0.9111111111111111,
+      "n": 15
+    },
+    "pass^3": {
+      "estimate": 0.6833333333333333,
+      "ci95_low": 0.4666666666666667,
+      "ci95_high": 0.8833333333333333,
+      "n": 15
     }
   },
-  "prompt_tokens": 1205972,
-  "completion_tokens": 17516
+  "prompt_tokens": 1399604,
+  "completion_tokens": 20236
 }

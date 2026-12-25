@@ -10,3 +10,4 @@
 {"at": "2026-12-21T15:11:21+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 13, "prompt_tokens": 214246, "completion_tokens": 4661}
 {"at": "2026-12-22T15:29:42+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 13, "prompt_tokens": 201372, "completion_tokens": 2432}
 {"at": "2026-12-23T16:21:58+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 5, "prompt_tokens": 193737, "completion_tokens": 2297}
+{"at": "2026-12-25T14:50:07+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 2, "prompt_tokens": 193632, "completion_tokens": 2720}

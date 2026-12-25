@@ -73,3 +73,6 @@ Weekly totals:
 | 2026-12-22 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 13 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 38 | 201,372 | 2,432 | 0 |
 | 2026-12-23 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 6 more episodes; stopped early when the laptop went on battery and into standby at 14:19 (connection errors, none saved) (`api_usage.jsonl`) | 30 | 91,992 | 8,186 | 0 |
 | 2026-12-23 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 5 more episodes until the 200K tokens-per-day limit (`api_usage.jsonl`) | 36 | 193,737 | 2,297 | 0 |
+| 2026-12-24 | n/a | n/a | No daily run: task disabled for the day at Rohan's request (CPU needed) | 0 | 0 | 0 | 0 |
+| 2026-12-25 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 8 more episodes; stopped at "requests per day (RPD): Limit 100" after 31 recorded agent requests, not explained (`api_usage.jsonl`) | 31 | 74,787 | 5,393 | 0 |
+| 2026-12-25 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 2 more episodes (B-015 trials 1-2, each 16 requests and ~97K tokens: the model repeats a rejected update_event call) until the 200K tokens-per-day limit (`api_usage.jsonl`) | 32 | 193,632 | 2,720 | 0 |
