@@ -702,6 +702,14 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 **Decision:** a server counts as the simulated user only if `/v1/models` lists `qwen3-4b-instruct-2507`. If another program holds 8081, the user server starts on the first free port from 8091. Covered by `tests/test_api_baseline.py`. The day's session was rerun by hand at about 14:40.
 
+### 2026-12-29: Training starts once gpt-oss-120b finishes; Qwen continues alongside (Rohan's decision, replaces the 2026-12-21 one)
+
+**Decision:** Phase 5 training starts once gpt-oss-120b has finished the Track B test (162 of 200 episodes on 2026-12-28). Qwen3.8-27B's Track B test (71 of 200) keeps running in the daily Groq sessions while training runs on Kaggle.
+
+**Reason:** Qwen's recent episodes average about 32K tokens, so the 200K tokens-per-day limit allows about 6 a day (`docs/compute_log.md`, 26 and 28 December). Waiting could delay training by up to about three weeks.
+
+**What this changes:** the Phase 3 guardrail said baselines are committed before any training. Qwen's Track B test result will be committed after training has started. This does not affect the result: Qwen is an external model served by Groq, our training cannot change it, and its prompts, tool schemas, seeds and decoding settings are fixed in its committed `trackB_test/config.json`. The report will state this order. The base model's and gpt-oss-120b's baselines are complete before training, and the test sets stay unused for any tuning.
+
 ## Open questions for Rohan
 
 - ~~**Hugging Face account** for the gated xLAM dataset.~~ Done 2026-12-21: read token in `.env`, dataset access granted.
