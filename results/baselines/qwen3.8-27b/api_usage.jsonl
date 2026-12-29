@@ -11,3 +11,5 @@
 {"at": "2026-12-22T15:29:42+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 13, "prompt_tokens": 201372, "completion_tokens": 2432}
 {"at": "2026-12-23T16:21:58+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 5, "prompt_tokens": 193737, "completion_tokens": 2297}
 {"at": "2026-12-25T14:50:07+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 2, "prompt_tokens": 193632, "completion_tokens": 2720}
+{"at": "2026-12-26T15:11:53+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 6, "prompt_tokens": 190282, "completion_tokens": 2441}
+{"at": "2026-12-28T15:09:45+05:30", "stage": "trackB_test", "model": "qwen/qwen3.8-27b", "new_records": 6, "prompt_tokens": 191931, "completion_tokens": 2884}
