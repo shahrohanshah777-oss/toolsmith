@@ -708,7 +708,7 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 **Reason:** Qwen's recent episodes average about 32K tokens, so the 200K tokens-per-day limit allows about 6 a day (`docs/compute_log.md`, 26 and 28 December). Waiting could delay training by up to about three weeks.
 
-**What this changes:** the Phase 3 guardrail said baselines are committed before any training. Qwen's Track B test result will be committed after training has started. This does not affect the result: Qwen is an external model served by Groq, our training cannot change it, and its prompts, tool schemas, seeds and decoding settings are fixed in its committed `trackB_test/config.json`. The report will state this order. The base model's and gpt-oss-120b's baselines are complete before training, and the test sets stay unused for any tuning.
+**What this changes:** the Phase 3 guardrail said baselines are committed before any training. Qwen's Track B test result will be committed after training has started. This does not affect the result: Qwen is an external model served by Groq, our training cannot change it, its seed and decoding settings are recorded in `trackB_test/config.json`, and the system prompt and tool schemas come from `spec/system_prompt.md` and `spec/tools.json`, which training does not change. The report will state this order. The base model's and gpt-oss-120b's baselines are complete before training, and the test sets stay unused for any tuning.
 
 ## Open questions for Rohan
 
