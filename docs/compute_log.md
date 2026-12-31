@@ -82,3 +82,6 @@ Weekly totals:
 | 2026-12-28 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 14 more episodes until the daily request cap (`api_usage.jsonl`) | 57 | 153,859 | 5,613 | 0 |
 | 2026-12-28 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 6 more episodes until the 200K tokens-per-day limit (`api_usage.jsonl`) | 36 | 191,931 | 2,884 | 0 |
 | 2026-12-29 | n/a | n/a | No daily run: task disabled at Rohan's request | 0 | 0 | 0 | 0 |
+| 2026-12-30 | n/a | n/a | No daily run: task still disabled | 0 | 0 | 0 | 0 |
+| 2026-12-31 | Groq (free) | gpt-oss-120b | Phase 3 baseline, Track B test 24 more episodes until the daily request cap (`api_usage.jsonl`). Reported tokens exceed the 200K daily limit; not explained | 100 | 269,614 | 15,213 | 0 |
+| 2026-12-31 | Groq (free) | qwen3.8-27b | Phase 3 baseline, Track B test 1 more episode; then B-019 failed 3 times with 413 "Request too large ... input tokens per minute (ITPM): Limit 7000" (a single request over the per-minute cap; none saved) (`api_usage.jsonl`) | 6 | 31,919 | 464 | 0 |
