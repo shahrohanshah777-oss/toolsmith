@@ -440,3 +440,56 @@ class TestMinuteLimitRetry:
         otpm = "429 - output tokens per minute (OTPM)"
         agent, wrapped, _ = self._wrap([otpm])
         assert wrapped.respond([], []).error == otpm and agent.calls == 3
+
+
+class TestRequestTooLarge:
+    """A 413 (request over the endpoint's size cap) is recorded and skipped; a daily limit stops."""
+
+    class _Failing:
+        def __init__(self, error: str) -> None:
+            self.error, self.calls = error, 0
+
+        def respond(self, messages: Any, tools: Any) -> Any:
+            from toolsmith.eval.agents import AgentTurn
+            from toolsmith.eval.records import Message
+
+            self.calls += 1
+            return AgentTurn(message=Message(role="assistant", content=""), latency_s=0.0,
+                             error=self.error)  # fmt: skip
+
+    def _run(self, tmp_path: Any, error: str) -> tuple[int, Any]:
+        from pathlib import Path
+
+        from toolsmith.data.bench import load_tasks
+        from toolsmith.eval.cli import run_track_b
+
+        tasks = load_tasks(Path("data/dev/track_b_dev.jsonl"))[:2]
+        agent = self._Failing(error)
+        code = run_track_b(tasks, agent, lambda t, k: ScriptedUser(t.scripted_replies),
+                           tmp_path, trials=2, limit=None, max_errors=3)  # fmt: skip
+        return code, agent
+
+    def test_413_is_recorded_not_scored(self, tmp_path: Any) -> None:
+        from toolsmith.eval.cli import summarize_b
+
+        too_large = "APIStatusError: Error code: 413 - Request too large ... (ITPM): Limit 7000"
+        code, agent = self._run(tmp_path, too_large)
+        assert code == 0 and agent.calls == 4
+        assert not (tmp_path / "results.jsonl").exists()
+        lines = (tmp_path / "not_run.jsonl").read_text(encoding="utf-8").splitlines()
+        assert len(lines) == 4 and json.loads(lines[0])["reason"] == "request_too_large"
+        code, agent = self._run(tmp_path, too_large)  # a rerun skips them
+        assert code == 0 and agent.calls == 0
+        (tmp_path / "results.jsonl").write_text("", encoding="utf-8")
+        assert len(summarize_b(tmp_path / "results.jsonl")["not_run"]) == 4
+
+    def test_daily_limit_still_stops(self, tmp_path: Any) -> None:
+        tpd = "RateLimitError: Error code: 429 - on tokens per day (TPD): Limit 200000"
+        code, _ = self._run(tmp_path, tpd)
+        assert code == 2 and not (tmp_path / "not_run.jsonl").exists()
+
+
+def test_request_too_large_is_not_a_minute_limit() -> None:
+    from toolsmith.eval.cli import is_minute_limit
+
+    assert not is_minute_limit("Error code: 413 - Request too large ... per minute (ITPM)")

@@ -710,6 +710,14 @@ Older entries named the AI assistant by product name. They now say "the AI assis
 
 **What this changes:** the Phase 3 guardrail said baselines are committed before any training. Qwen's Track B test result will be committed after training has started. This does not affect the result: Qwen is an external model served by Groq, our training cannot change it, its seed and decoding settings are recorded in `trackB_test/config.json`, and the system prompt and tool schemas come from `spec/system_prompt.md` and `spec/tools.json`, which training does not change. The report will state this order. The base model's and gpt-oss-120b's baselines are complete before training, and the test sets stay unused for any tuning.
 
+### 2026-12-31: Qwen's Track B episodes over the per-request cap are skipped, not scored (Rohan's decision)
+
+**Observed:** on 2026-12-31 every attempt at B-019 failed with HTTP 413 "Request too large for model `qwen/qwen3.8-27b` ... input tokens per minute (ITPM): Limit 7000": a single request was over the free tier's per-minute input cap, so waiting cannot fix it. On the episodes both models ran, Qwen's requests average about twice as many prompt tokens as gpt-oss-120b's (`results/baselines/*/trackB_test/results.jsonl`), so more of the remaining tasks will probably hit the cap.
+
+**Decision:** an episode refused with a 413 is written to `not_run.jsonl` with the error and skipped; it is neither a success nor a failure. `summary.json` lists these episodes under `not_run`. The run continues with the next episode instead of stopping. Options declined: stopping Qwen at 72 episodes, and counting 413s as failures (that would score a free-tier limit as a model error).
+
+**Reporting:** Qwen's Track B numbers cover only the tasks it could run, and gpt-oss-120b is compared with it on those same tasks. The report will say that the skipped tasks are the ones with the longest requests, which probably makes Qwen's score look better than it would on the full set. A 413 is also no longer retried as a per-minute limit.
+
 ## Open questions for Rohan
 
 - ~~**Hugging Face account** for the gated xLAM dataset.~~ Done 2026-12-21: read token in `.env`, dataset access granted.

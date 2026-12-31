@@ -12,7 +12,11 @@ row (e.g. quota exhausted) the run stops cleanly; rerun it later.
 Outputs in `--out`:
 - `config.json`: arguments, git commit, data file SHA-256, package versions;
 - `results.jsonl`: one record per case (Track A: reply + score) or episode (Track B);
-- `summary.json`: metrics over everything in `results.jsonl`, with 95% bootstrap CIs.
+- `summary.json`: metrics over everything in `results.jsonl`, with 95% bootstrap CIs;
+- `not_run.jsonl` (Track B, only if needed): episodes the endpoint refused because a single
+  request was too large (HTTP 413, e.g. a free tier's per-request token cap). Waiting cannot fix
+  these, so they are recorded and skipped instead of stopping the run. They are not scored:
+  `summary.json` counts them separately, and comparisons must use the tasks every model ran.
 """
 
 from __future__ import annotations
@@ -122,8 +126,8 @@ class RateLimiter:
 def is_minute_limit(error: str | None) -> bool:
     """True for a provider's per-minute rate limit (e.g. Groq's 429 "output tokens per minute
     (OTPM)"), which clears within a minute. Daily limits ("tokens per day") do not match: the run
-    should stop on those and resume the next day."""
-    return bool(error) and "per minute" in str(error)
+    should stop on those and resume the next day. A 413 (request too large) never clears."""
+    return bool(error) and "per minute" in str(error) and not request_too_large(str(error))
 
 
 class _Limited:
@@ -214,6 +218,7 @@ def summarize_b(path: Path) -> dict[str, Any]:
         },
         "prompt_tokens": sum(r.prompt_tokens for r in results),
         "completion_tokens": sum(r.completion_tokens for r in results),
+        "not_run": sorted(f"{t}#{k}" for t, k in _episode_keys(path.parent / "not_run.jsonl")),
     }
 
 
@@ -255,6 +260,32 @@ def run_track_a(
     return 0
 
 
+class NotRun(BaseModel):
+    """A Track B episode the endpoint refused outright (request too large); not scored."""
+
+    task_id: str
+    trial: int
+    reason: str
+    error: str
+    agent_messages_before: int
+    at: str
+
+
+def request_too_large(error: str) -> bool:
+    """True for an HTTP 413: this request will never fit, so retrying is useless."""
+    return "Error code: 413" in error
+
+
+def _episode_keys(path: Path) -> set[tuple[str, int]]:
+    keys: set[tuple[str, int]] = set()
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                keys.add((r["task_id"], r["trial"]))
+    return keys
+
+
 def run_track_b(
     tasks: list[TrackBTask],
     agent: Agent,
@@ -265,17 +296,22 @@ def run_track_b(
     max_errors: int,
 ) -> int:
     path = out / "results.jsonl"
-    done = set()
-    if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                r = json.loads(line)
-                done.add((r["task_id"], r["trial"]))
+    not_run_path = out / "not_run.jsonl"
+    done = _episode_keys(path) | _episode_keys(not_run_path)
     todo = [(t, k) for t in tasks for k in range(trials) if (t.id, k) not in done][:limit]
     errors = 0
     for i, (task, k) in enumerate(todo, 1):
         user: User = make_user(task, k)
         result = run_episode(task, agent, user, trial=k)
+        if result.ended_by == "agent_error" and request_too_large(result.agent_errors[-1]):
+            _append(not_run_path, NotRun(
+                task_id=task.id, trial=k, reason="request_too_large",
+                error=result.agent_errors[-1][:500], agent_messages_before=result.agent_messages,
+                at=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            ))  # fmt: skip
+            print(f"[{i}/{len(todo)}] {task.id}#{k}: not run (request too large; skipped)",
+                  flush=True)  # fmt: skip
+            continue
         if result.ended_by == "agent_error":
             errors += 1
             print(f"[{i}/{len(todo)}] {task.id}#{k}: agent error: {result.agent_errors[-1][:200]}")
